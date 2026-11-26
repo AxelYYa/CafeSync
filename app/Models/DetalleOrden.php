@@ -18,13 +18,19 @@ class DetalleOrden extends Model
 
     protected $fillable = [
         'id_orden',
+        'id_detalle_padre',
         'id_producto',
+        'id_presentacion',
+        'id_componente_combo',
         'id_estacion',
         'id_receta_aplicada',
         'nombre_producto_snapshot',
+        'nombre_presentacion_snapshot',
         'cantidad',
         'precio_unitario',
+        'precio_extras',
         'subtotal',
+        'comentario',
         'estado_preparacion',
     ];
 
@@ -36,6 +42,7 @@ class DetalleOrden extends Model
         return [
             'cantidad' => 'integer',
             'precio_unitario' => 'decimal:2',
+            'precio_extras' => 'decimal:2',
             'subtotal' => 'decimal:2',
             'estado_preparacion' => EstadoPreparacion::class,
         ];
@@ -55,6 +62,48 @@ class DetalleOrden extends Model
     public function producto(): BelongsTo
     {
         return $this->belongsTo(Producto::class, 'id_producto', 'id_producto');
+    }
+
+    /**
+     * @return BelongsTo<Presentacion, $this>
+     */
+    public function presentacion(): BelongsTo
+    {
+        return $this->belongsTo(Presentacion::class, 'id_presentacion', 'id_presentacion');
+    }
+
+    /**
+     * Renglón principal del combo al que pertenece este componente.
+     *
+     * @return BelongsTo<DetalleOrden, $this>
+     */
+    public function padre(): BelongsTo
+    {
+        return $this->belongsTo(DetalleOrden::class, 'id_detalle_padre', 'id_detalle_orden');
+    }
+
+    /**
+     * @return HasMany<DetalleOrden, $this>
+     */
+    public function componentes(): HasMany
+    {
+        return $this->hasMany(DetalleOrden::class, 'id_detalle_padre', 'id_detalle_orden')->orderBy('id_detalle_orden');
+    }
+
+    /**
+     * @return BelongsTo<ComponenteCombo, $this>
+     */
+    public function componenteCombo(): BelongsTo
+    {
+        return $this->belongsTo(ComponenteCombo::class, 'id_componente_combo', 'id_componente');
+    }
+
+    /**
+     * @return HasMany<DetalleOrdenModificador, $this>
+     */
+    public function modificadores(): HasMany
+    {
+        return $this->hasMany(DetalleOrdenModificador::class, 'id_detalle_orden', 'id_detalle_orden')->orderBy('id_detalle_modificador');
     }
 
     /**

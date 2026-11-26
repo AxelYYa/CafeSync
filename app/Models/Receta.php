@@ -15,7 +15,7 @@ class Receta extends Model
 
     protected $primaryKey = 'id_receta';
 
-    protected $fillable = ['id_producto', 'version', 'instrucciones', 'activa', 'id_usuario_creador'];
+    protected $fillable = ['id_producto', 'id_presentacion', 'version', 'instrucciones', 'activa', 'id_usuario_creador'];
 
     /**
      * @return array<string, string>
@@ -34,6 +34,16 @@ class Receta extends Model
     public function producto(): BelongsTo
     {
         return $this->belongsTo(Producto::class, 'id_producto', 'id_producto');
+    }
+
+    /**
+     * Presentación (tamaño, pieza, combo) a la que corresponde; nula si aplica a todo el producto.
+     *
+     * @return BelongsTo<Presentacion, $this>
+     */
+    public function presentacion(): BelongsTo
+    {
+        return $this->belongsTo(Presentacion::class, 'id_presentacion', 'id_presentacion');
     }
 
     /**
