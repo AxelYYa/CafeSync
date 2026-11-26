@@ -965,7 +965,7 @@ El modelo se construye alrededor de cinco grupos de información:
 5. **Personal y tareas:** marcas de asistencia, plantillas de tareas y asignaciones por turno, zona o empleado.
 
 > [!IMPORTANT]
-> Este DER es una **propuesta física inicial** coherente con el alcance de CaféSync. Antes de crear todas las migraciones se deben revisar sus columnas y restricciones. El diagrama no representa una base de datos ya creada ni datos existentes.
+> Este DER es una **propuesta física inicial** coherente con el alcance de CaféSync. En el Sprint 5A se amplió con las tablas del catálogo, la personalización y el cobro (§23.17). Antes de crear todas las migraciones se deben revisar sus columnas y restricciones. El diagrama no representa una base de datos ya creada ni datos existentes.
 
 ### 22.2. Diagrama entidad-relación (DER)
 
@@ -995,6 +995,27 @@ erDiagram
     USUARIOS ||--o{ ASIGNACIONES_TAREAS : asigna
     ORDENES ||--o{ HISTORIAL_ESTADOS_ORDEN : conserva
     USUARIOS o|--o{ HISTORIAL_ESTADOS_ORDEN : actualiza
+    CATEGORIAS o|--o{ CATEGORIAS : agrupa
+    CATEGORIAS o|--o{ PRODUCTOS : clasifica
+    CATEGORIAS ||--o{ CATEGORIA_PRODUCTO : destaca
+    PRODUCTOS ||--o{ CATEGORIA_PRODUCTO : aparece_en
+    PRODUCTOS ||--o{ PRESENTACIONES : se_vende_como
+    PRESENTACIONES o|--o{ RECETAS : receta_por_tamano
+    PLANTILLAS_COMBO o|--o{ PRESENTACIONES : arma_combo
+    PLANTILLAS_COMBO ||--o{ PLANTILLA_COMBO_COMPONENTES : incluye
+    GRUPOS_MODIFICADORES ||--o{ OPCIONES_MODIFICADOR : contiene
+    OPCIONES_MODIFICADOR ||--o{ OPCION_INGREDIENTES : consume
+    INGREDIENTES ||--o{ OPCION_INGREDIENTES : usado_en
+    PRODUCTOS ||--o{ PRODUCTO_GRUPO_MODIFICADOR : admite
+    GRUPOS_MODIFICADORES ||--o{ PRODUCTO_GRUPO_MODIFICADOR : aplica_a
+    GRUPOS_MODIFICADORES o|--o{ DETALLE_RECETAS : sustituye
+    INGREDIENTES ||--o{ INGREDIENTE_ALERGENO : contiene
+    ALERGENOS ||--o{ INGREDIENTE_ALERGENO : presente_en
+    PRESENTACIONES o|--o{ DETALLE_ORDENES : vendida_como
+    DETALLE_ORDENES o|--o{ DETALLE_ORDENES : componente_de
+    DETALLE_ORDENES ||--o{ DETALLE_ORDEN_MODIFICADORES : personaliza
+    ORDENES ||--o| PAGOS : se_cobra
+    USUARIOS ||--o{ PAGOS : cobra
 
     ROLES {
         bigint id_rol PK
@@ -1107,6 +1128,52 @@ erDiagram
         varchar estado_anterior
         varchar estado_nuevo
         datetime fecha_cambio
+    }
+    CATEGORIAS {
+        bigint id_categoria PK
+        bigint id_categoria_padre FK
+        varchar nombre UK
+        varchar slug UK
+        boolean destacada
+    }
+    PRESENTACIONES {
+        bigint id_presentacion PK
+        bigint id_producto FK
+        varchar nombre
+        varchar tamano
+        decimal precio
+        bigint id_plantilla_combo FK
+        smallint piezas
+    }
+    GRUPOS_MODIFICADORES {
+        bigint id_grupo PK
+        varchar clave UK
+        varchar tipo
+        tinyint max_por_opcion
+    }
+    OPCIONES_MODIFICADOR {
+        bigint id_opcion PK
+        bigint id_grupo FK
+        decimal precio
+        decimal factor
+        bigint id_ingrediente_sustituto FK
+    }
+    DETALLE_ORDEN_MODIFICADORES {
+        bigint id_detalle_modificador PK
+        bigint id_detalle_orden FK
+        bigint id_opcion FK
+        varchar accion
+        varchar nombre_snapshot
+        decimal subtotal
+    }
+    PAGOS {
+        bigint id_pago PK
+        bigint id_orden FK
+        varchar metodo
+        decimal monto
+        decimal cambio
+        varchar referencia
+        datetime pagado_en
     }
 ```
 
@@ -1372,6 +1439,35 @@ Estas columnas y tablas no estaban en la propuesta inicial y se agregaron para c
 | `recuperaciones_password` | tabla nueva | — | Solicitudes de recuperación: canal, código con hash, token con hash, intentos, vencimiento y uso. |
 | `sessions` | tabla de Laravel | — | Sesiones web en base de datos para listar y cerrar sesiones de otros dispositivos. |
 | `personal_access_tokens` | tabla de Sanctum | — | Tokens de API de las pantallas KDS, con permisos y vencimiento. |
+
+### 23.17. Tablas del catálogo, la personalización y el cobro (Sprint 5A)
+
+Agregadas por las migraciones `2026_11_25_*` sin modificar las existentes. Todas usan `BIGINT UNSIGNED` como llave e importes `DECIMAL(10,2)`; las cantidades de insumo, `DECIMAL(12,3)` en la unidad base del ingrediente.
+
+| Tabla | Campos principales | Restricciones / notas |
+| :--- | :--- | :--- |
+| `categorias` | `id_categoria`, `id_categoria_padre`, `nombre`, `slug`, `descripcion`, `orden`, `destacada`, `activa` | `nombre` y `slug` únicos; subcategorías por `id_categoria_padre`. |
+| `categoria_producto` | `id_categoria`, `id_producto`, `orden` | Llave compuesta. Categorías adicionales de un producto (por ejemplo, «Especialidades CaféSync») sin duplicarlo. |
+| `presentaciones` | `id_presentacion`, `id_producto`, `nombre`, `tamano`, `precio`, `es_combo`, `id_plantilla_combo`, `piezas`, `predeterminada`, `orden`, `activa` | `UNIQUE(id_producto, nombre)`. `tamano`: `chico` (340 ml), `mediano` (454 ml), `grande` (568 ml) o nulo; `piezas` para cajas. |
+| `grupos_modificadores` | `id_grupo`, `clave`, `nombre`, `tipo`, `min_seleccion`, `max_seleccion`, `max_por_opcion`, `orden`, `activo` | `clave` única. `tipo`: `unica`, `multiple`, `cantidad` (0 a `max_por_opcion`) o `reparto` (suma = piezas). |
+| `opciones_modificador` | `id_opcion`, `id_grupo`, `clave`, `nombre`, `precio`, `factor`, `id_ingrediente_sustituto`, `id_producto`, `orden`, `activa` | `UNIQUE(id_grupo, clave)`. `factor` escala el insumo de la receta (hielo); `id_ingrediente_sustituto` lo reemplaza (leche, queso, pan). |
+| `opcion_ingredientes` | `id_opcion`, `id_ingrediente`, `cantidad` | `UNIQUE(id_opcion, id_ingrediente)`. Consumo por unidad elegida (shot de jarabe, receta de un cold foam). |
+| `producto_grupo_modificador` | `id_producto`, `id_grupo`, `obligatorio`, `id_opcion_predeterminada`, `max_por_opcion`, `orden` | Llave compuesta. Define qué personalizaciones admite cada producto. |
+| `producto_opcion_excluida` | `id_producto`, `id_opcion` | Opciones de un grupo compatible que no aplican al producto. |
+| `plantillas_combo` / `plantilla_combo_componentes` | `id_plantilla_combo`, `nombre` / `id_componente`, `nombre`, `id_presentacion_predeterminada`, `id_categoria_sustitucion`, `orden` | Componentes de los combos y la categoría de la que pueden sustituirse. |
+| `alergenos` / `ingrediente_alergeno` | `id_alergeno`, `nombre` / `id_ingrediente`, `id_alergeno` | Alérgenos conocidos por insumo. |
+| `detalle_orden_modificadores` | `id_detalle_modificador`, `id_detalle_orden`, `id_opcion`, `id_ingrediente`, `accion`, `grupo_snapshot`, `nombre_snapshot`, `cantidad`, `precio_unitario`, `subtotal` | `accion`: `seleccionar`, `agregar`, `quitar` o `sustituir`. Guarda nombre y precio aplicados. |
+| `pagos` | `id_pago`, `id_orden`, `id_usuario`, `metodo`, `monto`, `monto_recibido`, `cambio`, `referencia`, `ultimos_digitos`, `estado`, `pagado_en`, `reembolsado_en`, `id_usuario_reembolso`, `motivo_reembolso` | `id_orden` **único**: un pago por orden (evita el cobro doble). Solo últimos 4 dígitos de la tarjeta. |
+
+Columnas nuevas en tablas existentes:
+
+| Tabla | Columnas | Propósito |
+| :--- | :--- | :--- |
+| `productos` | `id_categoria`, `slug`, `tipo` (`preparado`, `envasado`, `caja`), `compatibilidad_leche` (`requerida`, `opcional`, `no_aplica`), `temperatura`, `calentable`, `ilustracion`, `imagen_ruta` | Clasificación y reglas de personalización. `precio` se conserva por compatibilidad hasta que el POS use presentaciones (B-54). |
+| `recetas` | `id_presentacion` | Receta por tamaño; la restricción única pasa a ser `(id_producto, id_presentacion, version)`. |
+| `detalle_recetas` | `removible`, `id_grupo_sustitucion`, `orden` | Ingredientes que el cliente puede quitar o sustituir. |
+| `ordenes` | `pagada_en` | Momento del cobro. |
+| `detalle_ordenes` | `id_detalle_padre`, `id_presentacion`, `id_componente_combo`, `nombre_presentacion_snapshot`, `precio_extras`, `comentario` | Tamaño, extras cobrados, comentario individual y componentes de combo. |
 
 ## 24. Diagramas complementarios
 
