@@ -176,12 +176,12 @@ Al iniciar el Sprint 2 el repositorio ya tenía, sin commitear, la lógica de ne
 | :--- | :--- |
 | 1. Objetivo | Convertir el POS en un punto de venta real: catálogo profesional con tamaños, recetas por tamaño, personalización por producto, comentario por renglón, combos y cajas, y **cobro al tomar la orden** (efectivo o tarjeta con terminal independiente). Hito: *una orden personalizada se cobra, descuenta exactamente los insumos de lo configurado y su comanda detallada aparece en el KDS desde que se captura.* |
 | 2. Planificado | Ampliación de alcance aprobada por el responsable el 2026-11-25 (§12). Backlog B-50 a B-58 (§7), cada tarjeta en su propia rama. Incluye la administración de productos y recetas que ya era del Sprint 5 (antes B-37). |
-| 3. Realizado | 2026-11-25: planificación y diseño (rama `docs/plan-sprint-5a`). **B-51 modelo de datos** (rama `feature/catalogo-modelo-datos`). |
-| 4. Funcionalidades | **B-51:** 12 tablas nuevas y columnas nuevas en `productos`, `recetas`, `detalle_recetas`, `ordenes` y `detalle_ordenes` (README §23.17); 8 enums; 10 modelos nuevos y 6 ampliados; 6 factories. |
-| 5. Archivos | `database/migrations/2026_11_25_*` (5), `app/Enums/{TipoProducto,CompatibilidadLeche,TemperaturaProducto,TamanoBebida,TipoGrupoModificador,AccionModificador,MetodoPago,EstadoPago}.php`, `app/Models/{Categoria,Alergeno,Presentacion,GrupoModificador,OpcionModificador,OpcionIngrediente,PlantillaCombo,ComponenteCombo,DetalleOrdenModificador,Pago}.php` y ampliación de `Producto`, `Ingrediente`, `Receta`, `DetalleReceta`, `DetalleOrden`, `Orden`; `database/factories/*`; `tests/Unit/Enums/CatalogoEnumsTest.php`, `tests/Feature/Models/*`; `SEGUIMIENTO.md`, `README.md` |
-| 6. Pruebas | B-51: 17 pruebas nuevas (4 unitarias, 13 de integración). Suite: **249 pasan** en SQLite y en MySQL. Ciclo de migraciones (aplicar, revertir las 5, volver a aplicar) verificado en MySQL `cafesync_pruebas`. |
+| 3. Realizado | 2026-11-25: planificación y diseño (rama `docs/plan-sprint-5a`). **B-51 modelo de datos** (rama `feature/catalogo-modelo-datos`). **B-52 cálculo del renglón** (rama `feature/catalogo-calculo-renglon`). |
+| 4. Funcionalidades | **B-51:** 12 tablas nuevas y columnas nuevas en `productos`, `recetas`, `detalle_recetas`, `ordenes` y `detalle_ordenes` (README §23.17); 8 enums; 10 modelos nuevos y 6 ampliados; 6 factories. **B-52:** servicio de dominio `CalculadoraRenglon` que valida la personalización (compatibilidad, exclusiones, opción única, límites de cantidad, piezas de caja, ingredientes removibles, sustitución en combos) y calcula precio base, extras, consumo exacto de insumos y alérgenos; `ResultadoRenglon` inmutable. |
+| 5. Archivos | `database/migrations/2026_11_25_*` (5), `app/Enums/{TipoProducto,CompatibilidadLeche,TemperaturaProducto,TamanoBebida,TipoGrupoModificador,AccionModificador,MetodoPago,EstadoPago}.php`, `app/Models/{Categoria,Alergeno,Presentacion,GrupoModificador,OpcionModificador,OpcionIngrediente,PlantillaCombo,ComponenteCombo,DetalleOrdenModificador,Pago}.php` y ampliación de `Producto`, `Ingrediente`, `Receta`, `DetalleReceta`, `DetalleOrden`, `Orden`; `database/factories/*`; `tests/Unit/Enums/CatalogoEnumsTest.php`, `tests/Feature/Models/*`; `app/Services/Catalogo/{CalculadoraRenglon,ResultadoRenglon}.php`, `tests/Feature/Services/Catalogo/CalculadoraRenglonTest.php`; `SEGUIMIENTO.md`, `README.md` |
+| 6. Pruebas | B-51: 17 pruebas nuevas (4 unitarias, 13 de integración). Suite: **249 pasan** en SQLite y en MySQL. Ciclo de migraciones (aplicar, revertir las 5, volver a aplicar) verificado en MySQL `cafesync_pruebas`. B-52: 16 pruebas; los dos ejemplos de la especificación dan **$92** y **$125** con el consumo calculado a mano. Suite: **265 pasan** en SQLite y en MySQL. |
 | 7. Problemas y solución | D-22: un nombre automático de llave foránea excedía 64 caracteres en MySQL (se nombró explícitamente). D-23: al revertir la migración fallida se usó `--step=5` sin revisar `migrate:status` y se revirtieron dos migraciones anteriores en la base de desarrollo (§6). `attach()` con atributos distintos por fila genera un `INSERT` inválido: la prueba se corrigió. |
-| 8. Pendientes | B-52 a B-58; decisión §8.2-10. |
+| 8. Pendientes | B-53 a B-58; decisión §8.2-10. |
 | 9. Evidencia | — |
 | 10. Conclusión | En planificación. |
 
@@ -298,6 +298,7 @@ Las pruebas de Twilio usan `tests/Fakes/ClienteHttpTwilioSimulado.php`: el SDK o
 | `Feature/Services/Ventas/KdsServiceTest.php` | 5 | Cada estación ve solo sus renglones; órdenes cerradas fuera; huella de versión |
 | `Feature/Services/Ventas/PreparacionServiceTest.php` | 4 | Transiciones, saltos rechazados, orden «lista» al terminar todas las estaciones (Observer) |
 | `Feature/Services/Inventario/InventarioServiceTest.php` | 6 | Conversión de unidades, solo gerente, motivo obligatorio, saldo nunca negativo |
+| `Feature/Services/Catalogo/CalculadoraRenglonTest.php` | 16 | Ejemplos de la especificación ($92 y $125) con consumo exacto; quitar no baja el precio ni consume; ingrediente no removible; extra repetido; grupo no admitido; opción excluida; opción única; máximo de 5 shots; predeterminadas (leche entera, hielo regular); sin hielo; combo con sustitución que cobra la diferencia y componente personalizado; sustitución fuera de categoría; caja con suma exacta de piezas; producto envasado; receta obligatoria |
 | `Feature/Services/Recetas/RecetaServiceTest.php` | 4 | Versionado, unidades incompatibles, duplicados, cantidad cero |
 | `Feature/Services/Mfa/MfaServiceTest.php` | 5 | Activación con confirmación, secretos cifrados, anti-reutilización, códigos de un solo uso |
 | `Feature/Http/Controllers/Auth/LoginControllerTest.php` | 14 | Login por usuario y correo, mensajes genéricos, bloqueo, cuenta inactiva, MFA, logout |
@@ -390,6 +391,7 @@ Las pruebas de Twilio usan `tests/Fakes/ClienteHttpTwilioSimulado.php`: el SDK o
 | 2026-11-25 | `php artisan migrate` en `cafesync` (desarrollo) con las 5 migraciones nuevas | Fallo en la 4.ª (D-22); el rollback posterior revirtió de más (D-23) |
 | 2026-11-25 | Ciclo de migraciones en `cafesync_pruebas`: `migrate:fresh`, `migrate:rollback --step=5` (verificado con `migrate:status`), `migrate` | Las 5 nuevas se aplican y revierten sin errores en MySQL |
 | 2026-11-25 | Suite completa en `feature/catalogo-modelo-datos` | **249 pasan, 0 fallan** (723 aserciones) en SQLite y en MySQL |
+| 2026-11-25 | Suite completa en `feature/catalogo-calculo-renglon` | **265 pasan, 0 fallan** (784 aserciones) en SQLite y en MySQL; `CalculadoraRenglonTest` 16/16 |
 | 2026-11-23 | Corrección final de D-20: `probar-flujo-kds.mjs` ×3, `probar-reconexion-kds.mjs`, `medir-kds.mjs --ordenes=5` | 7/7, 7/7, 7/7, 6/6 y p95 666 ms; todos con código 0, sin avisos, 0 perfiles y 0 procesos de Edge de prueba restantes |
 | 2026-11-23 | Con la corrección de D-20: `medir-kds.mjs --ordenes=3` ×3 y `probar-reconexion-kds.mjs --desconexion=3000` | Sin errores ni avisos de limpieza; p95 572, 527 y 749 ms; reconexión 6/6; sin perfiles temporales restantes |
 | 2026-11-23 | `medir-kds.mjs --ordenes=10` con la corrección de D-19; `php artisan test --filter=Kds` | Mediana 528 ms, p95 841 ms; 20 pruebas PHP del KDS pasan. El script terminó con error al borrar el perfil temporal de Edge (`EPERM`) después de medir y cancelar: D-20 |
@@ -539,6 +541,7 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 | B-07 | Help Mode | 3-4 | CP-08 en Edge real (`probar-flujo-kds.mjs`) |
 | B-41 | Flujo de preparación en navegador real | 3-4 | `tests/Rendimiento/probar-flujo-kds.mjs`; 7/7 |
 | B-51 | Modelo de datos del catálogo y del cobro | 5A | 5 migraciones, 17 pruebas; 249 en SQLite y MySQL |
+| B-52 | Cálculo de precio, consumo y alérgenos de un renglón | 5A | `CalculadoraRenglonTest` 16/16 ($92 y $125) |
 | B-40 | Twilio Verify con SDK oficial | 2 | `ded5191`; 7 pruebas con cliente simulado |
 
 ### En revisión/pruebas (falta verificación manual o un bloqueo externo)
@@ -568,7 +571,6 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 | ID | Tarjeta | Sprint | Depende de |
 | :--- | :--- | :---: | :--- |
 | B-31 | `push`, PR, plantilla de PR y protección de `main` | 2 (bloqueado) | `gh auth login` (§8-6) |
-| B-52 | Cálculo de precio y consumo de un renglón | 5A | B-51 |
 | B-53 | Catálogo completo con recetas por tamaño | 5A | B-51 |
 | B-54 | POS con orden abierta y personalización | 5A | B-52, B-53 |
 | B-55 | Cobro y descuento al cobrar | 5A | B-54 |
@@ -650,7 +652,7 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 | R-13 | Pérdida del trabajo sin commitear | Media | Alto | Commits frecuentes | Todo commiteado | `push` | Mitigado; falta `push` |
 | R-14 | Exposición de credenciales | Media | Alto | Secretos solo en `.env` (ignorado por Git); revisión del historial antes de publicar | Regenerar claves expuestas (Twilio) | Revocar y rotar | Abierto: la API Key de Twilio debe regenerarse; el historial de Git no contiene secretos (verificado el 2026-11-11) |
 | R-16 | Se preparan productos de órdenes que no se pagan | Media | Medio | Insignia *Abierta · sin cobrar* en la comanda | Política de merma (§8.2-10) | Registrar la merma y revisar en reportes | Abierto (Sprint 5A) |
-| R-17 | Errores en el cálculo de precio o consumo por la cantidad de combinaciones de personalización | Media | Alto | Un solo servicio de cálculo (B-52) | Pruebas unitarias contra cálculos manuales, incluidos los ejemplos de la especificación | Corregir la receta y revertir el cobro afectado | Abierto (Sprint 5A) |
+| R-17 | Errores en el cálculo de precio o consumo por la cantidad de combinaciones de personalización | Media | Alto | Un solo servicio de cálculo (B-52) | Pruebas contra cálculos manuales, incluidos los ejemplos de la especificación | Corregir la receta y revertir el cobro afectado | **Mitigado**: `CalculadoraRenglon` es la única implementación y reproduce los ejemplos ($92, $125) |
 | R-18 | Pérdida de datos por operaciones de migración en la base equivocada | Media | Alto | Probar migraciones nuevas en `cafesync_pruebas`; revisar `migrate:status` antes de revertir | Respaldar la base de desarrollo antes de migraciones grandes (`mysqldump`) | Restaurar con seeders o respaldo | **Materializado** (D-23) y mitigado |
 | R-15 | Dependencias con vulnerabilidades conocidas | Media | Medio | `composer audit` en cada sprint | Actualizar parches de Symfony (D-18) | Revisar avisos y aplicar mitigaciones | Abierto |
 
@@ -677,6 +679,7 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 | 2026-11-23 | El responsable reportó que `composer run dev` se detenía al iniciar (Pail requiere `pcntl`). Rama `fix/composer-dev-windows`: se quitó Pail del script `dev` y se documentó en README §27.5. | `composer run dev` verificado: servidor, cola y Vite activos; login 200 y estilos desde Vite. D-21 corregido. | Pruebas manuales M-01 a M-08 del responsable |
 | 2026-11-25 | El responsable entregó la especificación del catálogo completo y del cobro al tomar la orden, y decidió: descuento al cobrar, comanda visible desde la captura con distinción Abierta/Pagada, división del Sprint 5 e ilustraciones más subida. Rama `docs/plan-sprint-5a`: plan, diseño del modelo, backlog, pruebas previstas y riesgos. | Sprint 5A planificado; sin cambios de código. | B-51 modelo de datos (rama `feature/catalogo-modelo-datos`) |
 | 2026-11-25 | Rama `feature/catalogo-modelo-datos` (B-51): 5 migraciones, 8 enums, 10 modelos nuevos y 6 ampliados, 6 factories, 17 pruebas; DER y diccionario actualizados (README §22.2, §23.17). Incidentes D-22 (nombre de llave largo) y D-23 (rollback de más en la base de desarrollo, datos de demostración restaurados). | 249/249 pruebas en SQLite y MySQL. | B-52 cálculo de precio y consumo del renglón |
+| 2026-11-25 | Rama `feature/catalogo-calculo-renglon` (B-52): servicio de dominio `CalculadoraRenglon` y `ResultadoRenglon`; 16 pruebas con los ejemplos de la especificación. | 265/265 en SQLite y MySQL; R-17 mitigado. | B-53 catálogo completo (rama `feature/catalogo-semilla`) |
 
 ---
 
@@ -709,7 +712,8 @@ Se sigue el GitHub Flow del README §26:
 | `docs/cierre-sprints-3-4` | docs | Revisión de cierre del Sprint 3-4 | Integrada en `main` (`a8a6a13`) |
 | `fix/composer-dev-windows` | fix | D-21: `composer run dev` sin Pail para Windows | Integrada en `main` (`715f80f`) |
 | `docs/plan-sprint-5a` | docs | Planificación y diseño del Sprint 5A | Integrada en `main` (`530e1c0`) |
-| `feature/catalogo-modelo-datos` | feature | B-51: modelo de datos del catálogo, la personalización y el cobro | Integrada en `main` |
+| `feature/catalogo-modelo-datos` | feature | B-51: modelo de datos del catálogo, la personalización y el cobro | Integrada en `main` (`776acea`) |
+| `feature/catalogo-calculo-renglon` | feature | B-52: cálculo de precio, consumo y alérgenos de un renglón | Integrada en `main` |
 
 ### 11.3. Reescritura del historial (2026-11-23)
 
