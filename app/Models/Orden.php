@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Orden extends Model
 {
@@ -25,6 +26,7 @@ class Orden extends Model
         'total',
         'metodo_pago_registrado',
         'nota',
+        'pagada_en',
         'cerrada_en',
     ];
 
@@ -37,6 +39,7 @@ class Orden extends Model
             'canal_origen' => CanalOrigen::class,
             'estado' => EstadoOrden::class,
             'total' => 'decimal:2',
+            'pagada_en' => 'datetime',
             'cerrada_en' => 'datetime',
         ];
     }
@@ -63,6 +66,19 @@ class Orden extends Model
     public function historial(): HasMany
     {
         return $this->hasMany(HistorialEstadoOrden::class, 'id_orden', 'id_orden');
+    }
+
+    /**
+     * @return HasOne<Pago, $this>
+     */
+    public function pago(): HasOne
+    {
+        return $this->hasOne(Pago::class, 'id_orden', 'id_orden');
+    }
+
+    public function estaPagada(): bool
+    {
+        return $this->pagada_en !== null;
     }
 
     public function estaCerrada(): bool

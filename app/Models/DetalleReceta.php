@@ -14,14 +14,18 @@ class DetalleReceta extends Model
 
     protected $primaryKey = 'id_detalle_receta';
 
-    protected $fillable = ['id_receta', 'id_ingrediente', 'cantidad'];
+    protected $fillable = ['id_receta', 'id_ingrediente', 'cantidad', 'removible', 'id_grupo_sustitucion', 'orden'];
 
     /**
      * @return array<string, string>
      */
     protected function casts(): array
     {
-        return ['cantidad' => 'decimal:3'];
+        return [
+            'cantidad' => 'decimal:3',
+            'removible' => 'boolean',
+            'orden' => 'integer',
+        ];
     }
 
     /**
@@ -38,5 +42,15 @@ class DetalleReceta extends Model
     public function ingrediente(): BelongsTo
     {
         return $this->belongsTo(Ingrediente::class, 'id_ingrediente', 'id_ingrediente');
+    }
+
+    /**
+     * Grupo de modificadores que puede reemplazar o escalar este ingrediente (leche, hielo, queso, pan).
+     *
+     * @return BelongsTo<GrupoModificador, $this>
+     */
+    public function grupoSustitucion(): BelongsTo
+    {
+        return $this->belongsTo(GrupoModificador::class, 'id_grupo_sustitucion', 'id_grupo');
     }
 }

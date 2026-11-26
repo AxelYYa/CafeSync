@@ -6,6 +6,7 @@ use App\Enums\UnidadMedida;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Ingrediente extends Model
@@ -44,6 +45,14 @@ class Ingrediente extends Model
     public function detallesReceta(): HasMany
     {
         return $this->hasMany(DetalleReceta::class, 'id_ingrediente', 'id_ingrediente');
+    }
+
+    /**
+     * @return BelongsToMany<Alergeno, $this>
+     */
+    public function alergenos(): BelongsToMany
+    {
+        return $this->belongsToMany(Alergeno::class, 'ingrediente_alergeno', 'id_ingrediente', 'id_alergeno');
     }
 
     public function unidad(): UnidadMedida
