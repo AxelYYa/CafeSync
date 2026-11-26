@@ -9,7 +9,7 @@ Documento de control del proyecto bajo el **Scrum adaptado** del README (§15–
 | :--- | :--- |
 | Responsable (todas las funciones) | Axel Espinoza Blanco — desarrollo individual |
 | Fecha de corte | 2026-11-23 |
-| Sprint actual | **Sprints 3 y 4 — KDS**: hito cumplido, en revisión de cierre (§3.4). Sprint 2 cerrado con pendientes trasladados (§3.3). El Sprint 5 no se ha iniciado |
+| Sprint actual | **Sprint 5A — Catálogo, personalización y cobro** (planificado el 2026-11-25, §3.5 y §12). Sprints 3-4 con hito cumplido; su cierre formal espera las pruebas manuales M-01 a M-08 (§4.8) |
 | Ramas | Una rama por tarea creada desde `main` e integrada con `--no-ff` (§11) |
 | Fuente funcional | `README.md` (especificación v2, 19-oct-2026) |
 | Fuente de calidad | Rúbrica de la Unidad 3, nivel EXCELENTE. **El documento de la rúbrica no está en el repositorio**; sus criterios se tomaron de las instrucciones del responsable (ver §4.1). |
@@ -31,6 +31,7 @@ Documento de control del proyecto bajo el **Scrum adaptado** del README (§15–
 | Riesgos | §9 |
 | Bitácora de sesiones | §10 |
 | Control de versiones, ramas e historial | §11 |
+| Diseño del Sprint 5A (ampliación de catálogo y cobro) | §12 |
 
 ### Convenciones
 
@@ -169,7 +170,30 @@ Al iniciar el Sprint 2 el repositorio ya tenía, sin commitear, la lógica de ne
 | 9. Evidencia | Merges en `main`: `b0eee18` (estaciones), `147eb66` (medición), `72977c1` (reconexión), `32de233` (D-19), `9123876` y `7027ffa` (D-20), `5472137` (flujo de preparación) (§11.2). Resultados en §4.5 (CP-06, CP-07, CP-08, CP-14) y §4.7. Suite final en `main`: **232 pasan en SQLite y en MySQL** (2026-11-23). |
 | 10. Conclusión | **Hito cumplido:** *la orden llega a la estación correcta y puede marcarse como lista*. Lo demuestran las pruebas automáticas (CP-06, `KdsControllerTest`, `PreparacionServiceTest`) y Edge real (`probar-flujo-kds.mjs`: los botones «Iniciar» y «Marcar lista» persisten). Actualización sin recarga en menos de 1 s (CP-07, p95 ≈ 0.83 s) y recuperación ante falla de red sin duplicados (CP-14). Pendiente de este sprint: repetir CP-07 y CP-14 con la caja y las pantallas en dispositivos distintos de la red local. Se mantienen los trasladados del Sprint 2. **El cierre formal y el inicio del Sprint 5 quedan a confirmación del responsable.** |
 
-### 3.5. Plantilla para los siguientes sprints
+### 3.5. Sprint 5A — Catálogo, personalización y cobro (planificado el 2026-11-25)
+
+| Campo | Registro |
+| :--- | :--- |
+| 1. Objetivo | Convertir el POS en un punto de venta real: catálogo profesional con tamaños, recetas por tamaño, personalización por producto, comentario por renglón, combos y cajas, y **cobro al tomar la orden** (efectivo o tarjeta con terminal independiente). Hito: *una orden personalizada se cobra, descuenta exactamente los insumos de lo configurado y su comanda detallada aparece en el KDS desde que se captura.* |
+| 2. Planificado | Ampliación de alcance aprobada por el responsable el 2026-11-25 (§12). Backlog B-50 a B-58 (§7), cada tarjeta en su propia rama. Incluye la administración de productos y recetas que ya era del Sprint 5 (antes B-37). |
+| 3. Realizado | 2026-11-25: planificación y diseño (rama `docs/plan-sprint-5a`). |
+| 4. Funcionalidades | — |
+| 5. Archivos | `SEGUIMIENTO.md`, `README.md` |
+| 6. Pruebas | Se definen en §12.6. |
+| 7. Problemas y solución | — |
+| 8. Pendientes | B-51 a B-58; decisión §8.2-10. |
+| 9. Evidencia | — |
+| 10. Conclusión | En planificación. |
+
+### 3.6. Sprint 5B — Inventario y tareas (planificado)
+
+| Campo | Registro |
+| :--- | :--- |
+| 1. Objetivo | README §17, semana 5: inventario administrativo (ingredientes, entradas, salidas, ajustes, alertas) y tareas por turno (plantillas, asignación, recurrencia y revisión del gerente). |
+| 2. Planificado | B-38 (ingredientes y movimientos), B-39 (plantillas y asignación de tareas), B-30 (recurrencia y revisión, P2). |
+| 10. Conclusión | Se inicia al cerrar el Sprint 5A. |
+
+### 3.7. Plantilla para los siguientes sprints
 
 | Campo | Registro |
 | :--- | :--- |
@@ -538,10 +562,17 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 | ID | Tarjeta | Sprint | Depende de |
 | :--- | :--- | :---: | :--- |
 | B-31 | `push`, PR, plantilla de PR y protección de `main` | 2 (bloqueado) | `gh auth login` (§8-6) |
-| B-37 | Administración de productos y recetas | 5 | Sprints 3-4 |
-| B-38 | Administración de ingredientes y movimientos | 5 | Sprints 3-4 |
-| B-39 | Plantillas y asignación de tareas | 5 | Sprints 3-4 |
-| B-30 | Recurrencia y revisión de tareas (P2) | 5 | B-39 |
+| B-51 | Modelo de datos del catálogo y del cobro | 5A | Plan §12 |
+| B-52 | Cálculo de precio y consumo de un renglón | 5A | B-51 |
+| B-53 | Catálogo completo con recetas por tamaño | 5A | B-51 |
+| B-54 | POS con orden abierta y personalización | 5A | B-52, B-53 |
+| B-55 | Cobro y descuento al cobrar | 5A | B-54 |
+| B-56 | Comanda detallada en el KDS | 5A | B-54 |
+| B-57 | Administración del catálogo (incluye la antigua B-37) | 5A | B-51 |
+| B-58 | Pruebas en navegador de personalización y cobro | 5A | B-54 a B-56 |
+| B-38 | Administración de ingredientes y movimientos | 5B | Sprint 5A |
+| B-39 | Plantillas y asignación de tareas | 5B | Sprint 5A |
+| B-30 | Recurrencia y revisión de tareas (P2) | 5B | B-39 |
 | B-29 | Reporte y exportación de ventas (P2) | 6 | — |
 | B-24 | Casos integrales y demostración | 6 | Todo lo anterior |
 
@@ -573,6 +604,9 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 | 2026-11-23 | Cerrar el Sprint 2 con pendientes trasladados e iniciar el Sprint 3-4 | El responsable indicó continuar con el desarrollo | §3.3, §3.4 |
 | 2026-11-23 | Se conserva la consulta periódica de 800 ms y **no se incorpora Reverb** | La medición cumple RNF-01 (README §24.4: evaluar Reverb solo si el polling no alcanza la meta) | README §24.5 |
 | 2026-11-23 | La medición del KDS es un script de Node sin dependencias, en `tests/Rendimiento/`, y no forma parte de la suite Pest | Necesita un navegador real y la aplicación corriendo; no se agregan herramientas de prueba nuevas | §4.2 |
+| 2026-11-25 | Ampliación de alcance: catálogo profesional, personalización por renglón, combos, cajas y cobro al tomar la orden | Solicitud del responsable | §12; README §5.4 y §11.5 |
+| 2026-11-25 | El inventario se descuenta **al cobrar**; la comanda llega al KDS desde que el cajero agrega el renglón y distingue *Abierta* de *Pagada*; Sprint 5 dividido en 5A y 5B; ilustraciones propias más subida de fotos | Decisiones del responsable | §12.1 |
+| 2026-11-25 | El cobro con tarjeta registra la referencia de una terminal física independiente; no hay pasarela de pago | README §6 excluye pasarelas y pagos electrónicos con terceros | §12.2 |
 | 2026-11-23 | Una estación con pendientes en órdenes en curso no puede desactivarse; las estaciones no se borran | Evitar que una preparación quede sin pantalla y conservar el historial (README §22.4) | README §11.4; `EstacionControllerTest` |
 
 ### 8.2. Decisiones pendientes del responsable
@@ -587,6 +621,7 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 | 6 | Acceso de `gh` | PR y protección de `main` | `gh auth login`; un segundo revisor obligatorio no puede cumplirse sin un revisor autorizado |
 | 7 | `push` de `main` y de la rama del Sprint 2 | Copia remota y PR | PR de `feature/base-datos-modelos` y de `feature/autenticacion-seguridad` |
 | 8 | Documento de la rúbrica 3 | Contrastar §4.1 con la rúbrica original | Agregar la rúbrica al repositorio o compartirla |
+| 10 | ¿Qué pasa con los insumos si se cancela una orden **no pagada** cuyos productos ya se prepararon? | El KDS muestra renglones antes del cobro: lo preparado se consume físicamente, pero sin pago no se descuenta | Propuesta: al cancelar una orden abierta con renglones en preparación o listos, registrar sus insumos como merma (salida con motivo «orden no pagada»), y sin descuento si nada se empezó |
 | 9 | Actualizar Symfony por avisos de seguridad (D-18) | Vulnerabilidades conocidas en dependencias | `composer update "symfony/*" --with-dependencies` y volver a correr la suite |
 
 ---
@@ -602,13 +637,15 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 | R-05 | Empleado accede a funciones de gerente | Baja/Media | Alto | `rol:gerente` y verificaciones en servicios | `EnsureRoleTest` | Revocar sesión y corregir | **Mitigado y probado** para el Sprint 2 |
 | R-06 | PIN compartido o ambiguo | Media | Medio | PIN único con índice HMAC | Límite de intentos | Reemplazar el PIN | Mitigado y probado |
 | R-07 | Interfaz compleja | Media | Bajo/Medio | Controles grandes, etiquetas directas | Help Mode | Simplificar | Mitigado; falta prueba con usuarios |
-| R-08 | Alcance mayor que la capacidad | Alta | Alto | Backlog P1/P2 | Solo trabajo del sprint en curso | Aplazar P2 | **Materializado** (trabajo adelantado); controlado con §2 |
+| R-08 | Alcance mayor que la capacidad | Alta | Alto | Backlog P1/P2 | Solo trabajo del sprint en curso; ampliaciones estimadas y divididas (Sprint 5A/5B) | Aplazar P2 | **Materializado** dos veces (trabajo adelantado; ampliación del catálogo); controlado con §2 y §12 |
 | R-09 | Consultas lentas | Baja/Media | Alto | Índices | Carga ansiosa | Optimizar | Sin medición |
 | R-10 | Asistencias o tareas no se guardan | Media | Medio | Transacciones | Pruebas de persistencia | Corregir | **Mitigado y probado** |
 | R-11 | Proveedores externos no disponibles | Alta | Alto | Canales «no disponibles» sin credenciales | Fakes en pruebas; Mailtrap para correo | Declarar BLOQUEADO | Correo mitigado con Mailtrap; SMS y llamada abiertos hasta regenerar la API Key |
 | R-12 | SQLite distinto de MySQL | Alta | Medio | Migraciones sin SQL de un motor | Suite también en MySQL | Pruebas críticas en MySQL antes de la entrega | **Materializado y mitigado**: D-17 solo aparecía en MySQL; la suite se ejecuta en ambos |
 | R-13 | Pérdida del trabajo sin commitear | Media | Alto | Commits frecuentes | Todo commiteado | `push` | Mitigado; falta `push` |
 | R-14 | Exposición de credenciales | Media | Alto | Secretos solo en `.env` (ignorado por Git); revisión del historial antes de publicar | Regenerar claves expuestas (Twilio) | Revocar y rotar | Abierto: la API Key de Twilio debe regenerarse; el historial de Git no contiene secretos (verificado el 2026-11-11) |
+| R-16 | Se preparan productos de órdenes que no se pagan | Media | Medio | Insignia *Abierta · sin cobrar* en la comanda | Política de merma (§8.2-10) | Registrar la merma y revisar en reportes | Abierto (Sprint 5A) |
+| R-17 | Errores en el cálculo de precio o consumo por la cantidad de combinaciones de personalización | Media | Alto | Un solo servicio de cálculo (B-52) | Pruebas unitarias contra cálculos manuales, incluidos los ejemplos de la especificación | Corregir la receta y revertir el cobro afectado | Abierto (Sprint 5A) |
 | R-15 | Dependencias con vulnerabilidades conocidas | Media | Medio | `composer audit` en cada sprint | Actualizar parches de Symfony (D-18) | Revisar avisos y aplicar mitigaciones | Abierto |
 
 ---
@@ -632,6 +669,7 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 | 2026-11-23 | Rama `fix/scripts-kds-cerrar-procesos`. El primer intento (`taskkill /T`) dejó colgado el script: se detuvo la tarea, se terminaron solo los procesos de prueba (perfil `cafesync-kds-`) y se encontró la causa (PID del lanzador). Corrección: cerrar el WebSocket y terminar los procesos de ese perfil. | D-20 corregido; 5 ejecuciones limpias. | Cierre de los Sprints 3-4 |
 | 2026-11-23 | Rama `docs/cierre-sprints-3-4`: revisión de cierre del Sprint 3-4 con la suite final en `main` (232 en SQLite y MySQL). | Hito del Sprint 3-4 cumplido; pendiente la repetición en red local. | Confirmación del responsable para cerrar e iniciar el Sprint 5 |
 | 2026-11-23 | El responsable reportó que `composer run dev` se detenía al iniciar (Pail requiere `pcntl`). Rama `fix/composer-dev-windows`: se quitó Pail del script `dev` y se documentó en README §27.5. | `composer run dev` verificado: servidor, cola y Vite activos; login 200 y estilos desde Vite. D-21 corregido. | Pruebas manuales M-01 a M-08 del responsable |
+| 2026-11-25 | El responsable entregó la especificación del catálogo completo y del cobro al tomar la orden, y decidió: descuento al cobrar, comanda visible desde la captura con distinción Abierta/Pagada, división del Sprint 5 e ilustraciones más subida. Rama `docs/plan-sprint-5a`: plan, diseño del modelo, backlog, pruebas previstas y riesgos. | Sprint 5A planificado; sin cambios de código. | B-51 modelo de datos (rama `feature/catalogo-modelo-datos`) |
 
 ---
 
@@ -662,7 +700,8 @@ Se sigue el GitHub Flow del README §26:
 | `test/kds-flujo-preparacion` | test | Flujo de preparación y Help Mode en Edge real (hito de los Sprints 3-4) | Integrada en `main` (`5472137`) |
 | `fix/scripts-kds-cerrar-procesos` | fix | D-20: cierre fiable de Edge en Windows | Integrada en `main` (`7027ffa`) |
 | `docs/cierre-sprints-3-4` | docs | Revisión de cierre del Sprint 3-4 | Integrada en `main` (`a8a6a13`) |
-| `fix/composer-dev-windows` | fix | D-21: `composer run dev` sin Pail para Windows | Integrada en `main` |
+| `fix/composer-dev-windows` | fix | D-21: `composer run dev` sin Pail para Windows | Integrada en `main` (`715f80f`) |
+| `docs/plan-sprint-5a` | docs | Planificación y diseño del Sprint 5A | Integrada en `main` |
 
 ### 11.3. Reescritura del historial (2026-11-23)
 
@@ -702,3 +741,79 @@ Se conserva localmente la etiqueta `respaldo/antes-de-quitar-coautoria` (no se p
 | `origin/main` | Sin el Sprint 1 ni el Sprint 2. Publicar con `git push origin main` cuando el responsable lo decida. |
 | Pull Requests | No se pueden crear con la sesión actual de `gh` (cuenta `ElAxelYSuGit`, permiso de **lectura** sobre `AxelYYa/CafeSync`). Se requiere `gh auth login` con la cuenta propietaria. |
 | Protección de `main` | No configurada (la API respondió 404). Requiere la cuenta propietaria. La aprobación obligatoria por un segundo revisor no puede cumplirse en un proyecto individual sin un revisor autorizado. |
+
+---
+
+## 12. Diseño del Sprint 5A — catálogo, personalización y cobro
+
+Ampliación de alcance solicitada por el responsable el 2026-11-25 sobre dos especificaciones: (1) personalización de cada producto, comentario por renglón y cobro al tomar la orden; (2) catálogo de unos 110 productos con tamaños, recetas, modificadores, combos, cajas y especialidades. Precios en pesos mexicanos, editables desde el panel administrativo.
+
+### 12.1. Decisiones del responsable (2026-11-25)
+
+| Tema | Decisión |
+| :--- | :--- |
+| Momento del descuento de inventario | **Al cobrar**, en la misma transacción del pago. Una orden pagada y cancelada requiere reversión del gerente (reembolso y devolución de insumos). |
+| Visibilidad en el KDS | **Cada renglón aparece en el KDS en cuanto el cajero lo agrega**, aunque la orden siga abierta. La comanda distingue *Abierta · sin cobrar* de *Pagada*. |
+| Ubicación en el plan | Sprint 5 dividido en **5A** (este diseño) y **5B** (inventario y tareas). |
+| Imágenes | Ilustraciones propias de CaféSync (SVG) por tipo de producto como imagen predeterminada y subida de fotos por el gerente (JPG, PNG o WebP; máx. 2 MB; validadas). |
+
+### 12.2. Flujo de la orden con cobro
+
+1. El cajero abre una orden (canal de origen) y agrega productos uno por uno. Cada renglón se guarda en el servidor con su tamaño, personalización y comentario, y aparece en el KDS de su estación con la insignia **Abierta · sin cobrar**.
+2. Mientras la orden está abierta, el cajero puede editar o quitar renglones; el KDS se actualiza.
+3. **Cobrar:** el servidor recalcula el total con los precios vigentes, valida existencias, registra el pago y descuenta los insumos de cada renglón según su configuración, todo en una transacción idempotente (un segundo cobro no hace nada). La comanda pasa a **Pagada**.
+   - Efectivo: monto recibido mayor o igual al total; se registra el cambio.
+   - Tarjeta: terminal física independiente; el cajero captura la referencia o el número de autorización y los últimos 4 dígitos. **No hay pasarela ni conexión con el banco** (README §6).
+4. Preparación en el KDS: pendiente → en preparación → lista (puede avanzar desde que el renglón aparece).
+5. Entrega: solo órdenes pagadas y listas.
+6. Cancelación: una orden abierta la cancela el cajero, sin movimientos de inventario. Una orden pagada solo la revierte el gerente, con motivo, reembolso registrado y devolución de insumos.
+
+### 12.3. Reglas de personalización
+
+- Un producto no se duplica por tamaño, leche, hielo ni extras: cada **presentación** (chico 340 ml, mediano 454 ml, grande 568 ml, individual, combo, caja) tiene su precio y su receta.
+- **Grupos de modificadores reutilizables** (leche, jarabes, shots de café, cold foam, toppings, endulzantes, hielo, temperatura, espuma, proteínas, quesos, vegetales, salsas, pan, tostado y preparación). Cada producto declara qué grupos le aplican; el POS muestra solo esos.
+- Leche: requerida, opcional («Sin leche») o no compatible. Entera es la predeterminada cuando la receta la incluye; las demás sustituyen el insumo en la cantidad de la receta del tamaño. Elegir leche vegetal no marca la bebida como libre de lácteos.
+- Jarabes: de 0 a 5 shots adicionales por sabor (10 ml por shot, configurable). Lo incluido en la receta no se cobra; solo los adicionales. Consumo = receta + adicionales.
+- Hielo: sin, poco, regular (predeterminado) o extra; modifica la cantidad de hielo de la receta. En frappés y granizados no se permite «sin hielo».
+- Ingredientes de alimentos: cada ingrediente removible tiene su botón para quitar o restaurar. Lo quitado no se descuenta ni reduce el precio; lo agregado cobra y consume; lo sustituido consume el insumo elegido.
+- Cada renglón tiene su **comentario individual**. Productos iguales con distinta personalización son renglones independientes.
+- Combos: componentes personalizables por separado. La sustitución cobra la diferencia de precio si es mayor.
+- Cajas: selección de piezas o sabores cuya suma debe igualar la capacidad. No se crea un producto por combinación.
+- Alérgenos por insumo; los del renglón se calculan a partir de la receta y los modificadores elegidos.
+
+### 12.4. Modelo de datos propuesto
+
+| Tabla | Propósito |
+| :--- | :--- |
+| `categorias` (+ `categoria_producto`) | Categorías con subcategoría opcional; un producto tiene una categoría principal y puede aparecer en otras, como «Especialidades CaféSync», sin duplicarse. |
+| `productos` (columnas nuevas) | Categoría, tipo (preparado, envasado, combo, caja), compatibilidad con leche, temperatura, ilustración, imagen subida. |
+| `presentaciones` | Tamaño o forma de venta con su precio y, en combos y cajas, plantilla o capacidad. |
+| `recetas` (columna nueva) | Receta por presentación; `detalle_recetas` indica si el ingrediente es removible y qué grupo puede sustituirlo. |
+| `grupos_modificadores`, `opciones_modificador`, `opcion_ingredientes` | Modificadores reutilizables con precio, insumos que consumen (por ejemplo, la receta de cada cold foam) y reglas de selección. |
+| `producto_grupo_modificador`, `producto_opcion_excluida` | Compatibilidad por producto, opción predeterminada y restricciones. |
+| `plantillas_combo`, `plantilla_combo_componentes` | Componentes de los combos de desayuno y de alimentos, y sus sustituciones permitidas. |
+| `alergenos`, `ingrediente_alergeno` | Alérgenos conocidos por insumo. |
+| `detalle_ordenes` (columnas nuevas) | Presentación, precio base, precio de extras, comentario y renglón padre (componentes de combo). |
+| `detalle_orden_modificadores` | Cada personalización vendida tal como se cobró (nombre, acción, cantidad y precio guardados). |
+| `pagos` | Método, monto, recibido, cambio, referencia, últimos 4 dígitos, estado y fecha; un pago por orden. |
+
+El DER y el diccionario del README se actualizarán en la rama que implemente el modelo (B-51).
+
+### 12.5. Backlog del Sprint 5A
+
+| Tarjeta | Rama | Contenido |
+| :--- | :--- | :--- |
+| B-51 | `feature/catalogo-modelo-datos` | Migraciones, modelos, enums, relaciones y DER |
+| B-52 | `feature/catalogo-calculo-renglon` | Servicio de dominio que valida una configuración y calcula precio, consumo de insumos y alérgenos |
+| B-53 | `feature/catalogo-semilla` | Insumos, alérgenos, modificadores y los ~110 productos con recetas por tamaño, combos, cajas y especialidades; ilustraciones SVG |
+| B-54 | `feature/pos-orden-abierta` | POS con orden abierta en servidor, personalización, comentario por renglón y edición |
+| B-55 | `feature/pos-cobro` | Cobro en efectivo y tarjeta, descuento al cobrar, reversión y reembolso del gerente |
+| B-56 | `feature/kds-comanda-detallada` | Comanda con presentación, personalización, comentario, componentes de combo e insignia Abierta/Pagada |
+| B-57 | `feature/admin-catalogo` | Administración de productos, precios, recetas por tamaño, modificadores, compatibilidades e imágenes |
+| B-58 | `test/pos-personalizacion-navegador` | Pruebas en Edge real de la personalización, el cobro y la comanda |
+
+### 12.6. Pruebas previstas
+
+- **Unitarias:** cálculo de precio y consumo de un renglón contra los dos ejemplos de la especificación (Croissant de Jamón, Huevo y Queso personalizado = **$92**; Latte Helado Vainilla Cremosa mediano personalizado = **$125**), escalas de hielo, límites de shots, validación de cajas.
+- **Integración:** compatibilidad de modificadores por producto, sustitución de leche y queso, ingredientes quitados sin consumo, cobro idempotente, cambio en efectivo, rechazo con monto insuficiente, reversión del gerente, comanda con comentario y modificadores, renglones visibles en el KDS antes del cobro, permisos del panel de catálogo, validación de archivos de imagen.
+- **Navegador real:** captura personalizada en el POS, cobro y aparición de la comanda en el KDS.
