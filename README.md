@@ -275,6 +275,17 @@ El alcance comprende el diseño, desarrollo y validación de un prototipo web ce
 - Los usuarios utilizan sus propias credenciales o PIN y no comparten sus accesos.
 
 
+### 5.4. Ampliación de alcance aprobada (25 de noviembre de 2026)
+
+A petición del responsable del proyecto, el Punto de Venta pasa de un catálogo simple a uno profesional:
+
+- Tamaños comerciales de bebida: chico 340 ml, mediano 454 ml y grande 568 ml, cada uno con su precio y su receta.
+- Personalización por producto: leche, jarabes, shots, cold foam, toppings, endulzantes, hielo y preparación en bebidas; quitar, restaurar, sustituir y agregar ingredientes en alimentos.
+- Comentario individual por renglón, combos, cajas, alérgenos e imágenes.
+- **Cobro al tomar la orden**, en efectivo o con tarjeta mediante una terminal física independiente.
+
+El cobro es un **registro interno** del pago: no hay pasarela, conexión bancaria ni procesamiento electrónico con terceros, que siguen fuera del alcance (§6). El diseño, el backlog y las pruebas previstas están en `SEGUIMIENTO.md` §12; el trabajo corresponde al Sprint 5A (§17.2).
+
 ## 6. Limitaciones y elementos fuera de alcance
 
 
@@ -509,6 +520,16 @@ Los puntos por confirmar se resolvieron así en el código (registro en `SEGUIMI
 | Estados de preparación | Solo avanzan un paso: pendiente → en preparación → lista. Cuando todos los renglones están listos, la orden pasa a «lista». | `EstadoPreparacion`, `DetalleOrdenObserver` |
 | Asistencia | Debe alternar entrada y salida; un PIN inválido o de una cuenta inactiva no genera registro. | `AsistenciaService` |
 | Estaciones | El gerente las crea, edita y desactiva; no se borran. Una estación con pendientes en órdenes en curso no puede desactivarse. Al desactivarla, sus productos dejan de venderse en el POS y su pantalla sale de la lista del KDS. | `EstacionService`, `EstacionController` |
+
+### 11.5. Flujo de la orden con cobro (vigente desde el Sprint 5A)
+
+Esta sección sustituye, para las órdenes nuevas, las reglas de §11.4 sobre el momento del descuento y el cierre de la venta:
+
+1. La orden se abre en el POS y cada renglón se guarda al agregarse, con su tamaño, personalización y comentario. El renglón aparece de inmediato en el KDS de su estación con la indicación **Abierta · sin cobrar**.
+2. Al **cobrar**, el servidor recalcula el total, valida existencias, registra el pago (efectivo con cambio, o tarjeta con referencia de la terminal) y **descuenta los insumos** de lo configurado en una sola transacción idempotente. La comanda pasa a **Pagada**.
+3. Solo se entregan órdenes pagadas y listas.
+4. Una orden abierta la cancela el cajero sin movimientos de inventario. Una orden pagada solo la revierte el gerente, con motivo, reembolso registrado y devolución de insumos.
+5. Lo quitado de una receta no se descuenta ni reduce el precio; lo agregado se cobra y se descuenta; lo sustituido descuenta el insumo elegido; lo incluido originalmente no se cobra de nuevo.
 
 ## 12. Modelo conceptual de datos
 
@@ -747,6 +768,13 @@ El calendario utiliza semanas de trabajo porque la propuesta inicial no document
 
 - Reservar tiempo explícito para probar errores, no únicamente el caso ideal.
 
+
+### 17.2. Ajuste del cronograma (25 de noviembre de 2026)
+
+| Sprint | Contenido | Hito verificable |
+| :--- | :--- | :--- |
+| 5A — Catálogo, personalización y cobro | Catálogo con tamaños, recetas por tamaño y modificadores; POS con orden abierta, personalización y comentario por renglón; cobro; comanda detallada; administración del catálogo | Una orden personalizada se cobra, descuenta exactamente los insumos configurados y su comanda detallada aparece en el KDS desde que se captura |
+| 5B — Inventario y tareas | Inventario administrativo y alertas; plantillas, asignación y recurrencia de tareas | La venta de prueba descuenta lo previsto sin duplicación; el checklist persiste |
 
 ## 18. Diseño de interfaz y definición de contenidos
 
