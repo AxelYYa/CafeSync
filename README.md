@@ -17,7 +17,7 @@
 > **Estado del documento:** especificación y planificación técnica. Las funciones, diagramas y tablas descritos aquí representan el diseño previsto; no deben considerarse implementados o probados hasta que exista evidencia del desarrollo.
 
 > [!TIP]
-> **Estado de implementación (23 de noviembre de 2026):** Sprint 2 (*Acceso y POS*) cerrado y Sprints 3-4 (*KDS*) con su hito cumplido, en revisión de cierre. Hay **232 pruebas automatizadas que pasan en SQLite y en MySQL**, más pruebas en navegador real del KDS: tiempo de actualización (§24.5), falla de red y flujo de preparación. El correo se prueba con el sandbox SMTP de Mailtrap. El SMS y la llamada (Twilio Verify) esperan la regeneración de su API Key, y la publicación en GitHub espera una cuenta con permiso de escritura. El avance real, los casos de prueba, los defectos, los riesgos y los pendientes se registran en [`SEGUIMIENTO.md`](SEGUIMIENTO.md). Secciones agregadas durante la implementación: §11.4, §13.6, §19.4, §23.16, §24.5, §26.4, §27.7, §27.8 y §28.4.
+> **Estado de implementación (7 de diciembre de 2026):** Sprint 2 (*Acceso y POS*) cerrado y Sprints 3-4 (*KDS*) con su hito cumplido, en revisión de cierre. Sprint 5A (*Catálogo, personalización y cobro*) en curso: modelo de datos, cálculo del renglón y catálogo de demostración de 109 productos (§5.5) listos; faltan el POS con personalización, el cobro y la comanda detallada. Hay **272 pruebas automatizadas que pasan en SQLite y en MySQL**, más pruebas en navegador real del KDS: tiempo de actualización (§24.5), falla de red y flujo de preparación. El correo se prueba con el sandbox SMTP de Mailtrap. El SMS y la llamada (Twilio Verify) esperan la regeneración de su API Key, y la publicación en GitHub espera una cuenta con permiso de escritura. El avance real, los casos de prueba, los defectos, los riesgos y los pendientes se registran en [`SEGUIMIENTO.md`](SEGUIMIENTO.md). Secciones agregadas durante la implementación: §5.4, §5.5, §11.4, §11.5, §13.6, §17.2, §19.4, §23.16, §23.17, §24.5, §26.4, §27.7, §27.8 y §28.4.
 
 | Ficha del proyecto | Información |
 | :--- | :--- |
@@ -285,6 +285,25 @@ A petición del responsable del proyecto, el Punto de Venta pasa de un catálogo
 - **Cobro al tomar la orden**, en efectivo o con tarjeta mediante una terminal física independiente.
 
 El cobro es un **registro interno** del pago: no hay pasarela, conexión bancaria ni procesamiento electrónico con terceros, que siguen fuera del alcance (§6). El diseño, el backlog y las pruebas previstas están en `SEGUIMIENTO.md` §12; el trabajo corresponde al Sprint 5A (§17.2).
+
+### 5.5. Catálogo de demostración (7 de diciembre de 2026)
+
+`php artisan migrate:fresh --seed` carga el catálogo completo de la ampliación (§5.4) con semillas organizadas en `database/seeders/`: `CatalogoSeeder` (estaciones y categorías), `InsumosSeeder`, `ModificadoresSeeder`, `BebidasSeeder`, `AlimentosSeeder` y `PanaderiaSeeder`. Las semillas pueden ejecutarse de nuevo sin duplicar registros y sin cambiar las existencias de los insumos que ya existen.
+
+| Elemento | Cantidad | Detalle |
+| :--- | ---: | :--- |
+| Estaciones | 4 | Barra caliente, Barra fría, Cocina y **Mostrador y vitrina** (panadería, cajas, envasados y café en bolsa) |
+| Categorías | 27 | Bebidas, Alimentos, Panadería y repostería, Para llevar y Especialidades CaféSync, con sus subcategorías (las donas se dividen en glaseadas, clásicas y premium) |
+| Productos | 109 | 102 preparados, 3 envasados y 4 cajas; el Sándwich de Queso Fundido es un solo registro que aparece en Desayunos y en Sándwiches; 7 especialidades relacionadas sin duplicarse |
+| Presentaciones | 258 | Chico, mediano y grande en bebidas; individual y combo en desayunos y sándwiches; pieza; cajas de 6 y 12; bocados por pieza, caja de 10 y caja de 20 |
+| Recetas | 231 | Una por presentación vendible, con cantidades propias por tamaño |
+| Insumos | 134 | Cada leche, jarabe, pan, proteína, queso y pieza de panadería es un insumo independiente, con 6 alérgenos registrados |
+| Grupos de personalización | 32 | 143 opciones: leche (requerida u opcional), grano de café, shots, porciones, jarabes, cold foam, toppings, endulzantes, hielo, temperatura, espuma, servicio, pan, queso, proteínas, vegetales, salsas, tostado, huevo, calentado, complementos, sabores de bocados, piezas de cada caja y molienda |
+| Combos | 2 | Desayuno (papa hash brown + Café de la Casa chico) y alimentos (papas gajo + té helado chico); la bebida y el acompañamiento se pueden cambiar pagando la diferencia |
+
+Valores de referencia que se tomaron para las recetas y que el gerente podrá ajustar desde la administración del catálogo (B-57): shot de espresso de 9 g (las bebidas de espresso llevan 18 g en chico y mediano y 27 g en grande); shot de jarabe de 10 ml; 60 ml de leche cuando se agrega a una bebida de leche opcional; hielo regular de 150, 200 y 250 g en vaso, y de 180, 240 y 300 g en bebidas licuadas; poco hielo = 50 % y extra hielo = 150 %. Las piezas horneadas se registran como un insumo por pieza porque sus ingredientes no se pueden separar. Cada producto tiene una ilustración propia de CaféSync (`public/images/ilustraciones/`) hasta que el gerente suba una foto.
+
+Mientras el POS no use presentaciones (B-54), vende cada producto en su presentación predeterminada (el tamaño chico en bebidas) y las cajas aparecen sin receta, porque se arman eligiendo piezas.
 
 ## 6. Limitaciones y elementos fuera de alcance
 
@@ -1471,6 +1490,8 @@ Columnas nuevas en tablas existentes:
 | `ordenes` | `pagada_en` | Momento del cobro. |
 | `detalle_ordenes` | `id_detalle_padre`, `id_presentacion`, `id_componente_combo`, `nombre_presentacion_snapshot`, `precio_extras`, `comentario` | Tamaño, extras cobrados, comentario individual y componentes de combo. |
 
+`productos.ilustracion` admite los valores del enum `IlustracionProducto` (`cafe-caliente`, `cafe-frio`, `frappe`, `te`, `refrescante`, `embotellada`, `desayuno`, `sandwich`, `acompanamiento`, `dona`, `panaderia`, `caja-panaderia`, `cafe-para-llevar`), cada uno con su archivo SVG. Cuando el producto no tiene receta propia (`tipo = caja`), cada pieza elegida descuenta la receta de su producto (`opciones_modificador.id_producto`) o los insumos de la opción (`opcion_ingredientes`). Los datos cargados se resumen en §5.5.
+
 ## 24. Diagramas complementarios
 
 ### 24.1. Arquitectura del sistema
@@ -1815,8 +1836,10 @@ La dirección local habitual es `http://127.0.0.1:8000`. Esta dirección solo es
 ```powershell
 php artisan migrate:fresh --seed   # SOLO en desarrollo: borra y recrea la base con datos ficticios
 composer run dev                   # o: php artisan serve (con npm run build previo)
-php artisan test --compact         # 217 pruebas automatizadas (SQLite en memoria)
+php artisan test --compact         # 272 pruebas automatizadas (SQLite en memoria)
 ```
+
+Además de los usuarios, `migrate:fresh --seed` carga el catálogo de demostración de 109 productos con sus recetas, insumos y personalizaciones (§5.5). Para recargar solo el catálogo sin borrar órdenes ni usuarios: `php artisan db:seed --class=CatalogoSeeder` (no cambia las existencias de los insumos que ya existen).
 
 Para correr la misma suite en MySQL se usa la base `cafesync_pruebas` (ver `SEGUIMIENTO.md` §4.2).
 
