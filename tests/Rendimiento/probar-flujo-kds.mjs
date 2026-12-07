@@ -13,7 +13,7 @@
  */
 import { opciones, prepararEscenario } from './escenario-kds.mjs';
 
-const PRODUCTO = opciones.producto ?? 'Latte';
+const PRODUCTO = opciones.producto ?? 'Latte Clásico';
 
 async function principal() {
     const { pos, kds, idProducto, idEstacion } = await prepararEscenario();

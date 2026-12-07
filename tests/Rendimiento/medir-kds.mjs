@@ -9,7 +9,7 @@
  * Uso (con la aplicación corriendo y datos de demostración cargados):
  *   node tests/Rendimiento/medir-kds.mjs --url=http://127.0.0.1:8000 --ordenes=20
  *
- * Opciones: --url, --ordenes, --producto (nombre, por omisión Latte), --estacion (id; por omisión la del producto),
+ * Opciones: --url, --ordenes, --producto (nombre, por omisión Latte Clásico), --estacion (id; por omisión la del producto),
  *           --kds (usuario de la pantalla, barista), --pos (usuario que captura, cajero), --password,
  *           --edge (ruta del ejecutable), --puerto (DevTools, 9333)
  */

@@ -8,8 +8,8 @@ Documento de control del proyecto bajo el **Scrum adaptado** del README (§15–
 | Dato | Valor |
 | :--- | :--- |
 | Responsable (todas las funciones) | Axel Espinoza Blanco — desarrollo individual |
-| Fecha de corte | 2026-11-23 |
-| Sprint actual | **Sprint 5A — Catálogo, personalización y cobro** (planificado el 2026-11-25, §3.5 y §12). Sprints 3-4 con hito cumplido; su cierre formal espera las pruebas manuales M-01 a M-08 (§4.8) |
+| Fecha de corte | 2026-12-07 |
+| Sprint actual | **Sprint 5A — Catálogo, personalización y cobro** (planificado el 2026-11-25, §3.5 y §12): B-51, B-52 y B-53 terminados; siguen B-54 a B-58. Sprints 3-4 con hito cumplido; su cierre formal espera las pruebas manuales M-01 a M-08 (§4.8) |
 | Ramas | Una rama por tarea creada desde `main` e integrada con `--no-ff` (§11) |
 | Fuente funcional | `README.md` (especificación v2, 19-oct-2026) |
 | Fuente de calidad | Rúbrica de la Unidad 3, nivel EXCELENTE. **El documento de la rúbrica no está en el repositorio**; sus criterios se tomaron de las instrucciones del responsable (ver §4.1). |
@@ -176,13 +176,13 @@ Al iniciar el Sprint 2 el repositorio ya tenía, sin commitear, la lógica de ne
 | :--- | :--- |
 | 1. Objetivo | Convertir el POS en un punto de venta real: catálogo profesional con tamaños, recetas por tamaño, personalización por producto, comentario por renglón, combos y cajas, y **cobro al tomar la orden** (efectivo o tarjeta con terminal independiente). Hito: *una orden personalizada se cobra, descuenta exactamente los insumos de lo configurado y su comanda detallada aparece en el KDS desde que se captura.* |
 | 2. Planificado | Ampliación de alcance aprobada por el responsable el 2026-11-25 (§12). Backlog B-50 a B-58 (§7), cada tarjeta en su propia rama. Incluye la administración de productos y recetas que ya era del Sprint 5 (antes B-37). |
-| 3. Realizado | 2026-11-25: planificación y diseño (rama `docs/plan-sprint-5a`). **B-51 modelo de datos** (rama `feature/catalogo-modelo-datos`). **B-52 cálculo del renglón** (rama `feature/catalogo-calculo-renglon`). |
-| 4. Funcionalidades | **B-51:** 12 tablas nuevas y columnas nuevas en `productos`, `recetas`, `detalle_recetas`, `ordenes` y `detalle_ordenes` (README §23.17); 8 enums; 10 modelos nuevos y 6 ampliados; 6 factories. **B-52:** servicio de dominio `CalculadoraRenglon` que valida la personalización (compatibilidad, exclusiones, opción única, límites de cantidad, piezas de caja, ingredientes removibles, sustitución en combos) y calcula precio base, extras, consumo exacto de insumos y alérgenos; `ResultadoRenglon` inmutable. |
-| 5. Archivos | `database/migrations/2026_11_25_*` (5), `app/Enums/{TipoProducto,CompatibilidadLeche,TemperaturaProducto,TamanoBebida,TipoGrupoModificador,AccionModificador,MetodoPago,EstadoPago}.php`, `app/Models/{Categoria,Alergeno,Presentacion,GrupoModificador,OpcionModificador,OpcionIngrediente,PlantillaCombo,ComponenteCombo,DetalleOrdenModificador,Pago}.php` y ampliación de `Producto`, `Ingrediente`, `Receta`, `DetalleReceta`, `DetalleOrden`, `Orden`; `database/factories/*`; `tests/Unit/Enums/CatalogoEnumsTest.php`, `tests/Feature/Models/*`; `app/Services/Catalogo/{CalculadoraRenglon,ResultadoRenglon}.php`, `tests/Feature/Services/Catalogo/CalculadoraRenglonTest.php`; `SEGUIMIENTO.md`, `README.md` |
-| 6. Pruebas | B-51: 17 pruebas nuevas (4 unitarias, 13 de integración). Suite: **249 pasan** en SQLite y en MySQL. Ciclo de migraciones (aplicar, revertir las 5, volver a aplicar) verificado en MySQL `cafesync_pruebas`. B-52: 16 pruebas; los dos ejemplos de la especificación dan **$92** y **$125** con el consumo calculado a mano. Suite: **265 pasan** en SQLite y en MySQL. |
+| 3. Realizado | 2026-11-25: planificación y diseño (rama `docs/plan-sprint-5a`). **B-51 modelo de datos** (rama `feature/catalogo-modelo-datos`). **B-52 cálculo del renglón** (rama `feature/catalogo-calculo-renglon`). 2026-12-07: **B-53 catálogo de demostración** (rama `feature/catalogo-semilla`). |
+| 4. Funcionalidades | **B-51:** 12 tablas nuevas y columnas nuevas en `productos`, `recetas`, `detalle_recetas`, `ordenes` y `detalle_ordenes` (README §23.17); 8 enums; 10 modelos nuevos y 6 ampliados; 6 factories. **B-52:** servicio de dominio `CalculadoraRenglon` que valida la personalización (compatibilidad, exclusiones, opción única, límites de cantidad, piezas de caja, ingredientes removibles, sustitución en combos) y calcula precio base, extras, consumo exacto de insumos y alérgenos; `ResultadoRenglon` inmutable. **B-53:** catálogo completo de la especificación con semillas organizadas e idempotentes: 4 estaciones (nueva: Mostrador y vitrina), 27 categorías, 109 productos, 258 presentaciones, 231 recetas por tamaño, 134 insumos con 6 alérgenos, 32 grupos con 143 opciones, 2 plantillas de combo, 3 cajas de panadería y Bocados CaféSync, 7 especialidades relacionadas sin duplicarse; 13 ilustraciones SVG propias y enum `IlustracionProducto`; `Producto::urlImagen()`; la receta activa de un producto es la de su presentación predeterminada, para que el POS actual siga funcionando (README §5.5). |
+| 5. Archivos | `database/migrations/2026_11_25_*` (5), `app/Enums/{TipoProducto,CompatibilidadLeche,TemperaturaProducto,TamanoBebida,TipoGrupoModificador,AccionModificador,MetodoPago,EstadoPago}.php`, `app/Models/{Categoria,Alergeno,Presentacion,GrupoModificador,OpcionModificador,OpcionIngrediente,PlantillaCombo,ComponenteCombo,DetalleOrdenModificador,Pago}.php` y ampliación de `Producto`, `Ingrediente`, `Receta`, `DetalleReceta`, `DetalleOrden`, `Orden`; `database/factories/*`; `tests/Unit/Enums/CatalogoEnumsTest.php`, `tests/Feature/Models/*`; `app/Services/Catalogo/{CalculadoraRenglon,ResultadoRenglon}.php`, `tests/Feature/Services/Catalogo/CalculadoraRenglonTest.php`; B-53: `database/seeders/{SemillaCatalogo,CatalogoSeeder,InsumosSeeder,ModificadoresSeeder,BebidasSeeder,AlimentosSeeder,PanaderiaSeeder}.php`, `app/Enums/IlustracionProducto.php`, `app/Models/Producto.php`, `public/images/ilustraciones/*.svg` (13), `tests/Feature/Seeders/CatalogoSeederTest.php`, `tests/Unit/Enums/CatalogoEnumsTest.php`, `tests/Rendimiento/{escenario-kds,medir-kds,probar-flujo-kds}.mjs` (producto por omisión: Latte Clásico); `SEGUIMIENTO.md`, `README.md` |
+| 6. Pruebas | B-51: 17 pruebas nuevas (4 unitarias, 13 de integración). Suite: **249 pasan** en SQLite y en MySQL. Ciclo de migraciones (aplicar, revertir las 5, volver a aplicar) verificado en MySQL `cafesync_pruebas`. B-52: 16 pruebas; los dos ejemplos de la especificación dan **$92** y **$125** con el consumo calculado a mano. Suite: **265 pasan** en SQLite y en MySQL. B-53: 6 pruebas de integración (474 aserciones) sobre el catálogo sembrado —receta en cada presentación vendible, tres tamaños con cantidades crecientes, idempotencia sin tocar existencias, leche requerida/opcional/no aplica, sin leche ni espresso en refrescantes, sin «sin hielo» en frappés y granizados, Queso Fundido único, especialidades, ilustraciones, los ejemplos de $92 y $125 con los datos reales, combo con mejora de bebida ($107) y caja de 6 donas— y 1 unitaria del enum de ilustraciones. Semilla ejecutada dos veces en MySQL `cafesync_pruebas` sin cambios en los conteos. Suite: **272 pasan** (1272 aserciones) en SQLite y en MySQL. |
 | 7. Problemas y solución | D-22: un nombre automático de llave foránea excedía 64 caracteres en MySQL (se nombró explícitamente). D-23: al revertir la migración fallida se usó `--step=5` sin revisar `migrate:status` y se revirtieron dos migraciones anteriores en la base de desarrollo (§6). `attach()` con atributos distintos por fila genera un `INSERT` inválido: la prueba se corrigió. |
-| 8. Pendientes | B-53 a B-58; decisión §8.2-10. |
-| 9. Evidencia | — |
+| 8. Pendientes | B-54 a B-58; decisión §8.2-10. Regenerar la base de desarrollo `cafesync` con `php artisan migrate:fresh --seed` para ver el catálogo nuevo (respaldo previo en `storage/app/respaldos/`, ignorado por Git); el sistema de permisos del asistente no permitió ejecutarlo. |
+| 9. Evidencia | §4.7 (ejecuciones del 2026-11-25 y 2026-12-07); merges de B-51 (`776acea`) y B-52 (`9978011`) en `main`; B-53 en §11.2. |
 | 10. Conclusión | En planificación. |
 
 ### 3.6. Sprint 5B — Inventario y tareas (planificado)
@@ -277,7 +277,7 @@ Los tres scripts comparten `tests/Rendimiento/escenario-kds.mjs` (sesiones, cont
 
 Las pruebas de Twilio usan `tests/Fakes/ClienteHttpTwilioSimulado.php`: el SDK oficial arma las peticiones reales, pero nada sale a la red ni genera cargos.
 
-### 4.3. Pruebas unitarias (47)
+### 4.3. Pruebas unitarias (54 al 2026-12-07; 47 al cierre del Sprint 2)
 
 | Archivo | Pruebas | Qué verifica |
 | :--- | :---: | :--- |
@@ -288,8 +288,9 @@ Las pruebas de Twilio usan `tests/Fakes/ClienteHttpTwilioSimulado.php`: el SDK o
 | `tests/Unit/Services/Mfa/TotpServiceTest.php` | 7 | Vectores de referencia del RFC 6238; tolerancia de reloj; códigos fuera de ventana o mal formados |
 | `tests/Unit/Services/SeguridadUnitTest.php` | 6 | Normalización de la respuesta secreta; identificación de dispositivo, navegador y sistema |
 | `tests/Unit/ExampleTest.php` | 1 | Prueba de ejemplo de Laravel (sin cambios) |
+| `tests/Unit/Enums/CatalogoEnumsTest.php` | 7 | Sprint 5A: tres tamaños con su capacidad; «Sin leche» solo si la leche es opcional; envasados sin personalización; cantidades solo en grupos de cantidad y reparto; cada ilustración con su propio SVG |
 
-### 4.4. Pruebas de integración (185)
+### 4.4. Pruebas de integración (218 al 2026-12-07; 185 al cierre de los Sprints 3-4)
 
 | Archivo | Pruebas | Qué verifica |
 | :--- | :---: | :--- |
@@ -298,6 +299,8 @@ Las pruebas de Twilio usan `tests/Fakes/ClienteHttpTwilioSimulado.php`: el SDK o
 | `Feature/Services/Ventas/KdsServiceTest.php` | 5 | Cada estación ve solo sus renglones; órdenes cerradas fuera; huella de versión |
 | `Feature/Services/Ventas/PreparacionServiceTest.php` | 4 | Transiciones, saltos rechazados, orden «lista» al terminar todas las estaciones (Observer) |
 | `Feature/Services/Inventario/InventarioServiceTest.php` | 6 | Conversión de unidades, solo gerente, motivo obligatorio, saldo nunca negativo |
+| `Feature/Models/ProductoTest.php` y `Feature/Models/OrdenPersonalizadaTest.php` | 6 y 5 | Sprint 5A (B-51): relaciones del catálogo, presentaciones, recetas por tamaño, renglones con modificadores y un pago por orden |
+| `Feature/Seeders/CatalogoSeederTest.php` | 6 | Sprint 5A (B-53): catálogo sembrado completo y repetible, personalizaciones compatibles por producto, registros únicos, ilustraciones, ejemplos de $92 y $125, combo y caja con datos reales |
 | `Feature/Services/Catalogo/CalculadoraRenglonTest.php` | 16 | Ejemplos de la especificación ($92 y $125) con consumo exacto; quitar no baja el precio ni consume; ingrediente no removible; extra repetido; grupo no admitido; opción excluida; opción única; máximo de 5 shots; predeterminadas (leche entera, hielo regular); sin hielo; combo con sustitución que cobra la diferencia y componente personalizado; sustitución fuera de categoría; caja con suma exacta de piezas; producto envasado; receta obligatoria |
 | `Feature/Services/Recetas/RecetaServiceTest.php` | 4 | Versionado, unidades incompatibles, duplicados, cantidad cero |
 | `Feature/Services/Mfa/MfaServiceTest.php` | 5 | Activación con confirmación, secretos cifrados, anti-reutilización, códigos de un solo uso |
@@ -392,6 +395,10 @@ Las pruebas de Twilio usan `tests/Fakes/ClienteHttpTwilioSimulado.php`: el SDK o
 | 2026-11-25 | Ciclo de migraciones en `cafesync_pruebas`: `migrate:fresh`, `migrate:rollback --step=5` (verificado con `migrate:status`), `migrate` | Las 5 nuevas se aplican y revierten sin errores en MySQL |
 | 2026-11-25 | Suite completa en `feature/catalogo-modelo-datos` | **249 pasan, 0 fallan** (723 aserciones) en SQLite y en MySQL |
 | 2026-11-25 | Suite completa en `feature/catalogo-calculo-renglon` | **265 pasan, 0 fallan** (784 aserciones) en SQLite y en MySQL; `CalculadoraRenglonTest` 16/16 |
+| 2026-12-04 | Suite completa en `main` (`9978011`) para el informe del expediente | 265 pasan en SQLite (94 s; 53 unitarias en 0.4 s y 212 de integración en 8.6 s por separado) y en MySQL (27 s). `composer audit`: 33 avisos en 7 paquetes (D-18 creció) |
+| 2026-12-07 | `migrate:fresh --seed` en MySQL `cafesync_pruebas` con el catálogo nuevo y `db:seed --class=CatalogoSeeder` por segunda vez | Sin errores; CatalogoSeeder 4.5 s. 4 estaciones, 27 categorías, 109 productos, 258 presentaciones, 231 recetas, 825 líneas de receta, 134 insumos, 32 grupos, 143 opciones; 0 presentaciones vendibles sin receta; la segunda ejecución no cambió ningún conteo |
+| 2026-12-07 | `CatalogoSeederTest` | Primera ejecución: 12 de 13 pasan; la de combos falló por cargar una relación de forma diferida en la propia prueba (la aplicación prohíbe la carga diferida). Corregida y agrupada en 6 pruebas para sembrar menos veces: **6/6** (474 aserciones, 8 s) |
+| 2026-12-07 | Suite completa en `feature/catalogo-semilla` | **272 pasan, 0 fallan** (1272 aserciones) en SQLite (75 s) y en MySQL (59 s) |
 | 2026-11-23 | Corrección final de D-20: `probar-flujo-kds.mjs` ×3, `probar-reconexion-kds.mjs`, `medir-kds.mjs --ordenes=5` | 7/7, 7/7, 7/7, 6/6 y p95 666 ms; todos con código 0, sin avisos, 0 perfiles y 0 procesos de Edge de prueba restantes |
 | 2026-11-23 | Con la corrección de D-20: `medir-kds.mjs --ordenes=3` ×3 y `probar-reconexion-kds.mjs --desconexion=3000` | Sin errores ni avisos de limpieza; p95 572, 527 y 749 ms; reconexión 6/6; sin perfiles temporales restantes |
 | 2026-11-23 | `medir-kds.mjs --ordenes=10` con la corrección de D-19; `php artisan test --filter=Kds` | Mediana 528 ms, p95 841 ms; 20 pruebas PHP del KDS pasan. El script terminó con error al borrar el perfil temporal de Edge (`EPERM`) después de medir y cancelar: D-20 |
@@ -514,7 +521,7 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 | D-21 | Alto | `composer run dev` fallaba en Windows: lanzaba `php artisan pail`, que exige la extensión `pcntl` (inexistente en PHP para Windows), y por `--kill-others` se apagaban también el servidor, la cola y Vite. Lo reportó el responsable al preparar las pruebas manuales | **Corregido** (rama `fix/composer-dev-windows`): se quitó Pail del script; verificado: servidor 200, cola y Vite activos, estilos servidos por Vite (200) |
 | D-22 | Medio | La migración de combos falló en MySQL: el nombre automático de una llave foránea (`plantilla_combo_componentes_id_presentacion_predeterminada_foreign`) excede los 64 caracteres permitidos. SQLite no tiene ese límite | **Corregido** (rama `feature/catalogo-modelo-datos`): nombre explícito `combo_componentes_presentacion_foreign` |
 | D-23 | Alto | **Error de proceso del asistente:** tras D-22 se ejecutó `migrate:rollback --step=5` en la base de **desarrollo** sin revisar `migrate:status`; solo se habían aplicado 3 migraciones nuevas, así que se revirtieron también `2026_10_20_000004` y `2026_10_20_000005`. Se vaciaron `asistencias`, `plantillas_tareas`, `asignaciones_tareas`, `recuperaciones_password` y `personal_access_tokens`. Productos, usuarios y órdenes no se afectaron | **Mitigado:** se eliminaron las tablas huérfanas de la migración fallida, se completaron las migraciones y se restauraron los datos de demostración con `TurnosYTareasSeeder` (4 plantillas, 2 turnos). No se pudieron recuperar marcas de asistencia o tokens creados a mano después del último `migrate:fresh --seed`. Medida: las migraciones nuevas se prueban primero en `cafesync_pruebas` y antes de revertir se revisa `migrate:status` |
-| D-18 | Medio | `composer audit` reporta 8 avisos de seguridad en 5 paquetes Symfony que trae Laravel (`http-foundation`, `http-kernel`, `mime`, `routing`, `yaml`); ninguno en `twilio/sdk` | Abierto — actualizar dependencias requiere aprobación (§8.2-9) |
+| D-18 | Medio | `composer audit` reporta 8 avisos de seguridad en 5 paquetes Symfony que trae Laravel (`http-foundation`, `http-kernel`, `mime`, `routing`, `yaml`); ninguno en `twilio/sdk` | Abierto — actualizar dependencias requiere aprobación (§8.2-9). **2026-12-04:** `composer audit` reporta 33 avisos en 7 paquetes: `laravel/framework` 19 (2 altos), `symfony/http-foundation` 5, `symfony/routing` 3, `symfony/http-kernel` 2, `symfony/mailer` 2, `symfony/mime` 1 y `symfony/yaml` 1 |
 
 ---
 
@@ -542,6 +549,7 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 | B-41 | Flujo de preparación en navegador real | 3-4 | `tests/Rendimiento/probar-flujo-kds.mjs`; 7/7 |
 | B-51 | Modelo de datos del catálogo y del cobro | 5A | 5 migraciones, 17 pruebas; 249 en SQLite y MySQL |
 | B-52 | Cálculo de precio, consumo y alérgenos de un renglón | 5A | `CalculadoraRenglonTest` 16/16 ($92 y $125) |
+| B-53 | Catálogo completo con recetas por tamaño, combos, cajas, especialidades e ilustraciones | 5A | `CatalogoSeederTest` 6/6; 109 productos; 272 pruebas en SQLite y MySQL |
 | B-40 | Twilio Verify con SDK oficial | 2 | `ded5191`; 7 pruebas con cliente simulado |
 
 ### En revisión/pruebas (falta verificación manual o un bloqueo externo)
@@ -571,7 +579,6 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 | ID | Tarjeta | Sprint | Depende de |
 | :--- | :--- | :---: | :--- |
 | B-31 | `push`, PR, plantilla de PR y protección de `main` | 2 (bloqueado) | `gh auth login` (§8-6) |
-| B-53 | Catálogo completo con recetas por tamaño | 5A | B-51 |
 | B-54 | POS con orden abierta y personalización | 5A | B-52, B-53 |
 | B-55 | Cobro y descuento al cobrar | 5A | B-54 |
 | B-56 | Comanda detallada en el KDS | 5A | B-54 |
@@ -614,6 +621,12 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 | 2026-11-25 | Ampliación de alcance: catálogo profesional, personalización por renglón, combos, cajas y cobro al tomar la orden | Solicitud del responsable | §12; README §5.4 y §11.5 |
 | 2026-11-25 | El inventario se descuenta **al cobrar**; la comanda llega al KDS desde que el cajero agrega el renglón y distingue *Abierta* de *Pagada*; Sprint 5 dividido en 5A y 5B; ilustraciones propias más subida de fotos | Decisiones del responsable | §12.1 |
 | 2026-11-25 | El cobro con tarjeta registra la referencia de una terminal física independiente; no hay pasarela de pago | README §6 excluye pasarelas y pagos electrónicos con terceros | §12.2 |
+| 2026-12-07 | Valores de referencia de las recetas del catálogo: shot de espresso de 9 g (18 g en chico y mediano, 27 g en grande), shot de jarabe de 10 ml, 60 ml de leche agregada a bebidas de leche opcional, poco hielo = 50 % y extra = 150 % | La especificación fija precios y reglas, pero no cantidades; se tomaron medidas habituales de barra, editables en B-57 | README §5.5 |
+| 2026-12-07 | Presentación predeterminada: chico en bebidas; individual o pieza en lo demás. Mientras el POS no use presentaciones, vende esa y descuenta su receta | Mantener funcionando el POS actual hasta B-54 sin cambiar `OrdenService` | `Producto::recetaActiva()`; README §5.5 |
+| 2026-12-07 | Opciones predeterminadas de cada grupo siempre de $0 (leche entera, sin leche, sin cold foam, hielo regular, grano regular…); el pan y el queso no tienen predeterminada y se excluye la opción igual a la del producto | La calculadora aplica la predeterminada como una opción más: con cargo cobraría de más | `SemillaCatalogo` |
+| 2026-12-07 | Las donas se clasifican como glaseadas (tradicional, miel, maple), clásicas (vainilla con chispas, cubierta de chocolate, doble chocolate) y premium (buñuelo, trenzada de canela, rellena de cajeta); la caja premium admite además chocolatín y muffin | La especificación pide tres grupos sin asignar cada dona | README §5.5 |
+| 2026-12-07 | Las 6 cajas de panadería de la especificación son 3 productos con presentaciones de 6 y 12 piezas; los Bocados CaféSync, un producto con presentaciones de 1, 10 y 20 piezas | «No crear un producto diferente por cada combinación»; menos registros duplicados | README §5.5 |
+| 2026-12-07 | Nueva estación «Mostrador y vitrina» para panadería, cajas, envasados y café en bolsa | Esas piezas no se preparan en barra ni en cocina | README §5.5 |
 | 2026-11-23 | Una estación con pendientes en órdenes en curso no puede desactivarse; las estaciones no se borran | Evitar que una preparación quede sin pantalla y conservar el historial (README §22.4) | README §11.4; `EstacionControllerTest` |
 
 ### 8.2. Decisiones pendientes del responsable
@@ -680,6 +693,8 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 | 2026-11-25 | El responsable entregó la especificación del catálogo completo y del cobro al tomar la orden, y decidió: descuento al cobrar, comanda visible desde la captura con distinción Abierta/Pagada, división del Sprint 5 e ilustraciones más subida. Rama `docs/plan-sprint-5a`: plan, diseño del modelo, backlog, pruebas previstas y riesgos. | Sprint 5A planificado; sin cambios de código. | B-51 modelo de datos (rama `feature/catalogo-modelo-datos`) |
 | 2026-11-25 | Rama `feature/catalogo-modelo-datos` (B-51): 5 migraciones, 8 enums, 10 modelos nuevos y 6 ampliados, 6 factories, 17 pruebas; DER y diccionario actualizados (README §22.2, §23.17). Incidentes D-22 (nombre de llave largo) y D-23 (rollback de más en la base de desarrollo, datos de demostración restaurados). | 249/249 pruebas en SQLite y MySQL. | B-52 cálculo de precio y consumo del renglón |
 | 2026-11-25 | Rama `feature/catalogo-calculo-renglon` (B-52): servicio de dominio `CalculadoraRenglon` y `ResultadoRenglon`; 16 pruebas con los ejemplos de la especificación. | 265/265 en SQLite y MySQL; R-17 mitigado. | B-53 catálogo completo (rama `feature/catalogo-semilla`) |
+| 2026-12-04 | A petición del responsable: informe del expediente (`Documents/CafeSync-Expediente/INFORME_FINAL_CAFESYNC.md`, fuera del repositorio) con 14 capturas reales, suite ejecutada en ambos gestores y `composer audit`. Sin cambios de código. | Informe entregado; D-18 actualizado (33 avisos). | Continuar el Sprint 5A |
+| 2026-12-07 | Rama `feature/catalogo-semilla` (B-53): semillas del catálogo completo, ilustraciones SVG, enum de ilustraciones, receta activa por presentación predeterminada, 7 pruebas nuevas. Respaldo JSON de la base de desarrollo en `storage/app/respaldos/`. | 272/272 en SQLite y MySQL; semilla idempotente verificada en MySQL. La regeneración de la base de desarrollo queda para el responsable. | B-54 POS con orden abierta y personalización (rama `feature/pos-orden-abierta`) |
 
 ---
 
@@ -713,7 +728,8 @@ Se sigue el GitHub Flow del README §26:
 | `fix/composer-dev-windows` | fix | D-21: `composer run dev` sin Pail para Windows | Integrada en `main` (`715f80f`) |
 | `docs/plan-sprint-5a` | docs | Planificación y diseño del Sprint 5A | Integrada en `main` (`530e1c0`) |
 | `feature/catalogo-modelo-datos` | feature | B-51: modelo de datos del catálogo, la personalización y el cobro | Integrada en `main` (`776acea`) |
-| `feature/catalogo-calculo-renglon` | feature | B-52: cálculo de precio, consumo y alérgenos de un renglón | Integrada en `main` |
+| `feature/catalogo-calculo-renglon` | feature | B-52: cálculo de precio, consumo y alérgenos de un renglón | Integrada en `main` (`9978011`) |
+| `feature/catalogo-semilla` | feature | B-53: catálogo de demostración completo, ilustraciones y pruebas | Integrada en `main` |
 
 ### 11.3. Reescritura del historial (2026-11-23)
 

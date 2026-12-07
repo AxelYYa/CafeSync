@@ -13,7 +13,7 @@ import { join } from 'node:path';
 
 export const opciones = Object.fromEntries(process.argv.slice(2).map((argumento) => argumento.replace(/^--/, '').split('=')));
 export const URL_BASE = (opciones.url ?? 'http://127.0.0.1:8000').replace(/\/$/, '');
-const PRODUCTO = opciones.producto ?? 'Latte';
+const PRODUCTO = opciones.producto ?? 'Latte Clásico';
 const USUARIO_KDS = opciones.kds ?? 'barista';
 const USUARIO_POS = opciones.pos ?? 'cajero';
 const PASSWORD = opciones.password ?? process.env.SEED_DEMO_PASSWORD ?? 'CafeSync#2026';
