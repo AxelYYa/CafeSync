@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\CompatibilidadLeche;
+use App\Enums\IlustracionProducto;
 use App\Enums\TemperaturaProducto;
 use App\Enums\TipoProducto;
 use Illuminate\Database\Eloquent\Builder;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\Storage;
 
 class Producto extends Model
 {
@@ -49,7 +51,20 @@ class Producto extends Model
             'compatibilidad_leche' => CompatibilidadLeche::class,
             'temperatura' => TemperaturaProducto::class,
             'calentable' => 'boolean',
+            'ilustracion' => IlustracionProducto::class,
         ];
+    }
+
+    /**
+     * Imagen que se muestra del producto: la foto subida por el gerente o, si no hay, su ilustración.
+     */
+    public function urlImagen(): ?string
+    {
+        if ($this->imagen_ruta !== null) {
+            return Storage::disk('public')->url($this->imagen_ruta);
+        }
+
+        return $this->ilustracion !== null ? asset($this->ilustracion->ruta()) : null;
     }
 
     /**
@@ -117,11 +132,22 @@ class Producto extends Model
     }
 
     /**
+     * Receta activa que se usa cuando la venta no indica presentación: la de la presentación predeterminada
+     * (en bebidas, el tamaño chico); si el producto solo tiene una receta general, esa.
+     *
      * @return HasOne<Receta, $this>
      */
     public function recetaActiva(): HasOne
     {
-        return $this->hasOne(Receta::class, 'id_producto', 'id_producto')->where('activa', true);
+        return $this->hasOne(Receta::class, 'id_producto', 'id_producto')
+            ->where('activa', true)
+            ->orderByDesc(
+                Presentacion::query()
+                    ->select('predeterminada')
+                    ->whereColumn('presentaciones.id_presentacion', 'recetas.id_presentacion')
+                    ->limit(1)
+            )
+            ->orderBy('id_receta');
     }
 
     /**
