@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\CompatibilidadLeche;
+use App\Enums\IlustracionProducto;
 use App\Enums\TamanoBebida;
 use App\Enums\TipoGrupoModificador;
 use App\Enums\TipoProducto;
@@ -22,6 +23,16 @@ it('does not allow customizing sealed or bottled products', function () {
     expect(TipoProducto::Envasado->personalizable())->toBeFalse()
         ->and(TipoProducto::Preparado->personalizable())->toBeTrue()
         ->and(TipoProducto::Caja->personalizable())->toBeTrue();
+});
+
+it('maps every product illustration to its own SVG file in public/', function () {
+    $rutas = array_map(fn (IlustracionProducto $ilustracion) => $ilustracion->ruta(), IlustracionProducto::cases());
+
+    expect(array_unique($rutas))->toHaveCount(count(IlustracionProducto::cases()));
+
+    foreach ($rutas as $ruta) {
+        expect(dirname(__DIR__, 3)."/public/{$ruta}")->toBeFile();
+    }
 });
 
 it('accepts quantities only in quantity and box groups', function () {
