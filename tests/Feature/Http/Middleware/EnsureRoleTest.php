@@ -13,6 +13,9 @@ dataset('pantallas administrativas', [
     'tokens' => ['admin.tokens.index'],
     'estaciones' => ['admin.estaciones.index'],
     'alta de estación' => ['admin.estaciones.create'],
+    'productos' => ['admin.productos.index'],
+    'alta de producto' => ['admin.productos.create'],
+    'personalizaciones' => ['admin.modificadores.index'],
 ]);
 
 it('lets the manager open the administrative screens', function (string $ruta) {
