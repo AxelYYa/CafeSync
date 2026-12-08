@@ -17,7 +17,7 @@
 > **Estado del documento:** especificación y planificación técnica. Las funciones, diagramas y tablas descritos aquí representan el diseño previsto; no deben considerarse implementados o probados hasta que exista evidencia del desarrollo.
 
 > [!TIP]
-> **Estado de implementación (8 de diciembre de 2026):** Sprint 2 (*Acceso y POS*) cerrado y Sprints 3-4 (*KDS*) con su hito cumplido, en revisión de cierre. Sprint 5A (*Catálogo, personalización y cobro*) en curso: modelo de datos, cálculo del renglón, catálogo de demostración de 109 productos (§5.5) y POS con orden abierta y personalización (§11.6) listos; POS con cobro en el mismo panel, ticket imprimible o en PDF, apertura y cierre de caja (§11.7), respaldos automáticos (§27.9) e integración continua (§27.10) listos; comanda detallada en el KDS (§11.7) lista; falta la administración del catálogo. Hay **300 pruebas automatizadas que pasan en SQLite y en MySQL**, más pruebas en navegador real del KDS: tiempo de actualización (§24.5), falla de red y flujo de preparación. El correo se prueba con el sandbox SMTP de Mailtrap y el SMS con Twilio Verify; ambos se usan para recuperar la contraseña y para la verificación en dos pasos (§28.4). La recuperación por llamada telefónica se retiró por decisión del responsable (§28.5). El avance real, los casos de prueba, los defectos, los riesgos y los pendientes se registran en [`SEGUIMIENTO.md`](SEGUIMIENTO.md). Secciones agregadas durante la implementación: §5.4, §5.5, §11.4, §11.5, §11.6, §11.7, §13.6, §17.2, §19.4, §23.16, §23.17, §24.5, §26.4, §27.7, §27.8, §27.9, §27.10, §28.4 y §28.5.
+> **Estado de implementación (8 de diciembre de 2026):** Sprint 2 (*Acceso y POS*) cerrado y Sprints 3-4 (*KDS*) con su hito cumplido, en revisión de cierre. Sprint 5A (*Catálogo, personalización y cobro*) en curso: modelo de datos, cálculo del renglón, catálogo de demostración de 109 productos (§5.5) y POS con orden abierta y personalización (§11.6) listos; POS con cobro en el mismo panel, ticket imprimible o en PDF, apertura y cierre de caja (§11.7), respaldos automáticos (§27.9) e integración continua (§27.10) listos; comanda detallada en el KDS (§11.7) y administración del catálogo (§11.8) listas; falta la prueba integral en navegador. Hay **315 pruebas automatizadas que pasan en SQLite y en MySQL**, más pruebas en navegador real del KDS: tiempo de actualización (§24.5), falla de red y flujo de preparación. El correo se prueba con el sandbox SMTP de Mailtrap y el SMS con Twilio Verify; ambos se usan para recuperar la contraseña y para la verificación en dos pasos (§28.4). La recuperación por llamada telefónica se retiró por decisión del responsable (§28.5). El avance real, los casos de prueba, los defectos, los riesgos y los pendientes se registran en [`SEGUIMIENTO.md`](SEGUIMIENTO.md). Secciones agregadas durante la implementación: §5.4, §5.5, §11.4, §11.5, §11.6, §11.7, §11.8, §13.6, §17.2, §19.4, §23.16, §23.17, §24.5, §26.4, §27.7, §27.8, §27.9, §27.10, §28.4 y §28.5.
 
 | Ficha del proyecto | Información |
 | :--- | :--- |
@@ -571,6 +571,16 @@ Estas reglas se implementan en un solo servicio de dominio, `app/Services/Catalo
 **Ticket.** Cada orden cobrada tiene un ticket de 80 mm con folio, fecha, canal, quien atendió, productos con su personalización y comentario, total, forma de pago, recibido y cambio o referencia. Se abre desde el panel o desde «Órdenes» y se imprime o se guarda como PDF con el diálogo de impresión del navegador (no requiere dependencias nuevas). Es un comprobante interno, no fiscal (§6).
 
 **Caja.** La pantalla «Caja» registra el turno: apertura con el fondo inicial, entradas y salidas de efectivo con su motivo, y cierre con el efectivo contado. Calcula el efectivo esperado (fondo + ventas en efectivo + entradas − salidas), la diferencia contra lo contado y el total cobrado con tarjeta, y genera un corte imprimible o en PDF. Es un **registro**: CaféSync no se conecta con el cajón ni con la terminal; los montos los captura el personal. Hay una sola caja abierta a la vez y sin caja abierta no se puede cobrar.
+
+### 11.8. Administración del catálogo (8 de diciembre de 2026)
+
+El gerente administra el catálogo desde «Productos y recetas» y «Personalizaciones»:
+
+- **Productos:** nombre, descripción, categoría, estación, tipo, compatibilidad con leche, temperatura, si se puede calentar, ilustración y foto propia (JPG, PNG o WebP de hasta 2 MB; se guarda en `storage/app/public/productos` y se sirve con `php artisan storage:link`). Un producto no se borra porque las ventas lo referencian: se desactiva y deja de aparecer en el POS.
+- **Presentaciones y precios:** cada tamaño o forma de venta con su precio, piezas (cajas) y si está activa; la primera es la predeterminada. Un cambio de precio aplica a las órdenes nuevas; las cobradas conservan el suyo.
+- **Personalizaciones que admite:** qué grupos muestra el POS para el producto y su opción predeterminada, que debe costar $0 porque se aplica sola.
+- **Receta por presentación:** insumos con su cantidad en cualquier unidad compatible (se convierte a la unidad base), si el cliente puede quitarlo y qué grupo puede sustituirlo, y los pasos del Help Mode. Cada guardado crea una versión nueva y las ventas anteriores conservan la suya.
+- **Personalizaciones:** nombre, precio y disponibilidad de cada opción de los grupos reutilizables; no se permite cobrar una opción que es la predeterminada de algún producto. Los consumos de cada opción se ven en la tabla y se definen en el catálogo base.
 
 ## 12. Modelo conceptual de datos
 
@@ -1857,6 +1867,7 @@ La dirección local habitual es `http://127.0.0.1:8000`. Esta dirección solo es
 
 ```powershell
 php artisan migrate:fresh --seed   # SOLO en desarrollo: borra y recrea la base con datos ficticios
+php artisan storage:link           # una sola vez: publica las fotos de productos que sube el gerente
 composer run dev                   # o: php artisan serve (con npm run build previo)
 php artisan test --compact         # 272 pruebas automatizadas (SQLite en memoria)
 ```
