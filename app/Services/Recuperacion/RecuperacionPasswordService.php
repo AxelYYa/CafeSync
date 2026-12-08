@@ -3,8 +3,10 @@
 namespace App\Services\Recuperacion;
 
 use App\Enums\CanalRecuperacion;
+use App\Enums\TipoEventoSeguridad;
 use App\Models\RecuperacionPassword;
 use App\Models\Usuario;
+use App\Services\Monitoreo\BitacoraSeguridad;
 use App\Services\Sesiones\SesionService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -40,8 +42,11 @@ class RecuperacionPasswordService
     /**
      * @param  iterable<EstrategiaRecuperacion>  $estrategias
      */
-    public function __construct(iterable $estrategias, private readonly SesionService $sesiones)
-    {
+    public function __construct(
+        iterable $estrategias,
+        private readonly SesionService $sesiones,
+        private readonly BitacoraSeguridad $bitacora,
+    ) {
         foreach ($estrategias as $estrategia) {
             $this->estrategias[$estrategia->canal()->value] = $estrategia;
         }
@@ -82,8 +87,11 @@ class RecuperacionPasswordService
     {
         $estrategia = $this->estrategia($canal);
         $usuario = $this->buscarUsuario($identificador);
+        $aplica = $usuario !== null && $estrategia->aplicaA($usuario);
 
-        if ($usuario === null || ! $estrategia->aplicaA($usuario)) {
+        $this->bitacora->registrar(TipoEventoSeguridad::RecuperacionSolicitada, $usuario, $identificador, ['canal' => $canal->value, 'aplica' => $aplica]);
+
+        if (! $aplica) {
             return;
         }
 
@@ -195,6 +203,7 @@ class RecuperacionPasswordService
                 ->update(['usado_en' => now()]);
 
             $this->sesiones->cerrarTodasExcepto($usuario, null);
+            $this->bitacora->registrar(TipoEventoSeguridad::ContrasenaRestablecida, $usuario, $usuario->username, ['canal' => $solicitud->canal->value]);
 
             return true;
         });

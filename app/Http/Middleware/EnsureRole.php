@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\TipoEventoSeguridad;
+use App\Services\Monitoreo\BitacoraSeguridad;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -20,6 +22,8 @@ class EnsureRole
         }
 
         if (! $usuario->tieneRol(...$roles)) {
+            app(BitacoraSeguridad::class)->registrar(TipoEventoSeguridad::AccesoDenegado, $usuario, $usuario->username, ['metodo' => $request->method(), 'ruta' => '/'.$request->path()]);
+
             abort(403, 'No tienes permiso para realizar esta acción.');
         }
 

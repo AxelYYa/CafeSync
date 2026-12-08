@@ -7,6 +7,7 @@ use App\Models\Orden;
 use App\Models\Usuario;
 use App\Observers\DetalleOrdenObserver;
 use App\Observers\OrdenObserver;
+use App\Services\Monitoreo\BitacoraSeguridad;
 use App\Services\Recuperacion\EstrategiaRecuperacion;
 use App\Services\Recuperacion\RecuperacionPasswordService;
 use App\Services\Recuperacion\RecuperacionPorCorreo;
@@ -31,6 +32,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(RecuperacionPasswordService::class, fn ($app) => new RecuperacionPasswordService(
             $app->tagged(EstrategiaRecuperacion::class),
             $app->make(SesionService::class),
+            $app->make(BitacoraSeguridad::class),
         ));
     }
 

@@ -16,6 +16,12 @@ return [
     'name' => env('APP_NAME', 'Laravel'),
 
     /*
+    | Versión publicada (semver). Se actualiza en cada liberación junto con CHANGELOG.md y el tag de Git.
+    */
+
+    'version' => '0.5.0',
+
+    /*
     |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------

@@ -10,3 +10,6 @@ Artisan::command('inspire', function () {
 
 // Respaldo diario de la base de datos (requiere `php artisan schedule:work` o una tarea programada del sistema).
 Schedule::command('cafesync:respaldar')->dailyAt('23:30')->withoutOverlapping();
+
+// Depura la bitácora de seguridad de más de 180 días (EventoSeguridad::prunable).
+Schedule::command('model:prune')->daily();
