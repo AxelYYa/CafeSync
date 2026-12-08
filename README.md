@@ -17,7 +17,7 @@
 > **Estado del documento:** especificación y planificación técnica. Las funciones, diagramas y tablas descritos aquí representan el diseño previsto; no deben considerarse implementados o probados hasta que exista evidencia del desarrollo.
 
 > [!TIP]
-> **Estado de implementación (8 de diciembre de 2026):** Sprint 2 (*Acceso y POS*) cerrado y Sprints 3-4 (*KDS*) con su hito cumplido, en revisión de cierre. Sprint 5A (*Catálogo, personalización y cobro*) en curso: modelo de datos, cálculo del renglón, catálogo de demostración de 109 productos (§5.5) y POS con orden abierta y personalización (§11.6) listos; faltan el cobro, la comanda detallada y la administración del catálogo. Hay **283 pruebas automatizadas que pasan en SQLite y en MySQL**, más pruebas en navegador real del KDS: tiempo de actualización (§24.5), falla de red y flujo de preparación. El correo se prueba con el sandbox SMTP de Mailtrap y el SMS con Twilio Verify; ambos se usan para recuperar la contraseña y para la verificación en dos pasos (§28.4). La recuperación por llamada telefónica se retiró por decisión del responsable (§28.5). El avance real, los casos de prueba, los defectos, los riesgos y los pendientes se registran en [`SEGUIMIENTO.md`](SEGUIMIENTO.md). Secciones agregadas durante la implementación: §5.4, §5.5, §11.4, §11.5, §11.6, §13.6, §17.2, §19.4, §23.16, §23.17, §24.5, §26.4, §27.7, §27.8, §28.4 y §28.5.
+> **Estado de implementación (8 de diciembre de 2026):** Sprint 2 (*Acceso y POS*) cerrado y Sprints 3-4 (*KDS*) con su hito cumplido, en revisión de cierre. Sprint 5A (*Catálogo, personalización y cobro*) en curso: modelo de datos, cálculo del renglón, catálogo de demostración de 109 productos (§5.5) y POS con orden abierta y personalización (§11.6) listos; POS con cobro en el mismo panel, ticket imprimible o en PDF, apertura y cierre de caja (§11.7), respaldos automáticos (§27.9) e integración continua (§27.10) listos; faltan la comanda detallada y la administración del catálogo. Hay **297 pruebas automatizadas que pasan en SQLite y en MySQL**, más pruebas en navegador real del KDS: tiempo de actualización (§24.5), falla de red y flujo de preparación. El correo se prueba con el sandbox SMTP de Mailtrap y el SMS con Twilio Verify; ambos se usan para recuperar la contraseña y para la verificación en dos pasos (§28.4). La recuperación por llamada telefónica se retiró por decisión del responsable (§28.5). El avance real, los casos de prueba, los defectos, los riesgos y los pendientes se registran en [`SEGUIMIENTO.md`](SEGUIMIENTO.md). Secciones agregadas durante la implementación: §5.4, §5.5, §11.4, §11.5, §11.6, §11.7, §13.6, §17.2, §19.4, §23.16, §23.17, §24.5, §26.4, §27.7, §27.8, §27.9, §27.10, §28.4 y §28.5.
 
 | Ficha del proyecto | Información |
 | :--- | :--- |
@@ -558,7 +558,17 @@ Estas reglas se implementan en un solo servicio de dominio, `app/Services/Catalo
 2. Al tocar un producto se abre, en la misma pantalla, su panel de personalización: presentación (tamaño, individual o combo), solo los grupos que el producto admite, botones para quitar o restaurar cada ingrediente removible, cantidad y comentario del renglón. En un combo se puede cambiar cada componente por otro de su categoría y personalizarlo por separado. El precio lo calcula el servidor mientras se elige.
 3. Al agregar el primer producto se abre la orden con su canal de origen. Cada renglón se guarda en el servidor con su configuración y aparece de inmediato en la pantalla KDS de su estación; en un combo, cada componente va a la suya.
 4. Mientras la orden no se cobra, el cajero cambia el canal o la nota general, y edita o quita los renglones que aún no se empiezan a preparar. Lo que ya se está preparando no se modifica.
-5. La orden abierta se conserva si se recarga el POS. El cobro se integra en este mismo panel (B-55).
+5. La orden abierta se conserva si se recarga el POS. El cobro se hace en este mismo panel (§11.7).
+
+### 11.7. Cobro, ticket y caja (8 de diciembre de 2026)
+
+**Cobro.** Al terminar de agregar productos, el mismo panel de la orden muestra la forma de pago. En **efectivo** se captura el monto recibido (con atajos de «exacto», $50, $100, $200 y $500) y el panel calcula el cambio; en **tarjeta** se cobra en la terminal bancaria independiente y se copian la referencia y, si se quiere, los últimos 4 dígitos. Al confirmar, el servidor valida que haya una caja abierta y existencias suficientes, registra el pago y descuenta el consumo exacto de cada renglón según su personalización (cada componente de un combo en su propio renglón), todo en una transacción. Un segundo cobro no hace nada. Una orden cobrada ya no se edita; para entregarla debe estar cobrada, y su cierre ya no vuelve a descontar inventario. Si el gerente la revierte, el pago queda como reembolsado, los insumos regresan y deja de contar en la caja.
+
+**Merma.** Si se cancela una orden sin cobrar, lo que ya se estaba preparando o estaba listo se registra como merma («orden … cancelada sin pagar»); lo que no se empezó no toca el inventario.
+
+**Ticket.** Cada orden cobrada tiene un ticket de 80 mm con folio, fecha, canal, quien atendió, productos con su personalización y comentario, total, forma de pago, recibido y cambio o referencia. Se abre desde el panel o desde «Órdenes» y se imprime o se guarda como PDF con el diálogo de impresión del navegador (no requiere dependencias nuevas). Es un comprobante interno, no fiscal (§6).
+
+**Caja.** La pantalla «Caja» registra el turno: apertura con el fondo inicial, entradas y salidas de efectivo con su motivo, y cierre con el efectivo contado. Calcula el efectivo esperado (fondo + ventas en efectivo + entradas − salidas), la diferencia contra lo contado y el total cobrado con tarjeta, y genera un corte imprimible o en PDF. Es un **registro**: CaféSync no se conecta con el cajón ni con la terminal; los montos los captura el personal. Hay una sola caja abierta a la vez y sin caja abierta no se puede cobrar.
 
 ## 12. Modelo conceptual de datos
 
@@ -1498,6 +1508,8 @@ Columnas nuevas en tablas existentes:
 | `ordenes` | `pagada_en` | Momento del cobro. |
 | `detalle_ordenes` | `id_detalle_padre`, `id_presentacion`, `id_componente_combo`, `nombre_presentacion_snapshot`, `precio_extras`, `comentario`, `configuracion` | Tamaño, extras cobrados, comentario individual y componentes de combo. `configuracion` (JSON, migración `2026_12_08_141821`) guarda lo elegido en el POS para editar el renglón y recalcular el consumo al cobrar. |
 
+Tablas de caja (migración `2026_12_08_145354`): `sesiones_caja` (`id_sesion_caja`, `id_usuario_apertura`, `abierta_en`, `monto_inicial`, `id_usuario_cierre`, `cerrada_en`, `efectivo_esperado`, `efectivo_contado`, `diferencia`, `total_tarjeta`, `nota_cierre`) y `movimientos_caja` (`id_movimiento_caja`, `id_sesion_caja`, `id_usuario`, `tipo` = `entrada` o `salida`, `monto`, `motivo`); `pagos.id_sesion_caja` liga cada cobro a su turno. `movimientos_inventario.tipo` admite además `merma`.
+
 `productos.ilustracion` admite los valores del enum `IlustracionProducto` (`cafe-caliente`, `cafe-frio`, `frappe`, `te`, `refrescante`, `embotellada`, `desayuno`, `sandwich`, `acompanamiento`, `dona`, `panaderia`, `caja-panaderia`, `cafe-para-llevar`), cada uno con su archivo SVG. Cuando el producto no tiene receta propia (`tipo = caja`), cada pieza elegida descuenta la receta de su producto (`opciones_modificador.id_producto`) o los insumos de la opción (`opcion_ingredientes`). Los datos cargados se resumen en §5.5.
 
 ## 24. Diagramas complementarios
@@ -1891,6 +1903,26 @@ Si falta cualquiera de las cuatro primeras, los canales aparecen como «No confi
 
 > [!WARNING]
 > Las credenciales de Twilio y de Mailtrap viven solo en `.env`, que está en `.gitignore`. Si una credencial se comparte por error, debe revocarse y regenerarse en la consola del proveedor.
+
+### 27.9. Respaldos de la base de datos
+
+```powershell
+php artisan cafesync:respaldar                 # respaldo completo (estructura y datos) en storage/app/respaldos
+php artisan cafesync:respaldar --conservar=30  # cuántos respaldos recientes guardar (14 por omisión)
+php artisan cafesync:restaurar                 # restaura el más reciente de la base configurada (pide confirmación)
+php artisan cafesync:restaurar storage/app/respaldos/respaldo-cafesync-20261208-233000.sql
+```
+
+El respaldo es un archivo SQL generado con la conexión de Laravel, sin `mysqldump` (el de XAMPP no puede autenticarse contra MySQL 8). El nombre incluye la base (`respaldo-cafesync-…`), así que «restaurar el más reciente» nunca toma el de otra base. La carpeta está fuera de Git. El respaldo diario está programado a las 23:30 (`routes/console.php`); para que se ejecute hay que dejar corriendo el programador de Laravel:
+
+- En desarrollo: `php artisan schedule:work` en una terminal.
+- En un servidor o en Windows de forma permanente: una tarea programada que ejecute cada minuto `php artisan schedule:run` (en Windows, con el Programador de tareas; en Linux, con `cron`).
+
+Conviene copiar los respaldos a otro lugar (por ejemplo, una carpeta sincronizada en la nube) porque un respaldo en el mismo equipo no protege si el equipo falla.
+
+### 27.10. Integración continua (GitHub Actions)
+
+`.github/workflows/ci.yml` se ejecuta en cada `push` o pull request a `main` (y a mano desde la pestaña *Actions*): instala dependencias, revisa el formato con Pint, compila el front y ejecuta toda la suite en SQLite y en MySQL 8. El resultado aparece en GitHub junto a cada commit. El despliegue automático (CD) se agregará cuando se elija el servidor (Sprint 5B).
 
 ## 28. Seguridad e integridad de datos
 
