@@ -1,7 +1,9 @@
 <?php
 
+use App\Enums\CanalMfa;
+use App\Mail\CodigoVerificacionMail;
 use App\Models\Usuario;
-use App\Services\Mfa\TotpService;
+use Illuminate\Support\Facades\Mail;
 
 beforeEach(function () {
     $this->usuario = Usuario::factory()->create(['username' => 'brenda', 'correo' => 'brenda@cafesync.test']);
@@ -56,51 +58,97 @@ describe('login', function () {
 
 describe('mfa', function () {
     beforeEach(function () {
-        $this->totp = app(TotpService::class);
-        $this->secreto = $this->totp->generarSecreto();
-        $this->usuario->forceFill(['mfa_secret' => $this->secreto, 'mfa_confirmado_en' => now(), 'mfa_recovery_codes' => []])->save();
+        Mail::fake();
+        $this->usuario->forceFill(['telefono' => '+528711234567', 'mfa_canal' => CanalMfa::Correo, 'mfa_confirmado_en' => now(), 'mfa_recovery_codes' => []])->save();
     });
 
-    it('asks for the second factor before opening the session', function () {
+    it('emails a code and asks for it before opening the session', function () {
         $response = $this->post(route('login.store'), ['login' => 'brenda', 'password' => 'password']);
 
         $response->assertRedirect(route('mfa.desafio'));
         $this->assertGuest();
+        Mail::assertSent(CodigoVerificacionMail::class, fn (CodigoVerificacionMail $correo) => $correo->hasTo('brenda@cafesync.test'));
+        $this->get(route('mfa.desafio'))->assertOk()->assertSee('b•••@cafesync.test');
     });
 
-    it('opens the session with a valid authenticator code', function () {
+    it('opens the session with the emailed code', function () {
         $this->post(route('login.store'), ['login' => 'brenda', 'password' => 'password']);
 
-        $response = $this->post(route('mfa.verificar'), ['codigo' => $this->totp->codigo($this->secreto)]);
+        $response = $this->post(route('mfa.verificar'), ['codigo' => codigoMfaEnviado()]);
 
         $response->assertRedirect(route('dashboard'));
         $this->assertAuthenticatedAs($this->usuario);
     });
 
-    it('rejects a wrong authenticator code', function () {
+    it('rejects a wrong code', function () {
         $this->post(route('login.store'), ['login' => 'brenda', 'password' => 'password']);
+        $incorrecto = codigoMfaEnviado() === '000000' ? '111111' : '000000';
 
-        $this->post(route('mfa.verificar'), ['codigo' => '000000'])
+        $this->post(route('mfa.verificar'), ['codigo' => $incorrecto])
             ->assertSessionHasErrors(['codigo' => 'El código no es válido o ya fue utilizado.']);
 
         $this->assertGuest();
     });
 
+    it('sends a new code on request and only the newest one works', function () {
+        $this->post(route('login.store'), ['login' => 'brenda', 'password' => 'password']);
+        $anterior = codigoMfaEnviado();
+
+        $this->post(route('mfa.reenviar'))->assertRedirect(route('mfa.desafio'))->assertSessionHas('estado', 'Te enviamos un código nuevo.');
+        $nuevo = codigoMfaEnviado();
+
+        Mail::assertSentCount(2);
+
+        if ($anterior !== $nuevo) {
+            $this->post(route('mfa.verificar'), ['codigo' => $anterior])->assertSessionHasErrors('codigo');
+        }
+
+        $this->post(route('mfa.verificar'), ['codigo' => $nuevo])->assertRedirect(route('dashboard'));
+    });
+
+    it('signs in by SMS with the code approved by Twilio Verify', function () {
+        $this->usuario->forceFill(['mfa_canal' => CanalMfa::Sms])->save();
+        $twilio = twilioSimulado()
+            ->responder('/Services/VAprueba/Verifications', 201, ['sid' => 'VE1', 'status' => 'pending', 'channel' => 'sms'])
+            ->responder('/Services/VAprueba/VerificationCheck', 200, ['sid' => 'VE1', 'status' => 'approved', 'valid' => true]);
+
+        $this->post(route('login.store'), ['login' => 'brenda', 'password' => 'password'])->assertRedirect(route('mfa.desafio'));
+        $this->post(route('mfa.verificar'), ['codigo' => '482913'])->assertRedirect(route('dashboard'));
+
+        $this->assertAuthenticatedAs($this->usuario);
+        expect($twilio->peticiones[0]['data'])->toMatchArray(['To' => '+528711234567', 'Channel' => 'sms']);
+        Mail::assertNothingSent();
+    });
+
+    it('explains a failed SMS delivery and still accepts a recovery code', function () {
+        $this->usuario->forceFill(['mfa_canal' => CanalMfa::Sms, 'mfa_recovery_codes' => [hash('sha256', 'ABCDE-FGHIJ')]])->save();
+        twilioSimulado()->responder('/Services/VAprueba/Verifications', 500, ['code' => 20500, 'message' => 'Internal Server Error', 'status' => 500]);
+
+        $this->post(route('login.store'), ['login' => 'brenda', 'password' => 'password'])
+            ->assertRedirect(route('mfa.desafio'))
+            ->assertSessionHasErrors(['codigo' => 'No pudimos enviar el código. Intenta reenviarlo o usa uno de tus códigos de recuperación.']);
+        $this->assertGuest();
+
+        $this->post(route('mfa.verificar'), ['codigo' => 'abcde-fghij'])->assertRedirect(route('dashboard'));
+        $this->assertAuthenticatedAs($this->usuario);
+    });
+
     it('sends the user back to the login when the challenge expired', function () {
         $this->post(route('login.store'), ['login' => 'brenda', 'password' => 'password']);
-        $this->travel(6)->minutes();
+        $codigo = codigoMfaEnviado();
+        $this->travel(11)->minutes();
 
-        $this->post(route('mfa.verificar'), ['codigo' => $this->totp->codigo($this->secreto)])
-            ->assertRedirect(route('login'));
+        $this->post(route('mfa.verificar'), ['codigo' => $codigo])->assertRedirect(route('login'));
 
         $this->assertGuest();
     });
 
-    it('does not accept the code without a password step first', function () {
-        $this->post(route('mfa.verificar'), ['codigo' => $this->totp->codigo($this->secreto)])
-            ->assertRedirect(route('login'));
+    it('does not accept a code without a password step first', function () {
+        $this->post(route('mfa.verificar'), ['codigo' => '123456'])->assertRedirect(route('login'));
+        $this->post(route('mfa.reenviar'))->assertRedirect(route('login'));
 
         $this->assertGuest();
+        Mail::assertNothingSent();
     });
 });
 

@@ -1,7 +1,9 @@
 <?php
 
+use App\Enums\CanalMfa;
 use App\Models\Usuario;
 use App\Services\PinService;
+use Illuminate\Support\Facades\Mail;
 
 beforeEach(function () {
     $this->usuario = Usuario::factory()->create();
@@ -21,15 +23,44 @@ it('lists the active sessions of the user', function () {
         ->assertSee('IP 10.0.0.8');
 });
 
-it('shows the setup key after starting two-step verification', function () {
-    $this->actingAs($this->usuario)->post(route('mfa.iniciar'))->assertRedirect(route('cuenta.seguridad').'#mfa');
+it('activates two-step verification with a code sent by email and shows the recovery codes once', function () {
+    Mail::fake();
+    $this->usuario->update(['correo' => 'brenda@cafesync.test']);
 
-    $secreto = $this->usuario->fresh()->mfa_secret;
+    $this->actingAs($this->usuario)->post(route('mfa.iniciar'), ['canal' => 'correo'])
+        ->assertRedirect(route('cuenta.seguridad').'#mfa')
+        ->assertSessionHas('estado', 'Te enviamos un código a b•••@cafesync.test.');
 
-    $this->get(route('cuenta.seguridad'))
-        ->assertOk()
-        ->assertSee(trim(chunk_split($secreto, 4, ' ')))
-        ->assertSee('Activar');
+    $this->get(route('cuenta.seguridad'))->assertOk()->assertSee('Escribe el código de 6 dígitos')->assertSee('Activar');
+
+    $this->post(route('mfa.confirmar'), ['codigo' => codigoMfaEnviado()])
+        ->assertRedirect(route('cuenta.seguridad'))
+        ->assertSessionHas('codigos_recuperacion', fn (array $codigos) => count($codigos) === 8);
+
+    expect($this->usuario->fresh()->mfa_canal)->toBe(CanalMfa::Correo);
+    $this->get(route('cuenta.seguridad'))->assertSee('Activa')->assertSee('b•••@cafesync.test');
+});
+
+it('does not offer SMS until the account has a phone and rejects the channel if forced', function () {
+    twilioSimulado();
+    $this->usuario->update(['telefono' => null]);
+
+    $this->actingAs($this->usuario)->get(route('cuenta.seguridad'))
+        ->assertSee('Registra tu teléfono en «Datos de recuperación».');
+
+    $this->post(route('mfa.iniciar'), ['canal' => 'sms'])
+        ->assertSessionHasErrorsIn('mfa', ['canal' => 'Registra tu teléfono en «Datos de recuperación».']);
+
+    expect($this->usuario->fresh()->tieneMfaActivo())->toBeFalse();
+});
+
+it('keeps the phone while two-step verification uses SMS', function () {
+    $this->usuario->forceFill(['telefono' => '+528711234567', 'mfa_canal' => CanalMfa::Sms, 'mfa_confirmado_en' => now(), 'mfa_recovery_codes' => []])->save();
+
+    $this->actingAs($this->usuario)->put(route('cuenta.recuperacion'), ['password_actual' => 'password', 'telefono' => ''])
+        ->assertSessionHasErrorsIn('recuperacion', 'telefono');
+
+    expect($this->usuario->fresh()->telefono)->toBe('+528711234567');
 });
 
 it('stores a new PIN only as a hash', function () {

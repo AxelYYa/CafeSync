@@ -2,6 +2,7 @@
 
 use App\Enums\CanalOrigen;
 use App\Enums\EstadoOrden;
+use App\Mail\CodigoVerificacionMail;
 use App\Models\DetalleReceta;
 use App\Models\Estacion;
 use App\Models\Ingrediente;
@@ -11,7 +12,10 @@ use App\Models\Receta;
 use App\Models\Usuario;
 use App\Services\Ventas\OrdenService;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Illuminate\Support\Facades\Mail;
+use Tests\Fakes\ClienteHttpTwilioSimulado;
 use Tests\TestCase;
+use Twilio\Http\Client as ClienteHttpTwilio;
 
 /*
 |--------------------------------------------------------------------------
@@ -78,4 +82,28 @@ function ordenLista(array $lineas, ?Usuario $cajero = null): Orden
     $orden->forceFill(['estado' => EstadoOrden::Lista])->save();
 
     return $orden;
+}
+
+/**
+ * Configura credenciales ficticias y sustituye la conexión HTTP del SDK de Twilio: nada sale a la red.
+ */
+function twilioSimulado(): ClienteHttpTwilioSimulado
+{
+    config(['services.twilio' => [
+        'account_sid' => 'ACprueba', 'api_key' => 'SKprueba', 'api_secret' => 'secreto-de-prueba',
+        'verify_service_sid' => 'VAprueba', 'locale' => 'es',
+    ]]);
+
+    $simulado = new ClienteHttpTwilioSimulado;
+    app()->instance(ClienteHttpTwilio::class, $simulado);
+
+    return $simulado;
+}
+
+/**
+ * Código de verificación en dos pasos del último correo enviado (requiere Mail::fake()).
+ */
+function codigoMfaEnviado(): string
+{
+    return Mail::sent(CodigoVerificacionMail::class)->last()->codigo;
 }
