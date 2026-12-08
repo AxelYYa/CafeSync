@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Cuenta;
 
+use App\Enums\CanalMfa;
 use App\Http\Controllers\Controller;
 use App\Models\Usuario;
 use App\Services\Mfa\MfaService;
@@ -26,14 +27,21 @@ class SeguridadController extends Controller
     {
         /** @var Usuario $usuario */
         $usuario = $request->user();
+        $activacion = $request->session()->get('mfa.activacion');
+        $canalPendiente = is_array($activacion) && ($activacion['expira'] ?? 0) >= now()->timestamp ? CanalMfa::tryFrom($activacion['canal']) : null;
 
         return view('cuenta.seguridad', [
             'usuario' => $usuario,
             'sesiones' => $this->sesiones->listar($usuario, $request->session()->getId()),
             'sesionesDisponibles' => $this->sesiones->usaBaseDeDatos(),
             'codigosRestantes' => $this->mfa->codigosRecuperacionRestantes($usuario),
-            'secretoMfa' => $usuario->mfa_secret !== null && ! $usuario->tieneMfaActivo() ? $usuario->mfa_secret : null,
-            'uriMfa' => $usuario->mfa_secret !== null && ! $usuario->tieneMfaActivo() ? $this->mfa->uriAprovisionamiento($usuario) : null,
+            'canalesMfa' => collect(CanalMfa::cases())->map(fn (CanalMfa $canal) => [
+                'canal' => $canal,
+                'motivo' => $this->mfa->motivoNoDisponible($usuario, $canal),
+            ]),
+            'canalPendiente' => $canalPendiente,
+            'destinoPendiente' => $canalPendiente !== null ? $this->mfa->destinoVisible($usuario, $canalPendiente) : null,
+            'destinoActivo' => $usuario->tieneMfaActivo() ? $this->mfa->destinoVisible($usuario, $usuario->mfa_canal) : null,
         ]);
     }
 
@@ -63,6 +71,10 @@ class SeguridadController extends Controller
         ], [
             'telefono.regex' => 'Escribe el teléfono en formato internacional, por ejemplo +528711234567.',
         ]);
+
+        if (blank($datos['telefono'] ?? null) && $usuario->tieneMfaActivo() && $usuario->mfa_canal === CanalMfa::Sms) {
+            return back()->withErrors(['telefono' => 'Tu verificación en dos pasos usa este teléfono. Cámbiala a correo o desactívala antes de quitarlo.'], 'recuperacion');
+        }
 
         $cambios = ['telefono' => $datos['telefono'] ?? null];
 
