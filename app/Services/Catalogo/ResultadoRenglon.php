@@ -18,6 +18,7 @@ final readonly class ResultadoRenglon
      * @param  list<array{accion: AccionModificador, id_opcion: ?int, id_ingrediente: ?int, grupo: ?string, nombre: string, cantidad: int, precio_unitario: string, subtotal: string}>  $modificadores
      * @param  list<string>  $alergenos
      * @param  array<int, ResultadoRenglon>  $componentes  Componentes de un combo por id_componente.
+     * @param  int|null  $idReceta  Receta aplicada (en un combo, la de la presentación base del producto).
      */
     public function __construct(
         public Presentacion $presentacion,
@@ -28,6 +29,7 @@ final readonly class ResultadoRenglon
         public array $alergenos,
         public ?string $comentario = null,
         public array $componentes = [],
+        public ?int $idReceta = null,
     ) {}
 
     /**

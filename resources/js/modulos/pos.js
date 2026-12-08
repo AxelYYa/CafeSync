@@ -1,105 +1,301 @@
-const MAXIMO_POR_LINEA = 99;
-
 const moneda = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' });
 
 /**
- * Carrito del POS. Solo arma la lista de productos y cantidades que se envía al servidor;
- * precio, estación, receta y existencias se validan y calculan de nuevo en el backend.
+ * Punto de venta con orden abierta (Sprint 5A, B-54). El navegador solo arma la personalización: el servidor valida,
+ * calcula el precio, guarda cada renglón y devuelve el panel de la orden ya actualizado.
  */
 export function iniciarPos(raiz) {
-    const formulario = raiz.querySelector('[data-formulario-orden]');
-    const lista = formulario.querySelector('[data-lineas]');
-    const vacia = formulario.querySelector('[data-orden-vacia]');
-    const plantilla = document.getElementById('plantilla-linea');
-    const ocultos = document.createElement('div');
-    formulario.append(ocultos);
+    const token = document.querySelector('meta[name="csrf-token"]').content;
+    const panel = raiz.querySelector('[data-panel-orden]');
+    const dialogo = document.querySelector('[data-dialogo-personalizar]');
+    const contenido = dialogo.querySelector('[data-contenido-personalizar]');
+    const aviso = document.querySelector('[data-aviso-pos]');
 
-    /** @type {Map<string, {id: string, nombre: string, centavos: number, maximo: number, cantidad: number}>} */
-    const lineas = new Map();
-    const productos = new Map([...raiz.querySelectorAll('[data-producto]')].map((boton) => [boton.dataset.producto, boton]));
-
-    const limite = (linea) => Math.min(MAXIMO_POR_LINEA, linea.maximo);
-
-    const cambiar = (id, delta) => {
-        const boton = productos.get(id);
-
-        if (!boton || boton.disabled) {
-            return;
-        }
-
-        const linea = lineas.get(id) ?? {
-            id,
-            nombre: boton.dataset.nombre,
-            centavos: Math.round(Number(boton.dataset.precio) * 100),
-            maximo: Number(boton.dataset.maximo),
-            cantidad: 0,
-        };
-
-        linea.cantidad = Math.max(0, Math.min(limite(linea), linea.cantidad + delta));
-        linea.cantidad === 0 ? lineas.delete(id) : lineas.set(id, linea);
-        pintar();
-    };
-
-    const pintar = () => {
-        lista.replaceChildren();
-        ocultos.replaceChildren();
-
-        let unidades = 0;
-        let centavos = 0;
-
-        [...lineas.values()].forEach((linea, indice) => {
-            const elemento = plantilla.content.firstElementChild.cloneNode(true);
-            elemento.querySelector('[data-nombre]').textContent = linea.nombre;
-            elemento.querySelector('[data-cantidad]').textContent = linea.cantidad;
-            elemento.querySelector('[data-subtotal]').textContent =
-                `${moneda.format(linea.centavos / 100)} × ${linea.cantidad} = ${moneda.format((linea.centavos * linea.cantidad) / 100)}`;
-            elemento.querySelector('[data-restar]').addEventListener('click', () => cambiar(linea.id, -1));
-            const sumar = elemento.querySelector('[data-sumar]');
-            sumar.disabled = linea.cantidad >= limite(linea);
-            sumar.addEventListener('click', () => cambiar(linea.id, 1));
-            lista.append(elemento);
-
-            ocultos.append(oculto(`items[${indice}][id_producto]`, linea.id), oculto(`items[${indice}][cantidad]`, linea.cantidad));
-
-            unidades += linea.cantidad;
-            centavos += linea.centavos * linea.cantidad;
+    const pedir = async (url, { metodo = 'GET', cuerpo = null, html = false } = {}) => {
+        const respuesta = await fetch(url, {
+            method: metodo,
+            headers: { Accept: html ? 'text/html' : 'application/json', 'X-CSRF-TOKEN': token, 'X-Requested-With': 'XMLHttpRequest' },
+            body: cuerpo,
         });
 
-        vacia.hidden = lineas.size > 0;
-        formulario.querySelector('[data-unidades]').textContent = unidades;
-        formulario.querySelector('[data-total]').textContent = moneda.format(centavos / 100);
-        formulario.querySelector('[data-enviar-orden]').disabled = lineas.size === 0;
-        formulario.querySelector('[data-vaciar-orden]').disabled = lineas.size === 0;
+        if (html) {
+            if (!respuesta.ok) {
+                throw new Error('No se pudo cargar el producto.');
+            }
+
+            return respuesta.text();
+        }
+
+        const datos = await respuesta.json().catch(() => ({}));
+
+        if (!respuesta.ok) {
+            throw new Error(datos.message ?? 'No se pudo completar la acción. Intenta de nuevo.');
+        }
+
+        return datos;
     };
 
-    productos.forEach((boton, id) => boton.addEventListener('click', () => cambiar(id, 1)));
+    const avisar = (mensaje, error = false) => {
+        if (!aviso || !mensaje) {
+            return;
+        }
 
-    formulario.querySelector('[data-vaciar-orden]').addEventListener('click', () => {
-        lineas.clear();
-        pintar();
+        aviso.textContent = mensaje;
+        aviso.className = `rounded-xl px-4 py-2 text-sm font-semibold ${error ? 'bg-red-50 text-red-800' : 'bg-emerald-50 text-emerald-800'}`;
+        aviso.hidden = false;
+        clearTimeout(aviso.temporizador);
+        aviso.temporizador = setTimeout(() => (aviso.hidden = true), error ? 6000 : 3000);
+    };
+
+    const tarjetaOrden = () => panel.querySelector('[data-orden]');
+    const idOrden = () => tarjetaOrden()?.dataset.orden || null;
+    const canalElegido = () => panel.querySelector('[data-canal]:checked')?.value ?? 'mostrador';
+
+    const pintarPanel = (datos) => {
+        panel.innerHTML = datos.html;
+        avisar(datos.mensaje);
+    };
+
+    const asegurarOrden = async () => {
+        if (idOrden()) {
+            return idOrden();
+        }
+
+        const cuerpo = new FormData();
+        cuerpo.append('canal_origen', canalElegido());
+        pintarPanel(await pedir(raiz.dataset.urlAbrir, { metodo: 'POST', cuerpo }));
+
+        return idOrden();
+    };
+
+    // Catálogo: pestañas por categoría y búsqueda por nombre.
+    raiz.querySelectorAll('[data-pestana]').forEach((pestana) => pestana.addEventListener('click', () => {
+        raiz.querySelectorAll('[data-pestana]').forEach((otra) => otra.setAttribute('aria-selected', String(otra === pestana)));
+        raiz.querySelectorAll('[data-panel-categoria]').forEach((seccion) => (seccion.hidden = seccion.dataset.panelCategoria !== pestana.dataset.pestana));
+    }));
+
+    raiz.querySelector('[data-buscar-producto]')?.addEventListener('input', (evento) => {
+        const texto = normalizar(evento.target.value);
+        raiz.querySelectorAll('[data-panel-categoria]').forEach((seccion) => {
+            if (texto) {
+                seccion.hidden = false;
+            } else {
+                seccion.hidden = seccion.dataset.panelCategoria !== raiz.querySelector('[data-pestana][aria-selected="true"]')?.dataset.pestana;
+            }
+        });
+        raiz.querySelectorAll('[data-producto]').forEach((boton) => (boton.hidden = texto !== '' && !normalizar(boton.dataset.nombre).includes(texto)));
+        raiz.querySelectorAll('[data-seccion]').forEach((seccion) => (seccion.hidden = ![...seccion.querySelectorAll('[data-producto]')].some((boton) => !boton.hidden)));
     });
 
-    formulario.addEventListener('submit', (evento) => {
-        if (lineas.size === 0 || formulario.dataset.enviando === 'si') {
-            evento.preventDefault();
+    // Personalización en un diálogo dentro del POS.
+    const abrirPersonalizacion = async (url, urlGuardar = null) => {
+        try {
+            contenido.innerHTML = await pedir(url, { html: true });
+        } catch (error) {
+            avisar(error.message, true);
 
             return;
         }
 
-        formulario.dataset.enviando = 'si';
-        setTimeout(() => (formulario.querySelector('[data-enviar-orden]').disabled = true), 0);
+        const formulario = contenido.querySelector('[data-form-renglon]');
+        formulario.dataset.urlGuardar = urlGuardar ?? '';
+        iniciarFormulario(formulario);
+        dialogo.showModal();
+    };
+
+    raiz.querySelectorAll('[data-producto]').forEach((boton) => boton.addEventListener('click', () => abrirPersonalizacion(boton.dataset.urlPersonalizar)));
+
+    const iniciarFormulario = (formulario) => {
+        const precio = formulario.querySelector('[data-precio-renglon]');
+        const error = formulario.querySelector('[data-error-renglon]');
+        const guardar = formulario.querySelector('[data-guardar-renglon]');
+        let consulta = 0;
+
+        const mostrarError = (mensaje) => {
+            error.textContent = mensaje ?? '';
+            error.classList.toggle('hidden', !mensaje);
+        };
+
+        const calcular = async () => {
+            const numero = ++consulta;
+
+            try {
+                const datos = await pedir(raiz.dataset.urlCalcular, { metodo: 'POST', cuerpo: new FormData(formulario) });
+
+                if (numero === consulta) {
+                    precio.textContent = moneda.format(Number(datos.subtotal));
+                    mostrarError(null);
+                    guardar.disabled = false;
+                }
+            } catch (falla) {
+                if (numero === consulta) {
+                    precio.textContent = '—';
+                    mostrarError(falla.message);
+                    guardar.disabled = true;
+                }
+            }
+        };
+
+        let espera;
+        const recalcular = () => {
+            clearTimeout(espera);
+            espera = setTimeout(calcular, 200);
+        };
+
+        const presentacionElegida = () => formulario.querySelector('[name="id_presentacion"]:checked') ?? formulario.querySelector('[name="id_presentacion"][type="hidden"]');
+
+        const actualizarPresentacion = () => {
+            const elegida = presentacionElegida();
+            const combo = formulario.querySelector('[data-seccion-combo]');
+
+            if (combo) {
+                combo.hidden = elegida?.dataset.esCombo !== '1';
+                combo.querySelectorAll('select, input, textarea').forEach((campo) => (campo.disabled = combo.hidden));
+
+                if (!combo.hidden) {
+                    combo.querySelectorAll('[data-sustituto]').forEach((selector) => !selector.dataset.cargado && cargarComponente(selector));
+                }
+            }
+
+            formulario.querySelectorAll('[data-contador-piezas]').forEach((contador) => {
+                const piezas = Number(elegida?.dataset.piezas || 0);
+                const grupo = contador.closest('[data-grupo]');
+                const suma = [...grupo.querySelectorAll('input[type="number"]')].reduce((total, campo) => total + Number(campo.value), 0);
+                contador.textContent = piezas ? `(${suma} de ${piezas} piezas)` : '(elige las piezas)';
+            });
+        };
+
+        const cargarComponente = async (selector) => {
+            const opcion = selector.selectedOptions[0];
+            const contenedor = selector.closest('[data-componente]').querySelector('[data-subformulario]');
+            const parametros = new URLSearchParams({ prefijo: `componentes[${selector.closest('[data-componente]').dataset.componente}]` });
+
+            if (selector.dataset.detalle && !selector.dataset.cargado) {
+                parametros.set('detalle', selector.dataset.detalle);
+            }
+
+            selector.dataset.cargado = 'si';
+
+            try {
+                contenedor.innerHTML = await pedir(`${selector.dataset.urlBase}/${opcion.dataset.producto}/personalizar?${parametros}`, { html: true });
+            } catch (falla) {
+                contenedor.textContent = falla.message;
+            }
+
+            recalcular();
+        };
+
+        formulario.addEventListener('click', (evento) => {
+            const paso = evento.target.closest('[data-paso], [data-cantidad-paso]');
+
+            if (!paso) {
+                return;
+            }
+
+            const campo = paso.dataset.cantidadPaso ? formulario.querySelector('[name="cantidad"]') : paso.closest('[data-contador]').querySelector('input');
+            const valor = Number(campo.value) + Number(paso.dataset.paso ?? paso.dataset.cantidadPaso);
+            campo.value = Math.max(Number(campo.min), Math.min(Number(campo.max), valor));
+            actualizarPresentacion();
+            recalcular();
+        });
+
+        formulario.addEventListener('change', (evento) => {
+            if (evento.target.matches('[data-sustituto]')) {
+                cargarComponente(evento.target);
+
+                return;
+            }
+
+            actualizarPresentacion();
+            recalcular();
+        });
+
+        formulario.addEventListener('input', (evento) => evento.target.matches('[type="text"]') && recalcular());
+
+        formulario.addEventListener('submit', async (evento) => {
+            evento.preventDefault();
+            guardar.disabled = true;
+
+            try {
+                const cuerpo = new FormData(formulario);
+                let url = formulario.dataset.urlGuardar;
+
+                if (url) {
+                    cuerpo.append('_method', 'PUT');
+                } else {
+                    url = `${raiz.dataset.urlOrden}/${await asegurarOrden()}/renglones`;
+                }
+
+                pintarPanel(await pedir(url, { metodo: 'POST', cuerpo }));
+                dialogo.close();
+            } catch (falla) {
+                mostrarError(falla.message);
+                guardar.disabled = false;
+            }
+        });
+
+        formulario.querySelectorAll('[data-cerrar-personalizar]').forEach((boton) => boton.addEventListener('click', () => dialogo.close()));
+
+        actualizarPresentacion();
+        calcular();
+    };
+
+    // Acciones sobre la orden abierta (el panel se reemplaza después de cada una).
+    const enviarDatosOrden = async () => {
+        const tarjeta = tarjetaOrden();
+
+        if (!idOrden()) {
+            return;
+        }
+
+        const cuerpo = new FormData();
+        cuerpo.append('_method', 'PATCH');
+        cuerpo.append('canal_origen', canalElegido());
+        cuerpo.append('nota', panel.querySelector('[data-nota-orden]')?.value ?? '');
+
+        try {
+            pintarPanel(await pedir(tarjeta.dataset.urlActualizar, { metodo: 'POST', cuerpo }));
+        } catch (falla) {
+            avisar(falla.message, true);
+        }
+    };
+
+    panel.addEventListener('change', (evento) => {
+        if (evento.target.matches('[data-canal], [data-nota-orden]')) {
+            enviarDatosOrden();
+        }
     });
 
-    // Si el servidor rechazó la orden, se recupera lo capturado.
-    JSON.parse(raiz.dataset.itemsPrevios || '[]').forEach((item) => cambiar(String(item.id_producto), Number(item.cantidad) || 0));
-    pintar();
+    panel.addEventListener('click', async (evento) => {
+        const editar = evento.target.closest('[data-editar-renglon]');
+        const quitar = evento.target.closest('[data-quitar-renglon]');
+        const cancelar = evento.target.closest('[data-cancelar-orden]');
+
+        if (editar) {
+            abrirPersonalizacion(editar.dataset.urlPersonalizar, editar.dataset.urlGuardar);
+
+            return;
+        }
+
+        const accion = quitar ?? cancelar;
+
+        if (!accion || (cancelar && !window.confirm(cancelar.dataset.confirmar))) {
+            return;
+        }
+
+        const cuerpo = new FormData();
+        cuerpo.append('_method', 'DELETE');
+        accion.disabled = true;
+
+        try {
+            pintarPanel(await pedir(quitar ? quitar.dataset.url : tarjetaOrden().dataset.urlCancelar, { metodo: 'POST', cuerpo }));
+        } catch (falla) {
+            accion.disabled = false;
+            avisar(falla.message, true);
+        }
+    });
 }
 
-function oculto(nombre, valor) {
-    const campo = document.createElement('input');
-    campo.type = 'hidden';
-    campo.name = nombre;
-    campo.value = valor;
-
-    return campo;
+function normalizar(texto) {
+    return texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 }

@@ -17,7 +17,7 @@
 > **Estado del documento:** especificación y planificación técnica. Las funciones, diagramas y tablas descritos aquí representan el diseño previsto; no deben considerarse implementados o probados hasta que exista evidencia del desarrollo.
 
 > [!TIP]
-> **Estado de implementación (8 de diciembre de 2026):** Sprint 2 (*Acceso y POS*) cerrado y Sprints 3-4 (*KDS*) con su hito cumplido, en revisión de cierre. Sprint 5A (*Catálogo, personalización y cobro*) en curso: modelo de datos, cálculo del renglón y catálogo de demostración de 109 productos (§5.5) listos; faltan el POS con personalización, el cobro y la comanda detallada. Hay **273 pruebas automatizadas que pasan en SQLite y en MySQL**, más pruebas en navegador real del KDS: tiempo de actualización (§24.5), falla de red y flujo de preparación. El correo se prueba con el sandbox SMTP de Mailtrap y el SMS con Twilio Verify; ambos se usan para recuperar la contraseña y para la verificación en dos pasos (§28.4). La recuperación por llamada telefónica se retiró por decisión del responsable (§28.5). El avance real, los casos de prueba, los defectos, los riesgos y los pendientes se registran en [`SEGUIMIENTO.md`](SEGUIMIENTO.md). Secciones agregadas durante la implementación: §5.4, §5.5, §11.4, §11.5, §13.6, §17.2, §19.4, §23.16, §23.17, §24.5, §26.4, §27.7, §27.8 y §28.4.
+> **Estado de implementación (8 de diciembre de 2026):** Sprint 2 (*Acceso y POS*) cerrado y Sprints 3-4 (*KDS*) con su hito cumplido, en revisión de cierre. Sprint 5A (*Catálogo, personalización y cobro*) en curso: modelo de datos, cálculo del renglón, catálogo de demostración de 109 productos (§5.5) y POS con orden abierta y personalización (§11.6) listos; faltan el cobro, la comanda detallada y la administración del catálogo. Hay **283 pruebas automatizadas que pasan en SQLite y en MySQL**, más pruebas en navegador real del KDS: tiempo de actualización (§24.5), falla de red y flujo de preparación. El correo se prueba con el sandbox SMTP de Mailtrap y el SMS con Twilio Verify; ambos se usan para recuperar la contraseña y para la verificación en dos pasos (§28.4). La recuperación por llamada telefónica se retiró por decisión del responsable (§28.5). El avance real, los casos de prueba, los defectos, los riesgos y los pendientes se registran en [`SEGUIMIENTO.md`](SEGUIMIENTO.md). Secciones agregadas durante la implementación: §5.4, §5.5, §11.4, §11.5, §11.6, §13.6, §17.2, §19.4, §23.16, §23.17, §24.5, §26.4, §27.7, §27.8, §28.4 y §28.5.
 
 | Ficha del proyecto | Información |
 | :--- | :--- |
@@ -303,7 +303,7 @@ El cobro es un **registro interno** del pago: no hay pasarela, conexión bancari
 
 Valores de referencia que se tomaron para las recetas y que el gerente podrá ajustar desde la administración del catálogo (B-57): shot de espresso de 9 g (las bebidas de espresso llevan 18 g en chico y mediano y 27 g en grande); shot de jarabe de 10 ml; 60 ml de leche cuando se agrega a una bebida de leche opcional; hielo regular de 150, 200 y 250 g en vaso, y de 180, 240 y 300 g en bebidas licuadas; poco hielo = 50 % y extra hielo = 150 %. Las piezas horneadas se registran como un insumo por pieza porque sus ingredientes no se pueden separar. Cada producto tiene una ilustración propia de CaféSync (`public/images/ilustraciones/`) hasta que el gerente suba una foto.
 
-Mientras el POS no use presentaciones (B-54), vende cada producto en su presentación predeterminada (el tamaño chico en bebidas) y las cajas aparecen sin receta, porque se arman eligiendo piezas.
+Desde el 8 de diciembre de 2026 el POS vende por presentación con personalización completa (§11.6). La receta predeterminada de cada producto (el tamaño chico en bebidas) solo la usa la captura en una sola petición que conservan los scripts de medición del KDS.
 
 ## 6. Limitaciones y elementos fuera de alcance
 
@@ -551,6 +551,14 @@ Esta sección sustituye, para las órdenes nuevas, las reglas de §11.4 sobre el
 5. Lo quitado de una receta no se descuenta ni reduce el precio; lo agregado se cobra y se descuenta; lo sustituido descuenta el insumo elegido; lo incluido originalmente no se cobra de nuevo.
 
 Estas reglas se implementan en un solo servicio de dominio, `app/Services/Catalogo/CalculadoraRenglon.php`. Valida la personalización de un renglón y calcula su precio, el consumo de insumos y los alérgenos. Lo usan el POS, el cobro y la comanda del KDS. Sus pruebas reproducen los ejemplos de la especificación: un desayuno personalizado de $92 y una bebida personalizada de $125.
+
+### 11.6. Captura en el Punto de Venta (8 de diciembre de 2026)
+
+1. El catálogo se muestra por categoría (Bebidas, Alimentos, Panadería y repostería, Para llevar, Especialidades CaféSync) con buscador, ilustración y precio «desde».
+2. Al tocar un producto se abre, en la misma pantalla, su panel de personalización: presentación (tamaño, individual o combo), solo los grupos que el producto admite, botones para quitar o restaurar cada ingrediente removible, cantidad y comentario del renglón. En un combo se puede cambiar cada componente por otro de su categoría y personalizarlo por separado. El precio lo calcula el servidor mientras se elige.
+3. Al agregar el primer producto se abre la orden con su canal de origen. Cada renglón se guarda en el servidor con su configuración y aparece de inmediato en la pantalla KDS de su estación; en un combo, cada componente va a la suya.
+4. Mientras la orden no se cobra, el cajero cambia el canal o la nota general, y edita o quita los renglones que aún no se empiezan a preparar. Lo que ya se está preparando no se modifica.
+5. La orden abierta se conserva si se recarga el POS. El cobro se integra en este mismo panel (B-55).
 
 ## 12. Modelo conceptual de datos
 
@@ -1488,7 +1496,7 @@ Columnas nuevas en tablas existentes:
 | `recetas` | `id_presentacion` | Receta por tamaño; la restricción única pasa a ser `(id_producto, id_presentacion, version)`. |
 | `detalle_recetas` | `removible`, `id_grupo_sustitucion`, `orden` | Ingredientes que el cliente puede quitar o sustituir. |
 | `ordenes` | `pagada_en` | Momento del cobro. |
-| `detalle_ordenes` | `id_detalle_padre`, `id_presentacion`, `id_componente_combo`, `nombre_presentacion_snapshot`, `precio_extras`, `comentario` | Tamaño, extras cobrados, comentario individual y componentes de combo. |
+| `detalle_ordenes` | `id_detalle_padre`, `id_presentacion`, `id_componente_combo`, `nombre_presentacion_snapshot`, `precio_extras`, `comentario`, `configuracion` | Tamaño, extras cobrados, comentario individual y componentes de combo. `configuracion` (JSON, migración `2026_12_08_141821`) guarda lo elegido en el POS para editar el renglón y recalcular el consumo al cobrar. |
 
 `productos.ilustracion` admite los valores del enum `IlustracionProducto` (`cafe-caliente`, `cafe-frio`, `frappe`, `te`, `refrescante`, `embotellada`, `desayuno`, `sandwich`, `acompanamiento`, `dona`, `panaderia`, `caja-panaderia`, `cafe-para-llevar`), cada uno con su archivo SVG. Cuando el producto no tiene receta propia (`tipo = caja`), cada pieza elegida descuenta la receta de su producto (`opciones_modificador.id_producto`) o los insumos de la opción (`opcion_ingredientes`). Los datos cargados se resumen en §5.5.
 

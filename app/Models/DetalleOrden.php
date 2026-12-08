@@ -31,6 +31,7 @@ class DetalleOrden extends Model
         'precio_extras',
         'subtotal',
         'comentario',
+        'configuracion',
         'estado_preparacion',
     ];
 
@@ -44,6 +45,7 @@ class DetalleOrden extends Model
             'precio_unitario' => 'decimal:2',
             'precio_extras' => 'decimal:2',
             'subtotal' => 'decimal:2',
+            'configuracion' => 'array',
             'estado_preparacion' => EstadoPreparacion::class,
         ];
     }
