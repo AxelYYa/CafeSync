@@ -9,7 +9,7 @@ Documento de control del proyecto bajo el **Scrum adaptado** del README (§15–
 | :--- | :--- |
 | Responsable (todas las funciones) | Axel Espinoza Blanco — desarrollo individual |
 | Fecha de corte | 2026-12-07 |
-| Sprint actual | **Sprint 5A — Catálogo, personalización y cobro** (planificado el 2026-11-25, §3.5 y §12): B-51, B-52 y B-53 terminados; siguen B-54 a B-58. Sprints 3-4 con hito cumplido; su cierre formal espera las pruebas manuales M-01 a M-08 (§4.8) |
+| Sprint actual | **Sprint 5A — Catálogo, personalización y cobro** (planificado el 2026-11-25, §3.5 y §12): B-51 a B-54 terminados; siguen B-55 a B-58. Sprints 2 y 3-4 **cerrados** el 2026-12-08 (§3.3, §3.4) |
 | Ramas | Una rama por tarea creada desde `main` e integrada con `--no-ff` (§11) |
 | Fuente funcional | `README.md` (especificación v2, 19-oct-2026) |
 | Fuente de calidad | Rúbrica de la Unidad 3, nivel EXCELENTE. **El documento de la rúbrica no está en el repositorio**; sus criterios se tomaron de las instrucciones del responsable (ver §4.1). |
@@ -153,7 +153,7 @@ Al iniciar el Sprint 2 el repositorio ya tenía, sin commitear, la lógica de ne
 | 7. Problemas y solución | D-01/D-15 (rutas a controladores inexistentes): rutas separadas por sprint. D-16 (un error se repetía en varios formularios): *error bags*. Usuarios con punto en el nombre rechazados por `alpha_dash`: se cambió a una expresión que acepta letras, números, punto, guion y guion bajo. Una prueba de sesiones no enviaba cookies: se usó `withCredentials()` y se reinició el singleton `StartSession`. Edge headless recorta a 390 px pero usa 496 px de viewport: las capturas de celular se toman a 500 px. **D-17:** en MySQL ninguna orden se guardaba porque el folio temporal medía 40 caracteres en una columna de 30; SQLite no lo detectaba. Se corrigió y desde entonces la suite se ejecuta también en MySQL. `composer require` quedó detenido en sus scripts posteriores: se detuvo el proceso y se regeneró el lock con `composer update --lock --no-scripts`. |
 | 8. Pendientes | (a) ~~MySQL local~~ — resuelto. (b) Correo: el SMTP de Mailtrap aceptó un envío real; falta confirmar la bandeja (M-07) y configurar el SMTP productivo (pendiente por decisión del responsable). SMS y llamada — BLOQUEADOS hasta regenerar la API Key de Twilio (M-08). (c) `push`, PR y protección de `main` — BLOQUEADO por `gh auth login` (B-31). (d) Verificaciones manuales M-01 a M-08 (§4.8). (e) ~~D-09~~ — resuelto: el empleado puede cancelar órdenes no cerradas. (f) Actualizar componentes Symfony con avisos de seguridad (D-18), pendiente de aprobación. |
 | 9. Evidencia | §4.5 (CP), §4.6 (matriz rúbrica ↔ pruebas), §4.7 (ejecuciones). Commits `43b2f4d` … `6412274`. |
-| 10. Conclusión | **Objetivo y hito del Sprint 2 cumplidos con pruebas automatizadas.** El cierre formal queda **en revisión** hasta que el responsable ejecute las verificaciones manuales de §4.8. Los pendientes (b), (c) y (f) dependen de acciones externas o de una aprobación; no impiden el flujo del sprint, pero deben resolverse antes del Sprint 6. **Cierre (2026-11-23):** el responsable indicó continuar con el desarrollo. El Sprint 2 se **cierra con el hito cumplido** y estos pendientes **trasladados al Sprint 3-4**, sin marcarlos como aprobados: verificaciones manuales M-01 a M-08, regeneración de la API Key de Twilio, SMTP productivo, actualización de Symfony (D-18) y publicación en GitHub (§11.4). Integración en `main`: merge `cf23603`. |
+| 10. Conclusión | **Objetivo y hito del Sprint 2 cumplidos con pruebas automatizadas.** El cierre formal queda **en revisión** hasta que el responsable ejecute las verificaciones manuales de §4.8. Los pendientes (b), (c) y (f) dependen de acciones externas o de una aprobación; no impiden el flujo del sprint, pero deben resolverse antes del Sprint 6. **Cierre (2026-11-23):** el responsable indicó continuar con el desarrollo. El Sprint 2 se **cierra con el hito cumplido** y estos pendientes **trasladados al Sprint 3-4**, sin marcarlos como aprobados: verificaciones manuales M-01 a M-08, regeneración de la API Key de Twilio, SMTP productivo, actualización de Symfony (D-18) y publicación en GitHub (§11.4). Integración en `main`: merge `cf23603`. **Cierre formal (2026-12-08):** el responsable ejecutó M-01 a M-08 y todas pasan (M-05 con la verificación en dos pasos por correo; M-08 con SMS, tras retirar la llamada). D-18 corregido, API Key de Twilio regenerada y `main` publicado. Queda solo el SMTP productivo, que el responsable dejó para después. **Sprint 2 cerrado.** |
 
 ### 3.4. Sprints 3 y 4 — KDS (revisión de cierre)
 
@@ -168,7 +168,7 @@ Al iniciar el Sprint 2 el repositorio ya tenía, sin commitear, la lógica de ne
 | 7. Problemas y solución | D-19: la pantalla tardaba hasta ~6 s en recuperarse al volver la red; se corrigió escuchando `online`/`offline` (~0.3 s). D-20: los scripts de navegador fallaban o dejaban Edge abierto; se corrigió terminando solo los procesos del perfil de prueba, después de descartar un intento con `taskkill /T` que no alcanzaba al navegador real. Conteo N+1 en la lista de estaciones: se reemplazó por un `withCount`. El filtro que quitó la coautoría también reescribió los dos commits del Sprint 1 que ya estaban en `main`; la rama del Sprint 2 se reacomodó sobre el `main` real con `git rebase --committer-date-is-author-date` y se comprobó que el árbol final es idéntico (§11.3). |
 | 8. Pendientes | Repetir CP-07 y CP-14 con dispositivos en red local y los trasladados del Sprint 2. |
 | 9. Evidencia | Merges en `main`: `b0eee18` (estaciones), `147eb66` (medición), `72977c1` (reconexión), `32de233` (D-19), `9123876` y `7027ffa` (D-20), `5472137` (flujo de preparación) (§11.2). Resultados en §4.5 (CP-06, CP-07, CP-08, CP-14) y §4.7. Suite final en `main`: **232 pasan en SQLite y en MySQL** (2026-11-23). |
-| 10. Conclusión | **Hito cumplido:** *la orden llega a la estación correcta y puede marcarse como lista*. Lo demuestran las pruebas automáticas (CP-06, `KdsControllerTest`, `PreparacionServiceTest`) y Edge real (`probar-flujo-kds.mjs`: los botones «Iniciar» y «Marcar lista» persisten). Actualización sin recarga en menos de 1 s (CP-07, p95 ≈ 0.83 s) y recuperación ante falla de red sin duplicados (CP-14). Pendiente de este sprint: repetir CP-07 y CP-14 con la caja y las pantallas en dispositivos distintos de la red local. Se mantienen los trasladados del Sprint 2. **El cierre formal y el inicio del Sprint 5 quedan a confirmación del responsable.** |
+| 10. Conclusión | **Hito cumplido:** *la orden llega a la estación correcta y puede marcarse como lista*. Lo demuestran las pruebas automáticas (CP-06, `KdsControllerTest`, `PreparacionServiceTest`) y Edge real (`probar-flujo-kds.mjs`: los botones «Iniciar» y «Marcar lista» persisten). Actualización sin recarga en menos de 1 s (CP-07, p95 ≈ 0.83 s) y recuperación ante falla de red sin duplicados (CP-14). Pendiente de este sprint: repetir CP-07 y CP-14 con la caja y las pantallas en dispositivos distintos de la red local. Se mantienen los trasladados del Sprint 2. **El cierre formal y el inicio del Sprint 5 quedan a confirmación del responsable.** **Cierre (2026-12-08):** el responsable continuó con el Sprint 5 y aprobó las pruebas manuales del Sprint 2; el Sprint 3-4 se **cierra** con su hito cumplido. La repetición de CP-07 y CP-14 con dispositivos en red local se traslada al Sprint 6 (B-24). |
 
 ### 3.5. Sprint 5A — Catálogo, personalización y cobro (planificado el 2026-11-25)
 
@@ -419,7 +419,7 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 | M-02 | Carrito del POS | Como `cajero`, tocar 2 productos, cambiar cantidades, elegir Drive-Thru, enviar | Mensaje «Orden … enviada»; aparece en Órdenes con su canal | **Pasa** (responsable, 2026-12-08) |
 | M-03 | Reloj con teclado táctil | En Reloj checador, PIN 1111 con el teclado → Entrada | «Entrada registrada para Carlos…»; aparece en Asistencias del gerente | **Pasa** (responsable, 2026-12-08) |
 | M-04 | Multisesión con dos navegadores | Entrar como `cajero` en dos navegadores; cerrar uno desde Seguridad de la cuenta | El otro navegador vuelve al login al navegar | **Pasa** (responsable, 2026-12-08) |
-| M-05 | MFA real | **Versión vigente (desde 2026-12-08):** en «Seguridad de la cuenta» elegir *Correo electrónico* (o *Mensaje SMS* si hay teléfono), pulsar «Enviar código de activación», escribir el código recibido y guardar los códigos de recuperación; cerrar sesión y volver a entrar | Tras la contraseña llega un código por el canal elegido y la sesión abre solo al escribirlo | 2026-12-08, versión con app de autenticación: **Falla** — el responsable no configuró ninguna app. Se decidió quitar la app y enviar el código por correo o SMS (§8.1). **Pendiente** repetir con la versión vigente |
+| M-05 | MFA real | **Versión vigente (desde 2026-12-08):** en «Seguridad de la cuenta» elegir *Correo electrónico* (o *Mensaje SMS* si hay teléfono), pulsar «Enviar código de activación», escribir el código recibido y guardar los códigos de recuperación; cerrar sesión y volver a entrar | Tras la contraseña llega un código por el canal elegido y la sesión abre solo al escribirlo | 2026-12-08, versión con app de autenticación: **Falla** — el responsable no configuró ninguna app. Se decidió quitar la app y enviar el código por correo o SMS (§8.1). **Pasa** con la verificación por correo (responsable, 2026-12-08) |
 | M-06 | Alta de usuario | Como gerente, crear un empleado con PIN y entrar con él | Entra y registra asistencia con su PIN | **Pasa** (responsable, 2026-12-08) |
 | M-07 | Correo en Mailtrap | Abrir la bandeja del sandbox de Mailtrap | Correo «Código para recuperar tu contraseña de CaféSync» para `gerente@cafesync.test` del 2026-11-11; repetir desde «¿Olvidaste tu contraseña?» y completar el cambio con el código | **Pasa** (responsable, 2026-12-08) |
 | M-08 | SMS y llamada reales | Regenerar la API Key en Twilio, llenar `TWILIO_API_KEY` y `TWILIO_API_SECRET` en `.env`, registrar un teléfono verificado en «Seguridad de la cuenta» y recuperar por SMS y por llamada | Llega el código, se acepta y se cambia la contraseña | 2026-12-08: **SMS pasa** (responsable). La llamada falló («Delivery channel disabled: CALL», D-24) y el responsable decidió **retirarla**: M-08 queda cumplida con el SMS |
@@ -480,13 +480,13 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 | :--- | :--- | :--- | :--- | :--- |
 | RB-01 | Login con usuario o correo | **CUMPLIDO** (automático) | §4.6 | M-01 |
 | RB-02 | Intentos repetidos | **CUMPLIDO** | Bloqueo de login, PIN y código | — |
-| RB-03 | MFA real | **CUMPLIDO** (automático) | Desafío obligatorio con código por correo o SMS, de un solo uso, con vigencia de 10 minutos e intentos limitados | M-05 (repetir con la versión por correo o SMS) |
+| RB-03 | MFA real | **CUMPLIDO** (automático) | Desafío obligatorio con código por correo o SMS, de un solo uso, con vigencia de 10 minutos e intentos limitados | M-05 pasa (2026-12-08) |
 | RB-04 | Tokens distintos de la sesión | **CUMPLIDO** | Emisión, permisos, vencimiento y revocación probados con token real | — |
 | RB-05 | Cierre de sesión seguro | **CUMPLIDO** | `logout` + `invalidate` + `regenerateToken` | — |
 | RB-06 | Multisesiones y cierre remoto | **CUMPLIDO** (automático) | Cookie revocada pasa de 200 a 401 | M-04 |
-| RB-07 | Recuperación por correo | **CUMPLIDO en sandbox** | Flujo probado con `Mail::fake`; envío real aceptado por el SMTP de Mailtrap | M-07; SMTP productivo (pendiente por decisión del responsable) |
+| RB-07 | Recuperación por correo | **CUMPLIDO en sandbox** | Flujo probado con `Mail::fake`; recepción confirmada en Mailtrap (M-07, 2026-12-08) | SMTP productivo (pendiente por decisión del responsable) |
 | RB-08 | Recuperación por pregunta | **CUMPLIDO** | Flujo completo | — |
-| RB-09 | Recuperación por SMS | BLOQUEADO | Twilio Verify con SDK oficial; flujo probado con cliente HTTP simulado | Regenerar la API Key (M-08) |
+| RB-09 | Recuperación por SMS | **CUMPLIDO** | Twilio Verify con SDK oficial; probado con cliente simulado y con SMS real (M-08, 2026-12-08) | — |
 | RB-10 | Recuperación por llamada | **RETIRADO** por decisión del responsable (2026-12-08) | Se implementó con Twilio Verify y se probó con cliente simulado; ya no se ofrece. La recuperación sigue disponible por correo, SMS y pregunta secreta | Si la rúbrica exige la llamada, se puede restaurar desde el historial de Git (rama `refactor/quitar-recuperacion-por-llamada`) |
 | RB-11 | Autorización en el backend | **CUMPLIDO** para el Sprint 2 | `EnsureRoleTest` y pruebas por rol | Repetir con cada ruta nueva |
 | RB-12 | OWASP | PARCIAL | XSS, CSRF, encabezados, hashes, cuentas inactivas, errores propios | `SESSION_SECURE_COOKIE`/`SESSION_ENCRYPT` en producción; revisión final (Sprint 6) |
@@ -553,6 +553,15 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 | B-23 | Medición del tiempo del KDS en navegador real | 3-4 | `tests/Rendimiento/medir-kds.mjs`; 50/50 bajo 1 s |
 | B-28 | Prueba de falla de red del KDS | 3-4 | `tests/Rendimiento/probar-reconexion-kds.mjs`; 6/6 |
 | B-07 | Help Mode | 3-4 | CP-08 en Edge real (`probar-flujo-kds.mjs`) |
+| B-01 | Modelo relacional, migraciones y seeders | 1 | Verificado en MySQL (2026-11-11) |
+| B-02 | Login, logout y bloqueo de intentos | 2 | M-01 pasa (2026-12-08) |
+| B-03 | Autorización por rol | 2 | M-06 pasa (2026-12-08) |
+| B-04 | Reloj checador con PIN | 2 | M-03 pasa (2026-12-08) |
+| B-05 | POS con canal de origen | 2 | M-02 pasa (2026-12-08) |
+| B-10 | MFA por correo o SMS | 2 | M-05 pasa (2026-12-08) |
+| B-11 | Multisesiones | 2 | M-04 pasa (2026-12-08) |
+| B-12 | Recuperación de contraseña (correo, SMS y pregunta) | 2 | M-07 y M-08 pasan (2026-12-08) |
+| B-06 | KDS por estación, polling y API | 3-4 | CP-07, CP-14 y flujo en Edge real; la repetición en red local pasa a B-24 |
 | B-41 | Flujo de preparación en navegador real | 3-4 | `tests/Rendimiento/probar-flujo-kds.mjs`; 7/7 |
 | B-51 | Modelo de datos del catálogo y del cobro | 5A | 5 migraciones, 17 pruebas; 249 en SQLite y MySQL |
 | B-52 | Cálculo de precio, consumo y alérgenos de un renglón | 5A | `CalculadoraRenglonTest` 16/16 ($92 y $125) |
@@ -564,20 +573,12 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 
 | ID | Tarjeta | Sprint | Falta |
 | :--- | :--- | :---: | :--- |
-| B-01 | Modelo relacional, migraciones y seeders | 1 | — (verificado en MySQL el 2026-11-11; pasa a *Terminado* al cerrar el Sprint 2) |
-| B-02 | Login, logout y bloqueo de intentos | 2 | M-01 |
-| B-03 | Autorización por rol | 2 | M-06 |
-| B-04 | Reloj checador con PIN | 2 | M-03 |
-| B-05 | POS con canal de origen | 2 | M-02 |
-| B-10 | MFA | 2 | M-05 con la versión por correo o SMS |
-| B-11 | Multisesiones | 2 | M-04 |
-| B-12 | Recuperación de contraseña | 2 | — (correo, pregunta y SMS pasaron en navegador; la llamada se retiró). Pasa a *Terminado* al cerrar el Sprint 2 |
+| — | Ninguna: las tarjetas del Sprint 2 pasaron a *Terminado* el 2026-12-08 | | |
 
 ### Adelantado (existe; se cierra en su sprint)
 
 | ID | Tarjeta | Sprint | Falta |
 | :--- | :--- | :---: | :--- |
-| B-06 | KDS por estación, polling y API | 3-4 | Repetir CP-07 con dispositivos en red local |
 | B-08 | Cierre de venta e inventario por receta | 5 | MySQL concurrente, pantallas de ingredientes y movimientos |
 | B-09 | Tareas del empleado | 5 | Plantillas y asignación desde `/admin` |
 | B-13 | Reporte de ventas (servicio) | 6 | Pantalla, exportación, CP-15 |
@@ -586,7 +587,7 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 
 | ID | Tarjeta | Sprint | Depende de |
 | :--- | :--- | :---: | :--- |
-| B-31 | `push`, PR, plantilla de PR y protección de `main` | 2 (bloqueado) | `gh auth login` (§8-6) |
+| B-31 | PR y protección de `main` | 2 | `push` y plantilla de PR hechos (el responsable publica `main`); faltan PR y protección de la rama, que requieren `gh auth login` con la cuenta del responsable (§8.2-6). Opcional en un proyecto individual |
 | B-55 | Cobro y descuento al cobrar | 5A | B-54 |
 | B-56 | Comanda detallada en el KDS | 5A | B-54 |
 | B-57 | Administración del catálogo (incluye la antigua B-37) | 5A | B-51 |
@@ -595,7 +596,7 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 | B-39 | Plantillas y asignación de tareas | 5B | Sprint 5A |
 | B-30 | Recurrencia y revisión de tareas (P2) | 5B | B-39 |
 | B-29 | Reporte y exportación de ventas (P2) | 6 | — |
-| B-24 | Casos integrales y demostración | 6 | Todo lo anterior |
+| B-24 | Casos integrales, demostración y repetición de CP-07 y CP-14 en red local | 6 | Todo lo anterior |
 
 ---
 
@@ -714,6 +715,7 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 | 2026-12-08 | El responsable ejecutó M-01 a M-08: pasan M-01, M-02, M-03, M-04, M-06 y M-07; M-05 falla (no configuró una app de autenticación); M-08 SMS pasa y la llamada falla porque el canal de voz está deshabilitado en Twilio Verify (D-24). Decidió no usar una app de autenticación y quedarse con SMTP y Twilio. Rama `feature/mfa-por-correo-y-sms`: el código de MFA llega por correo o SMS, con reenvío, vigencia de 10 minutos, intentos limitados y manejo de fallas del proveedor; se retiraron `TotpService`, su prueba y `mfa_secret`. | 273/273 en SQLite y MySQL; MFA revisada en Edge. | Repetir M-05 y la llamada de M-08; B-54 |
 | 2026-12-08 | A petición del responsable se retiró la recuperación por llamada (rama `refactor/quitar-recuperacion-por-llamada`): se quitó la estrategia, el canal de Twilio y los textos; el enum conserva `llamada` solo para las 2 solicitudes anteriores de la base de desarrollo; una prueba confirma que ya no se ofrece ni se acepta. | 273/273 en SQLite y MySQL; M-08 cumplida con el SMS; D-24 cerrado; RB-10 retirado. | Repetir M-05 (correo o SMS); B-54 |
 | 2026-12-08 | Rama `feature/pos-orden-abierta` (B-54): orden abierta en el servidor (`OrdenAbiertaService`), panel de personalización en el mismo POS con precio calculado por el servidor, combos con componentes personalizables, edición y quitado de renglones no iniciados, catálogo por categorías con buscador; columna `detalle_ordenes.configuracion`; la calculadora acepta quitar ingredientes por insumo y devuelve la receta aplicada. Se cancelaron en la base de desarrollo las 2 órdenes que dejó la prueba en navegador (una era la orden de M-02 del responsable, a la que la primera ejecución agregó un renglón antes de la corrección). | 283/283 en SQLite y MySQL; flujo verificado en Edge real. | B-55 cobro en el mismo panel |
+| 2026-12-08 | El responsable confirmó M-05 con la verificación por correo. Rama `docs/cierre-sprints-2-y-3-4`: cierre formal de los Sprints 2 y 3-4, tarjetas del Sprint 2 a *Terminado*, RB-09 cumplido. | M-01 a M-08 pasan. | B-55 cobro en el mismo panel |
 
 ---
 
@@ -754,7 +756,8 @@ Se sigue el GitHub Flow del README §26:
 | `docs/twilio-api-key` | docs | API Key de Twilio regenerada: M-08 desbloqueada | Integrada en `main` |
 | `feature/mfa-por-correo-y-sms` | feature | Verificación en dos pasos por correo o SMS, sin app de autenticación; resultados de M-01 a M-08 | Integrada en `main` (`35c752a`) |
 | `refactor/quitar-recuperacion-por-llamada` | refactor | Recuperación de contraseña sin llamada telefónica | Integrada en `main` (`9e60fd8`) |
-| `feature/pos-orden-abierta` | feature | B-54: POS con orden abierta, personalización, comentario por renglón y edición | Integrada en `main` |
+| `feature/pos-orden-abierta` | feature | B-54: POS con orden abierta, personalización, comentario por renglón y edición | Integrada en `main` (`d48dc24`) |
+| `docs/cierre-sprints-2-y-3-4` | docs | Cierre formal de los Sprints 2 y 3-4 con las pruebas manuales aprobadas | Integrada en `main` |
 
 ### 11.3. Reescritura del historial (2026-11-23)
 
