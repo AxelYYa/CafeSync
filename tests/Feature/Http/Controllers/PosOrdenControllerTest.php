@@ -25,37 +25,6 @@ beforeEach(function () {
     $this->actingAs($this->cajero);
 });
 
-/**
- * Campos del panel de personalización para la bebida del ejemplo de la especificación ($125).
- *
- * @return array<string, mixed>
- */
-function latteHeladoPersonalizado(int $cantidad = 1): array
-{
-    return [
-        'id_presentacion' => presentacionSemilla('Latte Helado Vainilla Cremosa', 'Mediano')->id_presentacion,
-        'cantidad' => $cantidad,
-        'unica' => [
-            GrupoModificador::where('clave', 'leche')->value('id_grupo') => opcionSemilla('leche', 'avena')->id_opcion,
-            GrupoModificador::where('clave', 'hielo')->value('id_grupo') => opcionSemilla('hielo', 'poco')->id_opcion,
-            GrupoModificador::where('clave', 'cold-foam')->value('id_grupo') => opcionSemilla('cold-foam', 'vainilla')->id_opcion,
-        ],
-        'opciones' => [
-            opcionSemilla('shots-cafe', 'espresso')->id_opcion => 1,
-            opcionSemilla('jarabes', 'vainilla')->id_opcion => 2,
-            opcionSemilla('jarabes', 'caramelo')->id_opcion => 1,
-        ],
-        'comentario' => 'Servir el caramelo aparte',
-    ];
-}
-
-function abrirOrden(string $canal = 'drive_thru'): Orden
-{
-    test()->postJson(route('pos.orden.abrir'), ['canal_origen' => $canal])->assertOk();
-
-    return Orden::latest('id_orden')->firstOrFail();
-}
-
 it('opens an order with the first product and sends each customized line to the KDS at once', function () {
     $orden = abrirOrden();
 

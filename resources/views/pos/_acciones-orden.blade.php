@@ -3,6 +3,9 @@
 @php($estado = $orden->estado)
 
 <div class="flex flex-wrap items-center gap-2">
+    @if ($orden->pagada_en !== null)
+        <a href="{{ route('ordenes.ticket', $orden) }}" target="_blank" rel="noopener" class="btn btn-fantasma"><x-icono nombre="recibo" /> Ticket</a>
+    @endif
     @if ($estado === EstadoOrden::Lista)
         <form method="POST" action="{{ route('ordenes.entregar', $orden) }}" data-enviar-una-vez>
             @csrf

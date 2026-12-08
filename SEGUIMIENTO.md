@@ -9,7 +9,7 @@ Documento de control del proyecto bajo el **Scrum adaptado** del README (§15–
 | :--- | :--- |
 | Responsable (todas las funciones) | Axel Espinoza Blanco — desarrollo individual |
 | Fecha de corte | 2026-12-07 |
-| Sprint actual | **Sprint 5A — Catálogo, personalización y cobro** (planificado el 2026-11-25, §3.5 y §12): B-51 a B-54 terminados; siguen B-55 a B-58. Sprints 2 y 3-4 **cerrados** el 2026-12-08 (§3.3, §3.4) |
+| Sprint actual | **Sprint 5A — Catálogo, personalización y cobro** (planificado el 2026-11-25, §3.5 y §12): B-51 a B-55 y las ampliaciones B-59 a B-62 terminadas; siguen B-56 a B-58. Sprints 2 y 3-4 **cerrados** el 2026-12-08 (§3.3, §3.4) |
 | Ramas | Una rama por tarea creada desde `main` e integrada con `--no-ff` (§11) |
 | Fuente funcional | `README.md` (especificación v2, 19-oct-2026) |
 | Fuente de calidad | Rúbrica de la Unidad 3, nivel EXCELENTE. **El documento de la rúbrica no está en el repositorio**; sus criterios se tomaron de las instrucciones del responsable (ver §4.1). |
@@ -176,21 +176,21 @@ Al iniciar el Sprint 2 el repositorio ya tenía, sin commitear, la lógica de ne
 | :--- | :--- |
 | 1. Objetivo | Convertir el POS en un punto de venta real: catálogo profesional con tamaños, recetas por tamaño, personalización por producto, comentario por renglón, combos y cajas, y **cobro al tomar la orden** (efectivo o tarjeta con terminal independiente). Hito: *una orden personalizada se cobra, descuenta exactamente los insumos de lo configurado y su comanda detallada aparece en el KDS desde que se captura.* |
 | 2. Planificado | Ampliación de alcance aprobada por el responsable el 2026-11-25 (§12). Backlog B-50 a B-58 (§7), cada tarjeta en su propia rama. Incluye la administración de productos y recetas que ya era del Sprint 5 (antes B-37). |
-| 3. Realizado | 2026-11-25: planificación y diseño (rama `docs/plan-sprint-5a`). **B-51 modelo de datos** (rama `feature/catalogo-modelo-datos`). **B-52 cálculo del renglón** (rama `feature/catalogo-calculo-renglon`). 2026-12-07: **B-53 catálogo de demostración** (rama `feature/catalogo-semilla`). 2026-12-08: **B-54 POS con orden abierta y personalización** (rama `feature/pos-orden-abierta`). |
+| 3. Realizado | 2026-11-25: planificación y diseño (rama `docs/plan-sprint-5a`). **B-51 modelo de datos** (rama `feature/catalogo-modelo-datos`). **B-52 cálculo del renglón** (rama `feature/catalogo-calculo-renglon`). 2026-12-07: **B-53 catálogo de demostración** (rama `feature/catalogo-semilla`). 2026-12-08: **B-54 POS con orden abierta y personalización** (rama `feature/pos-orden-abierta`). 2026-12-08, ampliación pedida por el responsable: **B-55 cobro**, **B-59 ticket imprimible o en PDF**, **B-60 apertura y cierre de caja**, **B-61 respaldos** y **B-62 integración continua** (rama `feature/pos-cobro`). |
 | 4. Funcionalidades | **B-51:** 12 tablas nuevas y columnas nuevas en `productos`, `recetas`, `detalle_recetas`, `ordenes` y `detalle_ordenes` (README §23.17); 8 enums; 10 modelos nuevos y 6 ampliados; 6 factories. **B-52:** servicio de dominio `CalculadoraRenglon` que valida la personalización (compatibilidad, exclusiones, opción única, límites de cantidad, piezas de caja, ingredientes removibles, sustitución en combos) y calcula precio base, extras, consumo exacto de insumos y alérgenos; `ResultadoRenglon` inmutable. **B-53:** catálogo completo de la especificación con semillas organizadas e idempotentes: 4 estaciones (nueva: Mostrador y vitrina), 27 categorías, 109 productos, 258 presentaciones, 231 recetas por tamaño, 134 insumos con 6 alérgenos, 32 grupos con 143 opciones, 2 plantillas de combo, 3 cajas de panadería y Bocados CaféSync, 7 especialidades relacionadas sin duplicarse; 13 ilustraciones SVG propias y enum `IlustracionProducto`; `Producto::urlImagen()`; la receta activa de un producto es la de su presentación predeterminada, para que el POS actual siga funcionando (README §5.5). |
 | 5. Archivos | `database/migrations/2026_11_25_*` (5), `app/Enums/{TipoProducto,CompatibilidadLeche,TemperaturaProducto,TamanoBebida,TipoGrupoModificador,AccionModificador,MetodoPago,EstadoPago}.php`, `app/Models/{Categoria,Alergeno,Presentacion,GrupoModificador,OpcionModificador,OpcionIngrediente,PlantillaCombo,ComponenteCombo,DetalleOrdenModificador,Pago}.php` y ampliación de `Producto`, `Ingrediente`, `Receta`, `DetalleReceta`, `DetalleOrden`, `Orden`; `database/factories/*`; `tests/Unit/Enums/CatalogoEnumsTest.php`, `tests/Feature/Models/*`; `app/Services/Catalogo/{CalculadoraRenglon,ResultadoRenglon}.php`, `tests/Feature/Services/Catalogo/CalculadoraRenglonTest.php`; B-53: `database/seeders/{SemillaCatalogo,CatalogoSeeder,InsumosSeeder,ModificadoresSeeder,BebidasSeeder,AlimentosSeeder,PanaderiaSeeder}.php`, `app/Enums/IlustracionProducto.php`, `app/Models/Producto.php`, `public/images/ilustraciones/*.svg` (13), `tests/Feature/Seeders/CatalogoSeederTest.php`, `tests/Unit/Enums/CatalogoEnumsTest.php`, `tests/Rendimiento/{escenario-kds,medir-kds,probar-flujo-kds}.mjs` (producto por omisión: Latte Clásico); `SEGUIMIENTO.md`, `README.md` |
 | 6. Pruebas | B-51: 17 pruebas nuevas (4 unitarias, 13 de integración). Suite: **249 pasan** en SQLite y en MySQL. Ciclo de migraciones (aplicar, revertir las 5, volver a aplicar) verificado en MySQL `cafesync_pruebas`. B-52: 16 pruebas; los dos ejemplos de la especificación dan **$92** y **$125** con el consumo calculado a mano. Suite: **265 pasan** en SQLite y en MySQL. B-53: 6 pruebas de integración (474 aserciones) sobre el catálogo sembrado —receta en cada presentación vendible, tres tamaños con cantidades crecientes, idempotencia sin tocar existencias, leche requerida/opcional/no aplica, sin leche ni espresso en refrescantes, sin «sin hielo» en frappés y granizados, Queso Fundido único, especialidades, ilustraciones, los ejemplos de $92 y $125 con los datos reales, combo con mejora de bebida ($107) y caja de 6 donas— y 1 unitaria del enum de ilustraciones. Semilla ejecutada dos veces en MySQL `cafesync_pruebas` sin cambios en los conteos. Suite: **272 pasan** (1272 aserciones) en SQLite y en MySQL. |
 | 7. Problemas y solución | D-22: un nombre automático de llave foránea excedía 64 caracteres en MySQL (se nombró explícitamente). D-23: al revertir la migración fallida se usó `--step=5` sin revisar `migrate:status` y se revirtieron dos migraciones anteriores en la base de desarrollo (§6). `attach()` con atributos distintos por fila genera un `INSERT` inválido: la prueba se corrigió. |
-| 8. Pendientes | B-55 a B-58. ~~Regenerar la base de desarrollo~~ (hecho por el responsable el 2026-12-08). La captura en una sola petición (`POST /pos/ordenes`) se conserva solo para los scripts del KDS; se retira al actualizarlos en B-58. |
+| 8. Pendientes | B-56 a B-58. ~~Regenerar la base de desarrollo~~ (hecho por el responsable el 2026-12-08). La captura en una sola petición (`POST /pos/ordenes`) se conserva solo para los scripts del KDS; se retira al actualizarlos en B-58. |
 | 9. Evidencia | §4.7 (ejecuciones del 2026-11-25, 2026-12-07 y 2026-12-08); merges en `main` en §11.2. |
-| 10. Conclusión | En curso: B-51 a B-54 terminados; faltan el cobro (B-55), la comanda detallada (B-56), la administración del catálogo (B-57) y las pruebas en navegador de todo el flujo (B-58). |
+| 10. Conclusión | En curso: B-51 a B-55 y B-59 a B-62 terminados; faltan la comanda detallada (B-56), la administración del catálogo (B-57) y las pruebas en navegador de todo el flujo (B-58). |
 
 ### 3.6. Sprint 5B — Inventario y tareas (planificado)
 
 | Campo | Registro |
 | :--- | :--- |
 | 1. Objetivo | README §17, semana 5: inventario administrativo (ingredientes, entradas, salidas, ajustes, alertas) y tareas por turno (plantillas, asignación, recurrencia y revisión del gerente). |
-| 2. Planificado | B-38 (ingredientes y movimientos), B-39 (plantillas y asignación de tareas), B-30 (recurrencia y revisión, P2). |
+| 2. Planificado | B-38 (ingredientes y movimientos), B-39 (plantillas y asignación de tareas), B-30 (recurrencia y revisión, P2). Agregados por el responsable el 2026-12-08: **B-63 reportes de inventario y de tiempos de preparación** y **B-64 despliegue sin costo o con el menor costo posible** (con su guía de pasos). |
 | 10. Conclusión | Se inicia al cerrar el Sprint 5A. |
 
 ### 3.7. Plantilla para los siguientes sprints
@@ -290,7 +290,7 @@ Las pruebas de Twilio usan `tests/Fakes/ClienteHttpTwilioSimulado.php`: el SDK o
 | `tests/Unit/ExampleTest.php` | 1 | Prueba de ejemplo de Laravel (sin cambios) |
 | `tests/Unit/Enums/CatalogoEnumsTest.php` | 7 | Sprint 5A: tres tamaños con su capacidad; «Sin leche» solo si la leche es opcional; envasados sin personalización; cantidades solo en grupos de cantidad y reparto; cada ilustración con su propio SVG |
 
-### 4.4. Pruebas de integración (236 al 2026-12-08 tras B-54; 226 antes; 218 el 2026-12-07; 185 al cierre de los Sprints 3-4)
+### 4.4. Pruebas de integración (250 al 2026-12-08 tras B-55; 236 tras B-54; 226 antes; 218 el 2026-12-07; 185 al cierre de los Sprints 3-4)
 
 | Archivo | Pruebas | Qué verifica |
 | :--- | :---: | :--- |
@@ -300,6 +300,9 @@ Las pruebas de Twilio usan `tests/Fakes/ClienteHttpTwilioSimulado.php`: el SDK o
 | `Feature/Services/Ventas/PreparacionServiceTest.php` | 4 | Transiciones, saltos rechazados, orden «lista» al terminar todas las estaciones (Observer) |
 | `Feature/Services/Inventario/InventarioServiceTest.php` | 6 | Conversión de unidades, solo gerente, motivo obligatorio, saldo nunca negativo |
 | `Feature/Models/ProductoTest.php` y `Feature/Models/OrdenPersonalizadaTest.php` | 6 y 5 | Sprint 5A (B-51): relaciones del catálogo, presentaciones, recetas por tamaño, renglones con modificadores y un pago por orden |
+| `Feature/Http/Controllers/PosCobroTest.php` | 7 | B-55/B-59: efectivo con cambio y descuento exacto una sola vez; tarjeta con referencia y validación; sin caja, efectivo insuficiente o sin existencias no cobra; combo descuenta cada componente en su renglón; merma solo de lo iniciado al cancelar sin pagar; entrega solo cobrada, cierre sin doble descuento y reembolso del gerente; ticket solo de órdenes cobradas |
+| `Feature/Http/Controllers/CajaControllerTest.php` | 4 | B-60: una caja abierta a la vez; entradas y salidas, sin sacar más de lo esperado; cierre con diferencia y corte imprimible; el POS pide abrir caja antes de cobrar |
+| `Feature/Console/RespaldoTest.php` | 3 | B-61: respaldo SQL y restauración (en SQLite; en MySQL se omite porque `DROP TABLE` confirma la transacción de la prueba); conservar solo los recientes de la base actual; confirmación antes de restaurar y programación diaria |
 | `Feature/Http/Controllers/PosOrdenControllerTest.php` | 10 | Sprint 5A (B-54) con el catálogo real: abrir la orden con el primer producto y verla en el KDS; renglones independientes por personalización; editar y quitar solo lo no iniciado; combo con un renglón por componente en su estación y mejora cobrada ($107); personalización rechazada sin guardar; vista previa del precio sin guardar; panel con solo las opciones compatibles; cancelar; no retomar órdenes del flujo anterior; conservar la orden al recargar |
 | `Feature/Seeders/CatalogoSeederTest.php` | 6 | Sprint 5A (B-53): catálogo sembrado completo y repetible, personalizaciones compatibles por producto, registros únicos, ilustraciones, ejemplos de $92 y $125, combo y caja con datos reales |
 | `Feature/Services/Catalogo/CalculadoraRenglonTest.php` | 16 | Ejemplos de la especificación ($92 y $125) con consumo exacto; quitar no baja el precio ni consume; ingrediente no removible; extra repetido; grupo no admitido; opción excluida; opción única; máximo de 5 shots; predeterminadas (leche entera, hielo regular); sin hielo; combo con sustitución que cobra la diferencia y componente personalizado; sustitución fuera de categoría; caja con suma exacta de piezas; producto envasado; receta obligatoria |
@@ -403,6 +406,8 @@ Las pruebas de Twilio usan `tests/Fakes/ClienteHttpTwilioSimulado.php`: el SDK o
 | 2026-12-08 | Tras actualizar dependencias (`fix/dependencias-seguridad`): `composer audit`, suite en ambos gestores, `npm run build` | Sin avisos de seguridad; **272 pasan, 0 fallan** en SQLite (91 s) y en MySQL (55 s); compila sin errores |
 | 2026-12-08 | Pruebas manuales del responsable (§4.8) | M-01, M-02, M-03, M-04, M-06 y M-07 pasan; M-05 (app de autenticación) falla porque no se configuró ninguna app; M-08: SMS pasa, llamada falla (D-24) |
 | 2026-12-08 | Suite en `feature/mfa-por-correo-y-sms`; ciclo de la migración nueva en `cafesync_pruebas` (aplicar, revertir, aplicar) y `migrate` en `cafesync` | **273 pasan, 0 fallan** (1336 aserciones) en SQLite (12 s) y en MySQL (39 s); la migración se aplica y revierte sin errores. `phpunit.xml` deja vacías las variables de Twilio para que ninguna prueba use las credenciales reales del `.env` |
+| 2026-12-08 | Respaldo y restauración en MySQL `cafesync_pruebas`: respaldo de 267 KB, se desactivaron los productos y se borraron las líneas de receta, y `cafesync:restaurar --force` devolvió 109 productos activos y 825 líneas. Respaldo real de `cafesync` (283 KB) | Correcto; los respaldos de la base de pruebas se borraron de la carpeta |
+| 2026-12-08 | Suite y Edge real en `feature/pos-cobro` | **297 pasan** en SQLite (1543 aserciones); en MySQL **296 pasan y 1 se omite** (restauración, ver arriba). En Edge: apertura de caja con $500, cobro en efectivo de $52 con $100 → cambio $48, ticket correcto y PDF generado, caja con $552 esperados; sin errores de JavaScript. Primera corrida en MySQL: 3 pruebas de respaldo asumían nombres de SQLite; se hicieron independientes del motor |
 | 2026-12-08 | Suite y Edge real en `feature/pos-orden-abierta` | **283 pasan, 0 fallan** (1419 aserciones) en SQLite (21 s) y en MySQL (65 s). En Edge: bebida del ejemplo personalizada en el panel = $125.00; combo de croissant sin jamón = $84.00; total $209.00; sin errores de JavaScript. La primera ejecución mostró que el POS retomaba una orden del flujo anterior (M-02): se corrigió y se agregó su prueba. Las órdenes de prueba del navegador se cancelaron en la base de desarrollo |
 | 2026-12-08 | Suite en `refactor/quitar-recuperacion-por-llamada` | **273 pasan, 0 fallan** (1336 aserciones) en SQLite (16 s) y en MySQL (44 s); la prueba de la llamada se reemplazó por una que comprueba que ya no se ofrece ni se acepta |
 | 2026-11-23 | Corrección final de D-20: `probar-flujo-kds.mjs` ×3, `probar-reconexion-kds.mjs`, `medir-kds.mjs --ordenes=5` | 7/7, 7/7, 7/7, 6/6 y p95 666 ms; todos con código 0, sin avisos, 0 perfiles y 0 procesos de Edge de prueba restantes |
@@ -566,6 +571,11 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 | B-51 | Modelo de datos del catálogo y del cobro | 5A | 5 migraciones, 17 pruebas; 249 en SQLite y MySQL |
 | B-52 | Cálculo de precio, consumo y alérgenos de un renglón | 5A | `CalculadoraRenglonTest` 16/16 ($92 y $125) |
 | B-53 | Catálogo completo con recetas por tamaño, combos, cajas, especialidades e ilustraciones | 5A | `CatalogoSeederTest` 6/6; 109 productos; 272 pruebas en SQLite y MySQL |
+| B-55 | Cobro en el mismo panel (efectivo con cambio, tarjeta con referencia), descuento al cobrar, merma de lo preparado sin pagar, entrega solo cobrada y reembolso del gerente | 5A | `PosCobroTest` 7/7; Edge real |
+| B-59 | Ticket de 80 mm imprimible o en PDF | 5A | `PosCobroTest`; PDF generado en Edge real |
+| B-60 | Apertura, movimientos y cierre de caja con corte imprimible | 5A | `CajaControllerTest` 4/4; Edge real |
+| B-61 | Respaldo y restauración de la base, programados cada noche | 5A | `RespaldoTest`; restauración verificada en MySQL `cafesync_pruebas` |
+| B-62 | Integración continua en GitHub Actions (formato, front y suite en SQLite y MySQL) | 5A | `.github/workflows/ci.yml`; resultado en GitHub tras el `push` |
 | B-54 | POS con orden abierta, personalización, comentario por renglón y edición | 5A | `PosOrdenControllerTest` 10/10; verificado en Edge real ($125 y combo $84); 283 pruebas en SQLite y MySQL |
 | B-40 | Twilio Verify con SDK oficial | 2 | `ded5191`; 7 pruebas con cliente simulado |
 
@@ -588,13 +598,14 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 | ID | Tarjeta | Sprint | Depende de |
 | :--- | :--- | :---: | :--- |
 | B-31 | PR y protección de `main` | 2 | `push` y plantilla de PR hechos (el responsable publica `main`); faltan PR y protección de la rama, que requieren `gh auth login` con la cuenta del responsable (§8.2-6). Opcional en un proyecto individual |
-| B-55 | Cobro y descuento al cobrar | 5A | B-54 |
 | B-56 | Comanda detallada en el KDS | 5A | B-54 |
 | B-57 | Administración del catálogo (incluye la antigua B-37) | 5A | B-51 |
 | B-58 | Pruebas en navegador de personalización y cobro | 5A | B-54 a B-56 |
 | B-38 | Administración de ingredientes y movimientos | 5B | Sprint 5A |
 | B-39 | Plantillas y asignación de tareas | 5B | Sprint 5A |
 | B-30 | Recurrencia y revisión de tareas (P2) | 5B | B-39 |
+| B-63 | Reportes de inventario y de tiempos de preparación | 5B | B-38; historial de estados de la orden |
+| B-64 | Despliegue con el menor costo posible y guía de pasos | 5B | Decisión del servidor (§8.2-11) |
 | B-29 | Reporte y exportación de ventas (P2) | 6 | — |
 | B-24 | Casos integrales, demostración y repetición de CP-07 y CP-14 en red local | 6 | Todo lo anterior |
 
@@ -610,6 +621,11 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 | 2026-11-10 | Cierre solo desde «lista» o «entregada»; no se crea ni cierra una orden sin receta; el stock insuficiente bloquea la venta; una venta cerrada solo se cancela por reversión del gerente | Resuelve el «Punto por confirmar» del README §11 | Documentado en README §11.4 |
 | 2026-11-10 | KDS con consulta periódica de 800 ms | README §24.4: probar primero el polling | Falta medir (CP-07) |
 | 2026-11-10 | MFA con TOTP propio, sin dependencias; sin QR | No cambiar dependencias sin aprobación | D-11. **Reemplazada el 2026-12-08** |
+| 2026-12-08 | El ticket y el corte de caja se imprimen o se guardan como PDF con el diálogo de impresión del navegador, en formato de 80 mm | El responsable pidió PDF; así no se agrega una dependencia nueva y sirve también con impresoras térmicas | README §11.7 |
+| 2026-12-08 | La caja es un registro de lo que entra y sale, sin conexión con el cajón ni con la terminal; una sola caja abierta a la vez y sin caja abierta no se cobra | Indicación del responsable | README §11.7 |
+| 2026-12-08 | Respaldos con un comando propio en SQL (sin `mysqldump`), programados a las 23:30, conservando 14 y con el nombre de la base en el archivo | El `mysqldump` de XAMPP no autentica contra MySQL 8; evitar restaurar el respaldo de otra base | README §27.9 |
+| 2026-12-08 | CI con GitHub Actions (gratuito para repositorios públicos y con minutos gratuitos en privados); el CD espera la elección del servidor | Indicación del responsable de implementar CI/CD sin gastar | README §27.10; B-64 |
+| 2026-12-08 | Los reportes de inventario y de tiempos de preparación (B-63) y el despliegue (B-64) se planifican en el Sprint 5B; el despliegue debe ser sin costo o el más rápido y barato posible | Indicación del responsable | §3.6 |
 | 2026-12-08 | En la orden abierta solo se editan o quitan renglones que no se empiezan a preparar; lo iniciado se conserva (si se cancela la orden, será merma en B-55) | Lo que ya está en la barra o la cocina no debe cambiar sin aviso | README §11.6 |
 | 2026-12-08 | El POS no retoma órdenes capturadas con el flujo anterior (renglones sin presentación); `POST /pos/ordenes` se conserva solo para los scripts del KDS hasta B-58 | Evitar mezclar órdenes enviadas completas con la orden abierta | `OrdenAbiertaService::actual()` |
 | 2026-12-08 | La personalización y el panel de la orden se generan en el servidor (Blade) y el navegador solo los inserta; el precio lo calcula siempre el servidor | Una sola implementación de las reglas (`CalculadoraRenglon`) y sin scripts en línea (CSP) | README §11.6 |
@@ -657,6 +673,7 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 | 7 | `push` de `main` y de la rama del Sprint 2 | Copia remota y PR | PR de `feature/base-datos-modelos` y de `feature/autenticacion-seguridad` |
 | 8 | Documento de la rúbrica 3 | Contrastar §4.1 con la rúbrica original | Agregar la rúbrica al repositorio o compartirla |
 | 10 | ~~¿Qué pasa con los insumos si se cancela una orden **no pagada** cuyos productos ya se prepararon?~~ | — | **Resuelto** el 2026-12-08: lo que ya estaba en preparación o listo es merma; lo no iniciado no se descuenta (§8.1, §12.2) |
+| 11 | Servidor para el despliegue (B-64) | Define costo, tiempo y si hay CD | Se presentará una propuesta sin costo (red local o túnel gratuito para la demostración) y la opción de pago más barata y rápida, para que el responsable elija |
 | 9 | ~~Actualizar Symfony por avisos de seguridad (D-18)~~ | — | **Resuelto** el 2026-12-08: aprobado por el responsable y aplicado (D-18) |
 
 ---
@@ -681,7 +698,7 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 | R-14 | Exposición de credenciales | Media | Alto | Secretos solo en `.env` (ignorado por Git); revisión del historial antes de publicar | Regenerar claves expuestas (Twilio) | Revocar y rotar | Mitigado el 2026-12-08: API Key de Twilio regenerada y guardada solo en `.env`; el Auth Token no se guarda en el proyecto. Las credenciales nuevas se compartieron en la conversación con el asistente: conviene rotarlas si esa conversación se comparte |
 | R-16 | Se preparan productos de órdenes que no se pagan | Media | Medio | Insignia *Abierta · sin cobrar* en la comanda; cobro en la misma pantalla de captura | Política de merma decidida el 2026-12-08 (§8.1) | Registrar la merma y revisar en reportes | Abierto hasta implementar la merma en B-55 |
 | R-17 | Errores en el cálculo de precio o consumo por la cantidad de combinaciones de personalización | Media | Alto | Un solo servicio de cálculo (B-52) | Pruebas contra cálculos manuales, incluidos los ejemplos de la especificación | Corregir la receta y revertir el cobro afectado | **Mitigado**: `CalculadoraRenglon` es la única implementación y reproduce los ejemplos ($92, $125) |
-| R-18 | Pérdida de datos por operaciones de migración en la base equivocada | Media | Alto | Probar migraciones nuevas en `cafesync_pruebas`; revisar `migrate:status` antes de revertir | Respaldar la base de desarrollo antes de migraciones grandes (`mysqldump`) | Restaurar con seeders o respaldo | **Materializado** (D-23) y mitigado |
+| R-18 | Pérdida de datos por operaciones de migración en la base equivocada | Media | Alto | Probar migraciones nuevas en `cafesync_pruebas`; revisar `migrate:status` antes de revertir | Respaldar la base antes de migraciones grandes con `php artisan cafesync:respaldar` | Restaurar con `cafesync:restaurar` | **Materializado** (D-23) y mitigado; desde el 2026-12-08 hay respaldo diario automático (B-61) |
 | R-15 | Dependencias con vulnerabilidades conocidas | Media | Medio | `composer audit` en cada sprint | Actualizar parches de Symfony (D-18) | Revisar avisos y aplicar mitigaciones | **Mitigado** el 2026-12-08: `composer audit` sin avisos tras actualizar Laravel y Symfony; se repite la revisión en cada sprint |
 
 ---
@@ -716,6 +733,7 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 | 2026-12-08 | A petición del responsable se retiró la recuperación por llamada (rama `refactor/quitar-recuperacion-por-llamada`): se quitó la estrategia, el canal de Twilio y los textos; el enum conserva `llamada` solo para las 2 solicitudes anteriores de la base de desarrollo; una prueba confirma que ya no se ofrece ni se acepta. | 273/273 en SQLite y MySQL; M-08 cumplida con el SMS; D-24 cerrado; RB-10 retirado. | Repetir M-05 (correo o SMS); B-54 |
 | 2026-12-08 | Rama `feature/pos-orden-abierta` (B-54): orden abierta en el servidor (`OrdenAbiertaService`), panel de personalización en el mismo POS con precio calculado por el servidor, combos con componentes personalizables, edición y quitado de renglones no iniciados, catálogo por categorías con buscador; columna `detalle_ordenes.configuracion`; la calculadora acepta quitar ingredientes por insumo y devuelve la receta aplicada. Se cancelaron en la base de desarrollo las 2 órdenes que dejó la prueba en navegador (una era la orden de M-02 del responsable, a la que la primera ejecución agregó un renglón antes de la corrección). | 283/283 en SQLite y MySQL; flujo verificado en Edge real. | B-55 cobro en el mismo panel |
 | 2026-12-08 | El responsable confirmó M-05 con la verificación por correo. Rama `docs/cierre-sprints-2-y-3-4`: cierre formal de los Sprints 2 y 3-4, tarjetas del Sprint 2 a *Terminado*, RB-09 cumplido. | M-01 a M-08 pasan. | B-55 cobro en el mismo panel |
+| 2026-12-08 | A petición del responsable: tickets en PDF, apertura y cierre de caja como registro, respaldos y CI; reportes de inventario y tiempos y despliegue para el siguiente sprint. Rama `feature/pos-cobro`: `CobroService` (cobro idempotente con descuento exacto y merma al cancelar sin pagar), `CajaService` y pantalla «Caja», ticket y corte de 80 mm imprimibles o en PDF, `cafesync:respaldar` y `cafesync:restaurar` con respaldo diario, `.github/workflows/ci.yml`. Al reemplazar el formato de moneda en dos vistas, el asistente usó un reemplazo de JavaScript con «$'» que duplicó su contenido; se detectó con las pruebas antes del commit y se reescribieron. En la base de desarrollo quedó abierta la caja de la prueba en navegador (fondo $500) con una venta de $52 cobrada. | 297 en SQLite; 296 + 1 omitida en MySQL; flujo en Edge real. | B-56 comanda detallada; guía de despliegue (B-64) |
 
 ---
 
@@ -757,6 +775,7 @@ Se sigue el GitHub Flow del README §26:
 | `feature/mfa-por-correo-y-sms` | feature | Verificación en dos pasos por correo o SMS, sin app de autenticación; resultados de M-01 a M-08 | Integrada en `main` (`35c752a`) |
 | `refactor/quitar-recuperacion-por-llamada` | refactor | Recuperación de contraseña sin llamada telefónica | Integrada en `main` (`9e60fd8`) |
 | `feature/pos-orden-abierta` | feature | B-54: POS con orden abierta, personalización, comentario por renglón y edición | Integrada en `main` (`d48dc24`) |
+| `feature/pos-cobro` | feature | B-55 cobro, B-59 ticket, B-60 caja, B-61 respaldos y B-62 CI | Integrada en `main` |
 | `docs/cierre-sprints-2-y-3-4` | docs | Cierre formal de los Sprints 2 y 3-4 con las pruebas manuales aprobadas | Integrada en `main` |
 
 ### 11.3. Reescritura del historial (2026-11-23)

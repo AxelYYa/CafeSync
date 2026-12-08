@@ -7,6 +7,7 @@ use App\Exceptions\ReglaNegocioException;
 use App\Models\DetalleOrden;
 use App\Models\Presentacion;
 use App\Models\Producto;
+use App\Services\Caja\CajaService;
 use App\Services\Catalogo\CalculadoraRenglon;
 use App\Services\Catalogo\ConfiguracionRenglon;
 use App\Services\Catalogo\PersonalizacionPos;
@@ -38,6 +39,7 @@ class PosController extends Controller
             'disponibilidad' => $this->disponibilidad->porProducto(),
             'canales' => CanalOrigen::cases(),
             'orden' => $orden?->load(PosOrdenController::RELACIONES),
+            'cajaAbierta' => app(CajaService::class)->abierta() !== null,
         ]);
     }
 

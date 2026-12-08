@@ -1,0 +1,81 @@
+# Integración continua de CaféSync: en cada push o pull request a main revisa el formato, compila el front y ejecuta
+# toda la suite en SQLite (en memoria) y en MySQL 8, igual que en el entorno local (SEGUIMIENTO §4.2).
+# El despliegue automático (CD) se agrega cuando se elija el servidor (Sprint 6).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruebas:
+    name: Pruebas (${{ matrix.base }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        base: [sqlite, mysql]
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ci-solo-pruebas
+          MYSQL_DATABASE: cafesync_pruebas
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -pci-solo-pruebas"
+          --health-interval=10s --health-timeout=5s --health-retries=10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: bcmath, intl, mbstring, pdo_mysql, pdo_sqlite
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Dependencias
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          npm ci
+
+      - name: Entorno
+        run: |
+          cp .env.example .env
+          php artisan key:generate --ansi
+
+      - name: Formato (Pint)
+        if: matrix.base == 'sqlite'
+        run: vendor/bin/pint --test
+
+      - name: Compilar el front
+        run: npm run build
+
+      - name: Pruebas en SQLite
+        if: matrix.base == 'sqlite'
+        run: php artisan test --compact
+
+      - name: Pruebas en MySQL 8
+        if: matrix.base == 'mysql'
+        env:
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: cafesync_pruebas
+          DB_USERNAME: root
+          DB_PASSWORD: ci-solo-pruebas
+        run: php artisan test --compact

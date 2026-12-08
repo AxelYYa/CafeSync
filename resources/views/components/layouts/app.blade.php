@@ -8,6 +8,7 @@
         ['ruta' => 'dashboard', 'activa' => 'dashboard', 'icono' => 'panel', 'texto' => 'Panel'],
         ['ruta' => 'pos.index', 'activa' => 'pos.*', 'icono' => 'recibo', 'texto' => 'Punto de venta'],
         ['ruta' => 'ordenes.index', 'activa' => 'ordenes.*', 'icono' => 'taza', 'texto' => 'Órdenes'],
+        ['ruta' => 'caja.index', 'activa' => 'caja.*', 'icono' => 'inventario', 'texto' => 'Caja'],
         ['ruta' => 'kds.index', 'activa' => 'kds.*', 'icono' => 'pantalla', 'texto' => 'Pantallas KDS'],
         ['ruta' => 'asistencia.index', 'activa' => 'asistencia.*', 'icono' => 'reloj', 'texto' => 'Reloj checador'],
         ['ruta' => 'tareas.index', 'activa' => 'tareas.*', 'icono' => 'tareas', 'texto' => 'Mis tareas'],

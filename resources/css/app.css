@@ -115,3 +115,11 @@
         @apply bg-crema-50;
     }
 }
+
+/* Tickets y cortes de caja: formato de 80 mm al imprimir o guardar como PDF. */
+@media print {
+    @page {
+        size: 80mm auto;
+        margin: 4mm;
+    }
+}

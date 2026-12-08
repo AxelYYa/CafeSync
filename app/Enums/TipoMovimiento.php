@@ -9,6 +9,7 @@ enum TipoMovimiento: string
     case Consumo = 'consumo';
     case Ajuste = 'ajuste';
     case Reversion = 'reversion';
+    case Merma = 'merma';
 
     public function etiqueta(): string
     {
@@ -18,6 +19,7 @@ enum TipoMovimiento: string
             self::Consumo => 'Consumo por venta',
             self::Ajuste => 'Ajuste',
             self::Reversion => 'Reversión',
+            self::Merma => 'Merma',
         };
     }
 }

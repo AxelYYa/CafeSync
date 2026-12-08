@@ -3,6 +3,7 @@
 namespace App\Services\Ventas;
 
 use App\Enums\EstadoOrden;
+use App\Enums\EstadoPago;
 use App\Enums\TipoMovimiento;
 use App\Exceptions\ReglaNegocioException;
 use App\Models\DetalleOrden;
@@ -41,6 +42,13 @@ class CierreVentaService
 
             if (! in_array($orden->estado, EstadoOrden::cerrables(), true)) {
                 throw new ReglaNegocioException('Solo se puede cerrar una orden lista o entregada.');
+            }
+
+            // Una orden cobrada en el POS ya descontó al cobrar el consumo exacto de su personalización.
+            if ($orden->pagada_en !== null) {
+                $orden->forceFill(['estado' => EstadoOrden::Cerrada, 'cerrada_en' => now()])->save();
+
+                return $orden;
             }
 
             $recetas = $this->recetasAplicables($orden);
@@ -99,15 +107,22 @@ class CierreVentaService
         }
 
         return DB::transaction(function () use ($orden, $gerente, $motivo): Orden {
-            $orden = Orden::query()->with('detalles.movimientos')->lockForUpdate()->findOrFail($orden->id_orden);
+            $orden = Orden::query()->with(['detalles.movimientos', 'pago'])->lockForUpdate()->findOrFail($orden->id_orden);
 
             if ($orden->estado === EstadoOrden::Cancelada) {
                 return $orden;
             }
 
-            if (! $orden->estaCerrada()) {
-                throw new ReglaNegocioException('Solo se puede revertir una venta cerrada.');
+            if (! $orden->estaCerrada() && $orden->pagada_en === null) {
+                throw new ReglaNegocioException('Solo se puede revertir una venta cerrada o cobrada.');
             }
+
+            $orden->pago?->update([
+                'estado' => EstadoPago::Reembolsado,
+                'reembolsado_en' => now(),
+                'id_usuario_reembolso' => $gerente->id_usuario,
+                'motivo_reembolso' => $motivo,
+            ]);
 
             $consumos = $orden->detalles->flatMap(fn (DetalleOrden $detalle) => $detalle->movimientos)
                 ->filter(fn ($movimiento) => $movimiento->tipo === TipoMovimiento::Consumo);
