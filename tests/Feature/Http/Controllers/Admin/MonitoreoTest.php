@@ -61,6 +61,7 @@ it('shows the manager the health of the system, security alerts and today operat
     $gerente = Usuario::factory()->gerente()->create();
 
     $this->actingAs($gerente)->get(route('admin.monitoreo'))->assertOk()
+        ->assertSee('CaféSync '.config('app.version'))
         ->assertSee('Base de datos')->assertSee('Conectada')
         ->assertSee('Último respaldo')
         ->assertSee('Errores registrados hoy')

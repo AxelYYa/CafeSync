@@ -1,4 +1,4 @@
-<x-layouts.app titulo="Monitoreo" descripcion="Estado de la aplicación, bitácora de seguridad de las últimas 24 horas y operación del día. Se actualiza al recargar la página." ancho="max-w-[100rem]">
+<x-layouts.app titulo="Monitoreo" :descripcion="'CaféSync '.config('app.version').' · Estado de la aplicación, bitácora de seguridad de las últimas 24 horas y operación del día. Se actualiza al recargar la página.'" ancho="max-w-[100rem]">
     @php($moneda = fn ($valor) => '$'.number_format((float) $valor, 2))
 
     <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Salud de la aplicación">
