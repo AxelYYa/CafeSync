@@ -260,9 +260,59 @@ export function iniciarPos(raiz) {
         }
     };
 
+    // Cobro en el mismo panel: efectivo con cambio o tarjeta con la referencia de la terminal.
+    const totalOrden = () => Number(panel.querySelector('[data-total-orden]')?.dataset.totalOrden ?? 0);
+
+    const pintarCambio = () => {
+        const recibido = panel.querySelector('[name="monto_recibido"]');
+        const cambio = panel.querySelector('[data-cambio]');
+
+        if (!recibido || !cambio) {
+            return;
+        }
+
+        const diferencia = Number(recibido.value) - totalOrden();
+        cambio.textContent = recibido.value === '' ? 'Cambio: —' : diferencia < 0 ? `Faltan ${moneda.format(-diferencia)}` : `Cambio: ${moneda.format(diferencia)}`;
+        cambio.classList.toggle('text-red-700', diferencia < 0 && recibido.value !== '');
+    };
+
+    const mostrarCamposDePago = () => {
+        const metodo = panel.querySelector('[name="metodo"]:checked')?.value;
+
+        panel.querySelectorAll('[data-campos-metodo]').forEach((grupo) => {
+            grupo.hidden = grupo.dataset.camposMetodo !== metodo;
+            grupo.querySelectorAll('input').forEach((campo) => (campo.disabled = grupo.hidden));
+        });
+    };
+
+    panel.addEventListener('input', (evento) => evento.target.matches('[name="monto_recibido"]') && pintarCambio());
+
+    panel.addEventListener('submit', async (evento) => {
+        const formulario = evento.target.closest('[data-form-cobro]');
+
+        if (!formulario) {
+            return;
+        }
+
+        evento.preventDefault();
+        const boton = formulario.querySelector('[type="submit"]');
+        boton.disabled = true;
+
+        try {
+            pintarPanel(await pedir(formulario.dataset.url, { metodo: 'POST', cuerpo: new FormData(formulario) }));
+        } catch (falla) {
+            boton.disabled = false;
+            avisar(falla.message, true);
+        }
+    });
+
     panel.addEventListener('change', (evento) => {
         if (evento.target.matches('[data-canal], [data-nota-orden]')) {
             enviarDatosOrden();
+        }
+
+        if (evento.target.matches('[name="metodo"]')) {
+            mostrarCamposDePago();
         }
     });
 
@@ -270,6 +320,21 @@ export function iniciarPos(raiz) {
         const editar = evento.target.closest('[data-editar-renglon]');
         const quitar = evento.target.closest('[data-quitar-renglon]');
         const cancelar = evento.target.closest('[data-cancelar-orden]');
+        const rapido = evento.target.closest('[data-monto-rapido]');
+
+        if (evento.target.closest('[data-nueva-orden]')) {
+            window.location.reload();
+
+            return;
+        }
+
+        if (rapido) {
+            const recibido = panel.querySelector('[name="monto_recibido"]');
+            recibido.value = rapido.dataset.montoRapido === 'exacto' ? totalOrden().toFixed(2) : rapido.dataset.montoRapido;
+            pintarCambio();
+
+            return;
+        }
 
         if (editar) {
             abrirPersonalizacion(editar.dataset.urlPersonalizar, editar.dataset.urlGuardar);

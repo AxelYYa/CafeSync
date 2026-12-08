@@ -1,5 +1,6 @@
 import './bootstrap';
 import { iniciarFormularios } from './modulos/formularios';
+import { iniciarImpresion } from './modulos/impresion';
 import { iniciarKds } from './modulos/kds';
 import { iniciarNavegacion } from './modulos/navegacion';
 import { iniciarPos } from './modulos/pos';
@@ -8,6 +9,7 @@ import { iniciarTecladoPin } from './modulos/teclado-pin';
 
 iniciarNavegacion();
 iniciarFormularios();
+iniciarImpresion();
 iniciarRelojes();
 
 document.querySelectorAll('[data-pos]').forEach(iniciarPos);

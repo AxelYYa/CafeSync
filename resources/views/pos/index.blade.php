@@ -72,7 +72,7 @@
         </section>
 
         <aside aria-label="Orden actual" class="xl:sticky xl:top-6 xl:self-start" data-panel-orden>
-            @include('pos._orden', ['orden' => $orden, 'canales' => $canales])
+            @include('pos._orden', ['orden' => $orden, 'canales' => $canales, 'cajaAbierta' => $cajaAbierta])
         </aside>
     </div>
 
