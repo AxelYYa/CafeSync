@@ -22,6 +22,14 @@
                     <div>
                         <p class="text-2xl font-bold tracking-tight">#{{ str_pad((string) $orden->id_orden, 3, '0', STR_PAD_LEFT) }}</p>
                         <p class="text-xs text-crema-300/60">{{ $orden->folio }}</p>
+                        @switch($orden->estadoCobro())
+                            @case('pagada')
+                                <span class="mt-2 inline-flex rounded-full bg-emerald-500/20 px-3 py-1 text-sm font-bold text-emerald-300" data-cobro="pagada">Pagada</span>
+                                @break
+                            @case('abierta')
+                                <span class="mt-2 inline-flex rounded-full bg-amber-500/20 px-3 py-1 text-sm font-bold text-amber-300" data-cobro="abierta">Abierta · sin cobrar</span>
+                                @break
+                        @endswitch
                     </div>
                     <div class="flex flex-col items-end gap-2">
                         <x-canal :canal="$orden->canal_origen" grande />
@@ -38,11 +46,40 @@
                         @php($siguiente = $detalle->estado_preparacion->siguiente())
                         <li class="flex flex-col gap-3 px-5 py-4">
                             <div class="flex items-start justify-between gap-3">
-                                <p @class(['text-xl leading-snug font-bold', 'line-through decoration-2 opacity-60' => $detalle->estado_preparacion === EstadoPreparacion::Lista])>
-                                    <span class="text-caramelo-400">{{ $detalle->cantidad }}×</span> {{ $detalle->nombre_producto_snapshot }}
-                                </p>
+                                <div class="min-w-0">
+                                    <p @class(['text-xl leading-snug font-bold', 'line-through decoration-2 opacity-60' => $detalle->estado_preparacion === EstadoPreparacion::Lista])>
+                                        <span class="text-caramelo-400">{{ $detalle->cantidad }}×</span> {{ $detalle->nombre_producto_snapshot }}
+                                        @if ($detalle->nombre_presentacion_snapshot && $detalle->nombre_presentacion_snapshot !== 'Individual')
+                                            <span class="font-semibold text-crema-300">· {{ $detalle->nombre_presentacion_snapshot }}</span>
+                                        @endif
+                                    </p>
+                                    @if ($detalle->padre)
+                                        <p class="text-sm font-semibold text-sky-300">Parte del combo: {{ $detalle->padre->nombre_producto_snapshot }}</p>
+                                    @endif
+                                </div>
                                 <x-estado :estado="$detalle->estado_preparacion" class="shrink-0" />
                             </div>
+                            @if ($detalle->modificadores->isNotEmpty())
+                                <ul class="flex flex-col gap-0.5 text-base">
+                                    @foreach ($detalle->modificadores as $modificador)
+                                        <li @class([
+                                            'font-bold text-red-300' => $modificador->accion === \App\Enums\AccionModificador::Quitar,
+                                            'text-crema-100' => $modificador->accion !== \App\Enums\AccionModificador::Quitar,
+                                        ])>
+                                            @switch($modificador->accion)
+                                                @case(\App\Enums\AccionModificador::Quitar) SIN {{ Str::upper($modificador->nombre_snapshot) }} @break
+                                                @case(\App\Enums\AccionModificador::Sustituir) {{ $modificador->grupo_snapshot }}: <strong>{{ $modificador->nombre_snapshot }}</strong> @break
+                                                @case(\App\Enums\AccionModificador::Agregar) + {{ $modificador->nombre_snapshot }}@if ($modificador->cantidad > 1) <strong>×{{ $modificador->cantidad }}</strong>@endif
+                                                    @if ($modificador->grupo_snapshot)<span class="text-sm text-crema-300/70">({{ $modificador->grupo_snapshot }})</span>@endif @break
+                                                @default {{ $modificador->nombre_snapshot }}@if ($modificador->cantidad > 1) <strong>×{{ $modificador->cantidad }}</strong>@endif
+                                            @endswitch
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            @endif
+                            @if ($detalle->comentario)
+                                <p class="rounded-xl bg-caramelo-500/20 px-3 py-2 text-base font-semibold text-caramelo-300">«{{ $detalle->comentario }}»</p>
+                            @endif
                             <div class="flex gap-2">
                                 <a href="{{ route('ayuda.show', $detalle->id_producto) }}" data-ayuda class="btn btn-lg flex-none border border-espresso-600 text-crema-100 hover:bg-espresso-800">
                                     <x-icono nombre="receta" /> Receta
