@@ -229,7 +229,7 @@ export async function prepararEscenario() {
         throw new Error(`El producto «${PRODUCTO}» no está disponible en el POS.`);
     }
 
-    const idEstacion = opciones.estacion ?? (await estacionDelProducto(pos, htmlPos, idProducto));
+    const idEstacion = opciones.estacion ?? estacionDelProducto(htmlPos, idProducto);
 
     if (!idEstacion) {
         throw new Error(`No se encontró la estación de «${PRODUCTO}»; indícala con --estacion=<id>.`);
@@ -261,13 +261,7 @@ export async function prepararEscenario() {
 }
 
 /** Estación a la que el catálogo envía el producto (su tarjeta del POS está dentro de la sección de esa estación). */
-async function estacionDelProducto(pos, htmlPos, idProducto) {
-    const htmlKds = await (await pos.pedir('/kds')).text();
-    const estaciones = [...htmlKds.matchAll(/href="[^"]*\/kds\/(\d+)"[\s\S]*?<h2[^>]*>([^<]+)<\/h2>/g)].map(([, id, nombre]) => ({ id, nombre: nombre.trim() }));
-    const posicionProducto = htmlPos.indexOf(`data-producto="${idProducto}"`);
-
-    return estaciones
-        .map((estacion) => ({ ...estacion, posicion: htmlPos.lastIndexOf(estacion.nombre, posicionProducto) }))
-        .filter((estacion) => estacion.posicion !== -1)
-        .sort((a, b) => b.posicion - a.posicion)[0]?.id;
+// La tarjeta del producto en el POS indica su estación (data-estacion).
+function estacionDelProducto(htmlPos, idProducto) {
+    return htmlPos.match(new RegExp(`data-producto="${idProducto}"[^>]*?data-estacion="(\\d+)"`))?.[1];
 }
