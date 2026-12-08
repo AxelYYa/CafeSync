@@ -1937,6 +1937,59 @@ Conviene copiar los respaldos a otro lugar (por ejemplo, una carpeta sincronizad
 
 `.github/workflows/ci.yml` se ejecuta en cada `push` o pull request a `main` (y a mano desde la pestaña *Actions*): instala dependencias, revisa el formato con Pint, compila el front y ejecuta toda la suite en SQLite y en MySQL 8. El resultado aparece en GitHub junto a cada commit. El despliegue automático (CD) se agregará cuando se elija el servidor (Sprint 5B).
 
+**Cobertura de pruebas.** El job de SQLite mide la cobertura de `app/` con pcov y la publica de dos formas: el porcentaje por archivo y el total en el resumen de la ejecución (pestaña *Actions* → ejecución → *Summary*) y el reporte HTML navegable como artefacto `reporte-cobertura` (30 días). La ejecución **falla si la cobertura total baja del 85 %**; la primera medición, del 2026-12-08, fue **90.4 %**. El mínimo queda por debajo de lo medido para que una variación pequeña no bloquee la CI, pero sí una caída real. Localmente se puede medir instalando pcov o Xdebug en PHP y ejecutando `php artisan test --coverage --min=85` (el PHP de XAMPP no trae ninguno de los dos).
+
+### 27.11. Proceso de liberación
+
+**Versionado.** CaféSync usa [versionado semántico](https://semver.org/lang/es/) (`MAYOR.MENOR.PARCHE`). Mientras no esté en producción la versión mayor es `0`; el número menor coincide con el último sprint incluido (`0.5.0` = Sprint 5A) y el parche se usa para correcciones publicadas después de una versión (`0.5.1`). Cada versión tiene una etiqueta de Git anotada `vX.Y.Z`, su sección en [`CHANGELOG.md`](CHANGELOG.md) y un Release en GitHub. La versión en ejecución se configura en `config/app.php` (`app.version`) y se muestra en la pantalla «Monitoreo».
+
+| Versión | Contenido | Merge etiquetado |
+| :--- | :--- | :--- |
+| `v0.1.0` | Sprint 1: esquema de datos, modelos y datos base | `fcaf430` |
+| `v0.2.0` | Sprint 2: acceso, seguridad, reloj checador y POS | `cf23603` |
+| `v0.4.0` | Sprints 3 y 4: KDS | `715f80f` |
+| `v0.5.0` | Sprint 5A: catálogo, personalización, cobro, caja, respaldos, CI, monitoreo y E2E | el merge que agrega este proceso |
+
+**Lista de verificación antes de liberar**
+
+1. Las tarjetas del sprint están en «Hecho» y `SEGUIMIENTO.md` registra pruebas, defectos y decisiones.
+2. `vendor/bin/pint --test` sin cambios pendientes.
+3. `php artisan test --compact` pasa en SQLite y en MySQL (`DB_CONNECTION=mysql DB_DATABASE=cafesync_pruebas`).
+4. Las pruebas en navegador real pasan con la aplicación corriendo: `probar-flujo-pos.mjs`, `probar-acceso.mjs`, `probar-flujo-kds.mjs`, `medir-kds.mjs` y `probar-reconexion-kds.mjs` (SEGUIMIENTO §4.2).
+5. `composer audit` y `npm audit --omit=dev` sin avisos altos o críticos.
+6. Las migraciones nuevas se probaron en `cafesync_pruebas`: aplicar, revertir (`migrate:rollback`) y volver a aplicar.
+7. En `CHANGELOG.md`, el contenido de «Sin publicar» pasa a una sección `## [X.Y.Z] - AAAA-MM-DD` y se actualizan los enlaces del final; `config/app.php` lleva la misma versión.
+8. La rama se integra en `main` con `merge --no-ff` y la CI de ese commit termina en verde.
+9. Se crea y publica la etiqueta:
+
+```powershell
+git tag -a v0.5.0 -m "CaféSync 0.5.0"
+git push origin v0.5.0
+```
+
+10. En GitHub, *Actions* → «Liberación» termina en verde y el Release `v0.5.0` tiene sus notas y el paquete `cafesync-v0.5.0.tar.gz`.
+
+**Qué hace la liberación automática** (`.github/workflows/release.yml`). Al recibir una etiqueta `vX.Y.Z` vuelve a ejecutar toda la CI sobre ese commit (formato, front, pruebas en SQLite con el mínimo de cobertura y en MySQL); si pasa, compila el front, toma de `CHANGELOG.md` la sección de esa versión (si falta, la liberación falla) y publica el Release con un paquete que contiene el código de la etiqueta y `public/build`. El paquete no incluye `vendor/`, `node_modules/` ni `.env`. Las versiones anteriores al proceso (`v0.1.0` a `v0.4.0`) se publicaron con sus notas pero sin paquete, porque esos commits no tienen el flujo de liberación; GitHub ofrece de todos modos el código fuente de cada etiqueta.
+
+**Estrategia de despliegue** (se aplicará cuando exista el servidor, Sprint 5B):
+
+1. Respaldar la base: `php artisan cafesync:respaldar` y anotar el nombre del archivo.
+2. Poner la aplicación en mantenimiento: `php artisan down`.
+3. Reemplazar el código por el del paquete del Release (conservando `.env` y `storage/`).
+4. `composer install --no-dev --optimize-autoloader` y `php artisan migrate --force`.
+5. `php artisan optimize` y `php artisan up`.
+6. Verificar: `/up` responde 200; en «Monitoreo» aparece la versión nueva, la base conectada y cero errores; se inicia sesión y se cobra una orden de prueba.
+
+**Plan de reversión.** Se revierte si `/up` falla, si «Monitoreo» registra errores nuevos o si falla un flujo principal (iniciar sesión, cobrar, ver la orden en el KDS).
+
+| Situación | Qué hacer |
+| :--- | :--- |
+| La versión nueva no trae migraciones | `php artisan down`, desplegar el paquete del Release anterior, `php artisan optimize`, `php artisan up`. |
+| Trae migraciones y aún no hay datos nuevos importantes | `php artisan down`, `php artisan migrate:rollback` (revierte solo el último lote, el de esta versión), desplegar el paquete anterior, `php artisan optimize`, `php artisan up`. |
+| La base quedó dañada o el `rollback` falla | `php artisan cafesync:restaurar storage/app/respaldos/<respaldo del paso 1> --force` y desplegar el paquete anterior. Se pierden los movimientos hechos después del respaldo, que deben capturarse de nuevo. |
+
+Después de revertir se repite la verificación del paso 6, se registra el defecto en `SEGUIMIENTO.md` §6 y la corrección sale como una versión de parche (por ejemplo, de `v0.5.0` a `v0.5.1`).
+
 ## 28. Seguridad e integridad de datos
 
 ### 28.1. Acceso por rol

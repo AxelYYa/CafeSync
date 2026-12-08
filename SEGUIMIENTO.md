@@ -545,7 +545,7 @@ Registro de los defectos encontrados en el proyecto. «Pasos para reproducir» d
 | D-03 | Alto | Twilio sin configuración | Solicitar la recuperación por SMS sin variables de Twilio en `.env` → excepción por credenciales faltantes en lugar de «no disponible». | **Corregido** (`e4a1de7`) |
 | D-04 | Alto | Sin pruebas de dominio | Ejecutar `php artisan test` el 2026-11-10 → solo existía la prueba de ejemplo y fallaba (302 ≠ 200). | **Corregido** (`1d0fd37`, `6412274`) |
 | D-05 | Alto | SQLite en lugar de MySQL | Revisar `.env`: `DB_CONNECTION=sqlite`; las pruebas no detectaban límites propios de MySQL (ver D-17). | **Corregido** (2026-11-11): `.env` local apunta a MySQL 8.0.46; la suite corre en ambos gestores |
-| D-06 | Medio | Trabajo sin commitear; sin `push` ni PR | `git status` mostraba el Sprint 2 sin commitear y `git log origin/main` no tenía esos commits. | Parcial: todo commiteado e integrado en `main` local (`cf23603`); falta publicar y abrir PR (§11.4) |
+| D-06 | Medio | Trabajo sin commitear; sin `push` ni PR | `git status` mostraba el Sprint 2 sin commitear y `git log origin/main` no tenía esos commits. | **Corregido** (verificado 2026-12-08): `main` está publicado en GitHub y cada `push` ejecuta la CI; las ramas se integran localmente con `merge --no-ff` sin PR por ser un proyecto individual (§11.4) |
 | D-07 | Medio | `.env.example` desactualizado | Comparar `.env.example` con las variables que usa `config/` → faltaban Twilio, correo y vencimiento de tokens. | **Corregido** (`e4a1de7`) |
 | D-08 | Medio | Tokens sin vencimiento | Emitir un token de pantalla y usarlo semanas después → seguía siendo válido. | **Corregido** (`e4a1de7`) |
 | D-09 | Medio | El empleado puede cancelar órdenes no cerradas | Entrar como empleado y cancelar una orden en curso → se permitía (se confirmó como comportamiento deseado). | **Resuelto por decisión del responsable** (2026-11-11): es el comportamiento esperado; prueba *lets an employee cancel an order that is not closed yet* (`20e8093`) |
@@ -850,12 +850,13 @@ Se conserva localmente la etiqueta `respaldo/antes-de-quitar-coautoria` (no se p
 
 ### 11.4. Publicación en GitHub
 
-| Elemento | Estado |
-| :--- | :--- |
-| `origin/feature/autenticacion-seguridad` | Contiene la versión **anterior** a la reescritura. Para publicar la nueva, el responsable debe ejecutar `git push --force-with-lease origin feature/autenticacion-seguridad`: el sistema de permisos del asistente bloquea los `push --force`. |
-| `origin/main` | Sin el Sprint 1 ni el Sprint 2. Publicar con `git push origin main` cuando el responsable lo decida. |
-| Pull Requests | No se pueden crear con la sesión actual de `gh` (cuenta `ElAxelYSuGit`, permiso de **lectura** sobre `AxelYYa/CafeSync`). Se requiere `gh auth login` con la cuenta propietaria. |
-| Protección de `main` | No configurada (la API respondió 404). Requiere la cuenta propietaria. La aprobación obligatoria por un segundo revisor no puede cumplirse en un proyecto individual sin un revisor autorizado. |
+| Elemento | Estado (2026-11-23) | Estado verificado el 2026-12-08 |
+| :--- | :--- | :--- |
+| `origin/feature/autenticacion-seguridad` | Contiene la versión **anterior** a la reescritura. Para publicar la nueva, el responsable debe ejecutar `git push --force-with-lease origin feature/autenticacion-seguridad`: el sistema de permisos del asistente bloquea los `push --force`. | Publicada: su último commit (`b049465`) está contenido en `main`. |
+| `origin/main` | Sin el Sprint 1 ni el Sprint 2. Publicar con `git push origin main` cuando el responsable lo decida. | Publicado con todos los sprints; cada `push` ejecuta la CI (`.github/workflows/ci.yml`). |
+| Pull Requests | No se pueden crear con la sesión actual de `gh` (cuenta `ElAxelYSuGit`, permiso de **lectura** sobre `AxelYYa/CafeSync`). Se requiere `gh auth login` con la cuenta propietaria. | `gh` usa la cuenta propietaria `AxelYYa` (permiso de administrador). Por ser un proyecto individual, cada rama se integra localmente con `merge --no-ff` y la revisión la hace la CI; no se abren PR. |
+| Protección de `main` | No configurada (la API respondió 404). Requiere la cuenta propietaria. La aprobación obligatoria por un segundo revisor no puede cumplirse en un proyecto individual sin un revisor autorizado. | Sigue sin configurar (404). Exigir PR bloquearía el flujo de merge local; se deja a decisión del responsable. |
+| Versiones | — | Etiquetas `vX.Y.Z` y Releases de GitHub según README §27.11 y `CHANGELOG.md`. |
 
 ---
 

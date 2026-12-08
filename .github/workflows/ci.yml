@@ -1,7 +1,8 @@
 # Integración continua de CaféSync: en cada push o pull request a main revisa el formato, compila el front y ejecuta
 # toda la suite en SQLite (en memoria) y en MySQL 8, igual que en el entorno local (SEGUIMIENTO §4.2).
-# El job de SQLite mide la cobertura de código con pcov: la muestra en el resumen de la ejecución y deja el reporte
-# HTML como artefacto descargable. También lo invoca release.yml antes de publicar una versión.
+# El job de SQLite mide la cobertura de código con pcov: la muestra en el resumen de la ejecución, deja el reporte
+# HTML como artefacto descargable y falla si la cobertura de app/ baja del 85 % (medida inicial: 90.4 %, 2026-12-08).
+# También lo invoca release.yml antes de publicar una versión.
 name: CI
 
 on:
@@ -70,7 +71,7 @@ jobs:
       - name: Pruebas en SQLite con cobertura
         if: matrix.base == 'sqlite'
         run: |
-          php artisan test --compact --coverage --coverage-html=cobertura --coverage-text=cobertura.txt --only-summary-for-coverage-text
+          php artisan test --compact --coverage --min=85 --coverage-html=cobertura --coverage-text=cobertura.txt --only-summary-for-coverage-text
           {
             echo '## Cobertura de código (app/)'
             echo '```'
@@ -80,7 +81,7 @@ jobs:
 
       - name: Guardar el reporte de cobertura
         if: matrix.base == 'sqlite' && always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: reporte-cobertura
           path: cobertura/
