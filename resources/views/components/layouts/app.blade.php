@@ -18,6 +18,7 @@
         ['ruta' => 'admin.inventario.index', 'activa' => 'admin.inventario.*', 'icono' => 'inventario', 'texto' => 'Inventario'],
         ['ruta' => 'admin.ingredientes.index', 'activa' => 'admin.ingredientes.*', 'icono' => 'inventario', 'texto' => 'Ingredientes'],
         ['ruta' => 'admin.productos.index', 'activa' => 'admin.productos.*|admin.recetas.*', 'icono' => 'receta', 'texto' => 'Productos y recetas'],
+        ['ruta' => 'admin.modificadores.index', 'activa' => 'admin.modificadores.*', 'icono' => 'mas', 'texto' => 'Personalizaciones'],
         ['ruta' => 'admin.estaciones.index', 'activa' => 'admin.estaciones.*', 'icono' => 'llama', 'texto' => 'Estaciones'],
         ['ruta' => 'admin.asignaciones.index', 'activa' => 'admin.asignaciones.*|admin.plantillas.*', 'icono' => 'tareas', 'texto' => 'Asignar tareas'],
         ['ruta' => 'admin.asistencias.index', 'activa' => 'admin.asistencias.*', 'icono' => 'reloj', 'texto' => 'Asistencias'],
