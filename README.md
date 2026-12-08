@@ -1986,6 +1986,21 @@ Relación entre ellos: el token pertenece a una cuenta de usuario. Si esa cuenta
 
 La contraseña se recupera por **correo electrónico** (SMTP; en desarrollo, el sandbox de Mailtrap), **mensaje SMS** (Twilio Verify) o **pregunta secreta**. La recuperación por **llamada telefónica** se implementó y probó con un cliente simulado, pero el responsable decidió retirarla: solo se conserva el valor `llamada` para leer las solicitudes registradas antes del cambio, y ya no se ofrece ni se acepta.
 
+### 28.6. Monitoreo y logging (8 de diciembre de 2026)
+
+| Qué se registra | Dónde | Conservación |
+| :--- | :--- | :--- |
+| Errores y excepciones de la aplicación (incluidas las fallas de correo, Twilio o cobro) | `storage/logs/laravel-AAAA-MM-DD.log` (canal diario, `LOG_STACK=daily`) | 14 días |
+| **Bitácora de seguridad**: inicio y cierre de sesión, acceso fallido (con el motivo: usuario inexistente, contraseña incorrecta o cuenta desactivada), bloqueo por intentos, código de verificación incorrecto, recuperación de contraseña solicitada y realizada, y acceso denegado (403) con la ruta | `storage/logs/seguridad-AAAA-MM-DD.log` y tabla `eventos_seguridad` (usuario, identificador, IP, navegador, detalle) | 90 días en archivo; 180 días en la tabla (`php artisan model:prune`, programado a diario) |
+| Cambios de estado de cada orden | Tabla `historial_estados_orden` (Observer) | Permanente |
+| Movimientos de inventario y de caja | Tablas `movimientos_inventario` y `movimientos_caja` | Permanente |
+
+Nunca se registran contraseñas, códigos ni respuestas secretas.
+
+**Pantalla «Monitoreo»** (gerente, menú de Administración): estado de la base de datos y su tiempo de respuesta, antigüedad del último respaldo (alerta si tiene más de 26 horas), errores registrados hoy con los últimos mensajes, alertas de seguridad de las últimas 24 horas por tipo, los últimos 30 eventos de la bitácora y la operación del día (órdenes cobradas, ventas, cancelaciones y tiempo promedio hasta «lista»).
+
+**Disponibilidad:** la ruta pública `/up` responde 200 cuando la aplicación está en pie. En producción se puede vigilar con un monitor externo gratuito que la consulte cada pocos minutos y avise por correo si deja de responder.
+
 ## 29. Referencias técnicas
 
 La documentación oficial se utilizará para comprobar la configuración concreta que corresponda a la versión instalada. Estas referencias respaldan la selección de tecnologías y las prácticas propuestas; no significan que todas las funciones ya estén programadas.
