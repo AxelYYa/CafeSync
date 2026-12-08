@@ -21,7 +21,7 @@ class RecuperacionPasswordController extends Controller
     public function create(): View
     {
         return view('auth.recuperar', [
-            'canales' => CanalRecuperacion::cases(),
+            'canales' => CanalRecuperacion::ofrecidos(),
             'disponibles' => $this->recuperacion->canalesDisponibles(),
         ]);
     }

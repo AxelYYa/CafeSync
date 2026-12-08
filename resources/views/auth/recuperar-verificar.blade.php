@@ -3,8 +3,7 @@
     $instruccion = match ($canal) {
         \App\Enums\CanalRecuperacion::Correo => 'Si la cuenta existe, enviamos un código de 6 dígitos a su correo. Vence en 10 minutos.',
         \App\Enums\CanalRecuperacion::Sms => 'Si la cuenta tiene un teléfono registrado, enviamos un SMS con un código de 6 dígitos. Vence en 10 minutos.',
-        \App\Enums\CanalRecuperacion::Llamada => 'Si la cuenta tiene un teléfono registrado, recibirás una llamada que dicta un código de 6 dígitos. Vence en 10 minutos.',
-        \App\Enums\CanalRecuperacion::PreguntaSecreta => 'Responde tu pregunta de seguridad. No importan mayúsculas ni espacios extra.',
+        default => 'Responde tu pregunta de seguridad. No importan mayúsculas ni espacios extra.',
     };
 @endphp
 

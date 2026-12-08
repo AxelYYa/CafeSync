@@ -8,7 +8,7 @@ use App\Models\Usuario;
 
 /**
  * Estrategia de verificación de identidad para recuperar la contraseña.
- * Cada canal (correo, SMS, llamada, pregunta secreta) implementa su propia forma de comprobar al usuario.
+ * Cada canal (correo, SMS, pregunta secreta) implementa su propia forma de comprobar al usuario.
  */
 interface EstrategiaRecuperacion
 {

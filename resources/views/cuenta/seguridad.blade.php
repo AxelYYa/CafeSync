@@ -141,7 +141,7 @@
             <form method="POST" action="{{ route('cuenta.recuperacion') }}" class="mt-4 flex flex-col gap-4" data-enviar-una-vez>
                 @csrf
                 @method('PUT')
-                <x-campo nombre="telefono" bolsa="recuperacion" etiqueta="Teléfono para SMS o llamada" tipo="tel" :valor="$usuario->telefono" placeholder="+528711234567" ayuda="Formato internacional con +, sin espacios." />
+                <x-campo nombre="telefono" bolsa="recuperacion" etiqueta="Teléfono para SMS" tipo="tel" :valor="$usuario->telefono" placeholder="+528711234567" ayuda="Formato internacional con +, sin espacios." />
                 <x-campo nombre="pregunta_secreta" bolsa="recuperacion" etiqueta="Pregunta secreta" :valor="$usuario->pregunta_secreta" maxlength="160" placeholder="¿Nombre de tu primera mascota?" />
                 <x-campo nombre="respuesta_secreta" bolsa="recuperacion" etiqueta="Respuesta" tipo="password" autocomplete="off" maxlength="120"
                          :ayuda="$usuario->tienePreguntaSecreta() ? 'Ya tienes una respuesta guardada; escribe una nueva solo si quieres cambiarla.' : null" />

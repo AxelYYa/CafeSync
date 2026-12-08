@@ -136,12 +136,14 @@ it('sends a Twilio Verify code by SMS and resets the password once Twilio approv
     expect(RecuperacionPassword::sole()->codigo_hash)->toBeNull();
 });
 
-it('asks Twilio Verify for a voice call', function () {
-    $twilio = twilioSimulado()->responder('/Services/VAprueba/Verifications', 201, ['sid' => 'VE2', 'status' => 'pending', 'channel' => 'call']);
+it('no longer offers or accepts recovery by phone call', function () {
+    twilioSimulado();
 
-    solicitarRecuperacion('brenda', 'llamada')->assertRedirect(route('recuperacion.verificar'));
+    $this->get(route('recuperacion.solicitar'))->assertOk()->assertSee('Mensaje SMS')->assertDontSee('Llamada telefónica');
 
-    expect($twilio->peticiones[0]['data'])->toMatchArray(['To' => '+528711234567', 'Channel' => 'call']);
+    solicitarRecuperacion('brenda', 'llamada')->assertSessionHasErrors('canal');
+
+    expect(RecuperacionPassword::count())->toBe(0);
 });
 
 it('rejects a code that Twilio Verify does not approve', function (int $estado, array $cuerpo) {

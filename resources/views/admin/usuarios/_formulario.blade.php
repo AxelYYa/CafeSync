@@ -9,7 +9,7 @@
                  ayuda="Letras sin acentos, números, punto, guion y guion bajo. Sirve para iniciar sesión." />
         <x-campo nombre="correo" etiqueta="Correo" tipo="email" :valor="$usuario?->correo" required maxlength="180" autocomplete="off" />
         <x-campo nombre="telefono" etiqueta="Teléfono (opcional)" tipo="tel" :valor="$usuario?->telefono" placeholder="+528711234567"
-                 ayuda="Formato internacional. Se usa para recuperar la contraseña por SMS o llamada." />
+                 ayuda="Formato internacional. Se usa para recuperar la contraseña por SMS." />
 
         <div>
             <label for="id_rol" class="etiqueta">Rol</label>

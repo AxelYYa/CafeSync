@@ -305,7 +305,7 @@ Las pruebas de Twilio usan `tests/Fakes/ClienteHttpTwilioSimulado.php`: el SDK o
 | `Feature/Services/Recetas/RecetaServiceTest.php` | 4 | Versionado, unidades incompatibles, duplicados, cantidad cero |
 | `Feature/Services/Mfa/MfaServiceTest.php` | 5 | Activación con confirmación, secretos cifrados, anti-reutilización, códigos de un solo uso |
 | `Feature/Http/Controllers/Auth/LoginControllerTest.php` | 14 | Login por usuario y correo, mensajes genéricos, bloqueo, cuenta inactiva, MFA, logout |
-| `Feature/Http/Controllers/Auth/RecuperacionPasswordControllerTest.php` | 17 | Pregunta secreta y correo (código con hash, vencimiento, intentos, no enumeración); SMS y llamada con Twilio Verify simulado (petición con API Key, canal y locale; código aprobado, no aprobado o vencido; código mal formado sin llamar a Twilio; falla del proveedor; cuenta sin teléfono); cierre de sesiones |
+| `Feature/Http/Controllers/Auth/RecuperacionPasswordControllerTest.php` | 17 | Pregunta secreta y correo (código con hash, vencimiento, intentos, no enumeración); SMS con Twilio Verify simulado (petición con API Key, canal y locale; código aprobado, no aprobado o vencido; código mal formado sin llamar a Twilio; falla del proveedor; cuenta sin teléfono); la llamada ya no se ofrece ni se acepta (2026-12-08); cierre de sesiones |
 | `Feature/Http/Controllers/Cuenta/SesionControllerTest.php` | 6 | Cierre remoto con efecto real (200 → 401), sesiones ajenas, contraseña requerida |
 | `Feature/Http/Controllers/Cuenta/SeguridadControllerTest.php` | 9 | PIN y respuesta con hash, PIN duplicado, teléfono, contraseña débil, errores por formulario |
 | `Feature/Http/Controllers/Admin/UsuarioControllerTest.php` | 11 | Alta con login y PIN funcionales, validaciones, duplicados, desactivación con revocación, autoprotección del gerente |
@@ -355,7 +355,7 @@ Las pruebas de Twilio usan `tests/Fakes/ClienteHttpTwilioSimulado.php`: el SDK o
 | RB-04 Tokens | — | `TokenApiControllerTest`, `KdsApiControllerTest` |
 | RB-05 Cierre de sesión | — | `LoginControllerTest` (*signs out…*) |
 | RB-06 Multisesiones | — | `SesionControllerTest` (*denies access to a device whose session was closed remotely*), `Unit/Services/SeguridadUnitTest` |
-| RB-07 a RB-10 Recuperación (4 canales) | — | `RecuperacionPasswordControllerTest` (correo con `Mail::fake`, SMS y llamada con Twilio Verify y `ClienteHttpTwilioSimulado`, pregunta secreta) + envío real por SMTP de Mailtrap (§4.7) |
+| RB-07 a RB-10 Recuperación (correo, SMS y pregunta; la llamada se retiró el 2026-12-08) | — | `RecuperacionPasswordControllerTest` (correo con `Mail::fake`, SMS con Twilio Verify y `ClienteHttpTwilioSimulado`, pregunta secreta, llamada rechazada) + envío real por SMTP de Mailtrap (§4.7) |
 | RB-11 Autorización | CP-02, CP-11 | `EnsureRoleTest`, `OrdenControllerTest`, `TareaControllerTest`, `InventarioServiceTest`, `UsuarioControllerTest` |
 | RB-12 OWASP | CP-13 | `SecurityHeadersTest` (XSS, CSRF, encabezados), `EnsureUserIsActiveTest`, `MfaServiceTest` y `SeguridadControllerTest` (secretos con hash), `UsuarioControllerTest` (hashes no expuestos) |
 | RB-17 Pruebas unitarias | — | `tests/Unit/*` (47) |
@@ -402,6 +402,7 @@ Las pruebas de Twilio usan `tests/Fakes/ClienteHttpTwilioSimulado.php`: el SDK o
 | 2026-12-08 | Tras actualizar dependencias (`fix/dependencias-seguridad`): `composer audit`, suite en ambos gestores, `npm run build` | Sin avisos de seguridad; **272 pasan, 0 fallan** en SQLite (91 s) y en MySQL (55 s); compila sin errores |
 | 2026-12-08 | Pruebas manuales del responsable (§4.8) | M-01, M-02, M-03, M-04, M-06 y M-07 pasan; M-05 (app de autenticación) falla porque no se configuró ninguna app; M-08: SMS pasa, llamada falla (D-24) |
 | 2026-12-08 | Suite en `feature/mfa-por-correo-y-sms`; ciclo de la migración nueva en `cafesync_pruebas` (aplicar, revertir, aplicar) y `migrate` en `cafesync` | **273 pasan, 0 fallan** (1336 aserciones) en SQLite (12 s) y en MySQL (39 s); la migración se aplica y revierte sin errores. `phpunit.xml` deja vacías las variables de Twilio para que ninguna prueba use las credenciales reales del `.env` |
+| 2026-12-08 | Suite en `refactor/quitar-recuperacion-por-llamada` | **273 pasan, 0 fallan** (1336 aserciones) en SQLite (16 s) y en MySQL (44 s); la prueba de la llamada se reemplazó por una que comprueba que ya no se ofrece ni se acepta |
 | 2026-11-23 | Corrección final de D-20: `probar-flujo-kds.mjs` ×3, `probar-reconexion-kds.mjs`, `medir-kds.mjs --ordenes=5` | 7/7, 7/7, 7/7, 6/6 y p95 666 ms; todos con código 0, sin avisos, 0 perfiles y 0 procesos de Edge de prueba restantes |
 | 2026-11-23 | Con la corrección de D-20: `medir-kds.mjs --ordenes=3` ×3 y `probar-reconexion-kds.mjs --desconexion=3000` | Sin errores ni avisos de limpieza; p95 572, 527 y 749 ms; reconexión 6/6; sin perfiles temporales restantes |
 | 2026-11-23 | `medir-kds.mjs --ordenes=10` con la corrección de D-19; `php artisan test --filter=Kds` | Mediana 528 ms, p95 841 ms; 20 pruebas PHP del KDS pasan. El script terminó con error al borrar el perfil temporal de Edge (`EPERM`) después de medir y cancelar: D-20 |
@@ -419,7 +420,7 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 | M-05 | MFA real | **Versión vigente (desde 2026-12-08):** en «Seguridad de la cuenta» elegir *Correo electrónico* (o *Mensaje SMS* si hay teléfono), pulsar «Enviar código de activación», escribir el código recibido y guardar los códigos de recuperación; cerrar sesión y volver a entrar | Tras la contraseña llega un código por el canal elegido y la sesión abre solo al escribirlo | 2026-12-08, versión con app de autenticación: **Falla** — el responsable no configuró ninguna app. Se decidió quitar la app y enviar el código por correo o SMS (§8.1). **Pendiente** repetir con la versión vigente |
 | M-06 | Alta de usuario | Como gerente, crear un empleado con PIN y entrar con él | Entra y registra asistencia con su PIN | **Pasa** (responsable, 2026-12-08) |
 | M-07 | Correo en Mailtrap | Abrir la bandeja del sandbox de Mailtrap | Correo «Código para recuperar tu contraseña de CaféSync» para `gerente@cafesync.test` del 2026-11-11; repetir desde «¿Olvidaste tu contraseña?» y completar el cambio con el código | **Pasa** (responsable, 2026-12-08) |
-| M-08 | SMS y llamada reales | Regenerar la API Key en Twilio, llenar `TWILIO_API_KEY` y `TWILIO_API_SECRET` en `.env`, registrar un teléfono verificado en «Seguridad de la cuenta» y recuperar por SMS y por llamada | Llega el código, se acepta y se cambia la contraseña | 2026-12-08: **SMS pasa**; **llamada falla**: Twilio respondió «Delivery channel disabled: CALL» (D-24). Pendiente repetir la llamada tras habilitar el canal de voz en el servicio Verify |
+| M-08 | SMS y llamada reales | Regenerar la API Key en Twilio, llenar `TWILIO_API_KEY` y `TWILIO_API_SECRET` en `.env`, registrar un teléfono verificado en «Seguridad de la cuenta» y recuperar por SMS y por llamada | Llega el código, se acepta y se cambia la contraseña | 2026-12-08: **SMS pasa** (responsable). La llamada falló («Delivery channel disabled: CALL», D-24) y el responsable decidió **retirarla**: M-08 queda cumplida con el SMS |
 
 ---
 
@@ -484,7 +485,7 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 | RB-07 | Recuperación por correo | **CUMPLIDO en sandbox** | Flujo probado con `Mail::fake`; envío real aceptado por el SMTP de Mailtrap | M-07; SMTP productivo (pendiente por decisión del responsable) |
 | RB-08 | Recuperación por pregunta | **CUMPLIDO** | Flujo completo | — |
 | RB-09 | Recuperación por SMS | BLOQUEADO | Twilio Verify con SDK oficial; flujo probado con cliente HTTP simulado | Regenerar la API Key (M-08) |
-| RB-10 | Recuperación por llamada | BLOQUEADO | Twilio Verify con SDK oficial (canal `call`); probado con cliente simulado | Regenerar la API Key (M-08) |
+| RB-10 | Recuperación por llamada | **RETIRADO** por decisión del responsable (2026-12-08) | Se implementó con Twilio Verify y se probó con cliente simulado; ya no se ofrece. La recuperación sigue disponible por correo, SMS y pregunta secreta | Si la rúbrica exige la llamada, se puede restaurar desde el historial de Git (rama `refactor/quitar-recuperacion-por-llamada`) |
 | RB-11 | Autorización en el backend | **CUMPLIDO** para el Sprint 2 | `EnsureRoleTest` y pruebas por rol | Repetir con cada ruta nueva |
 | RB-12 | OWASP | PARCIAL | XSS, CSRF, encabezados, hashes, cuentas inactivas, errores propios | `SESSION_SECURE_COOKIE`/`SESSION_ENCRYPT` en producción; revisión final (Sprint 6) |
 | RB-13 | 2–3 patrones de diseño | PARCIAL | Observer, Repository y Strategy implementados y documentados en README §13.6 | Revisión final |
@@ -513,7 +514,7 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 | D-09 | Medio | El empleado puede cancelar órdenes no cerradas | **Resuelto por decisión del responsable** (2026-11-11): es el comportamiento esperado; prueba *lets an employee cancel an order that is not closed yet* (`20e8093`) |
 | D-10 | Bajo | Mensajes de validación en inglés | **Corregido** (`911abbf`) |
 | D-11 | Bajo | MFA sin QR | **Ya no aplica** (2026-12-08): la verificación en dos pasos dejó de usar una app de autenticación |
-| D-24 | Medio | La recuperación por llamada falla con «[HTTP 400] Delivery channel disabled: CALL» (M-08, 2026-12-08) | Abierto — **configuración de Twilio, no del código**: hay que habilitar el canal de voz (*Voice*) en el servicio Verify «CafeSync-Verification». El SMS funciona con las mismas credenciales |
+| D-24 | Medio | La recuperación por llamada falla con «[HTTP 400] Delivery channel disabled: CALL» (M-08, 2026-12-08) | **Cerrado** (2026-12-08): era configuración de Twilio, no del código; el responsable decidió retirar la recuperación por llamada en lugar de habilitar el canal de voz |
 | D-12 | Bajo | PIN fallido detectado por texto del mensaje | **Corregido** (`e4a1de7`) |
 | D-13 | Bajo | `welcome.blade.php` sin uso | **Corregido** (`911abbf`) |
 | D-14 | Bajo | Sesiones vacías si el driver no es `database` | **Corregido** (`983c53b`): la pantalla lo explica |
@@ -567,7 +568,7 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 | B-05 | POS con canal de origen | 2 | M-02 |
 | B-10 | MFA | 2 | M-05 con la versión por correo o SMS |
 | B-11 | Multisesiones | 2 | M-04 |
-| B-12 | Recuperación de contraseña | 2 | Llamada de M-08 tras habilitar el canal de voz (D-24); correo, pregunta y SMS ya pasaron |
+| B-12 | Recuperación de contraseña | 2 | — (correo, pregunta y SMS pasaron en navegador; la llamada se retiró). Pasa a *Terminado* al cerrar el Sprint 2 |
 
 ### Adelantado (existe; se cierra en su sprint)
 
@@ -606,6 +607,7 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 | 2026-11-10 | Cierre solo desde «lista» o «entregada»; no se crea ni cierra una orden sin receta; el stock insuficiente bloquea la venta; una venta cerrada solo se cancela por reversión del gerente | Resuelve el «Punto por confirmar» del README §11 | Documentado en README §11.4 |
 | 2026-11-10 | KDS con consulta periódica de 800 ms | README §24.4: probar primero el polling | Falta medir (CP-07) |
 | 2026-11-10 | MFA con TOTP propio, sin dependencias; sin QR | No cambiar dependencias sin aprobación | D-11. **Reemplazada el 2026-12-08** |
+| 2026-12-08 | Se retira la recuperación por llamada telefónica; quedan correo, SMS y pregunta secreta. El valor `llamada` se conserva en el enum solo para leer solicitudes anteriores | Decisión del responsable tras la falla de M-08 por el canal de voz deshabilitado en Twilio | README §28.5; RB-10; D-24 |
 | 2026-12-08 | La verificación en dos pasos envía el código por correo (SMTP; Mailtrap en desarrollo) o por SMS (Twilio Verify) y ya no usa una app de autenticación; se retiraron `TotpService`, su prueba y la columna `mfa_secret` | La rúbrica pide MFA como segunda verificación real, sin exigir una app; el responsable pidió no incluir lo que no piden la rúbrica ni su documentación y quedarse con SMTP y Twilio | README §23.16 y §28.4; M-05 |
 | 2026-11-10 | JS en el bundle de Vite y fuentes del sistema | CSP `script-src 'self'` | Sin scripts en línea |
 | 2026-11-10 | Trabajar en SQLite hasta tener credenciales de MySQL | Bloqueo externo | D-05 |
@@ -667,7 +669,7 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 | R-08 | Alcance mayor que la capacidad | Alta | Alto | Backlog P1/P2 | Solo trabajo del sprint en curso; ampliaciones estimadas y divididas (Sprint 5A/5B) | Aplazar P2 | **Materializado** dos veces (trabajo adelantado; ampliación del catálogo); controlado con §2 y §12 |
 | R-09 | Consultas lentas | Baja/Media | Alto | Índices | Carga ansiosa | Optimizar | Sin medición |
 | R-10 | Asistencias o tareas no se guardan | Media | Medio | Transacciones | Pruebas de persistencia | Corregir | **Mitigado y probado** |
-| R-11 | Proveedores externos no disponibles | Alta | Alto | Canales «no disponibles» sin credenciales | Fakes en pruebas; Mailtrap para correo | Declarar BLOQUEADO | Correo mitigado con Mailtrap; SMS y llamada con credenciales válidas desde el 2026-12-08 (falta M-08) |
+| R-11 | Proveedores externos no disponibles | Alta | Alto | Canales «no disponibles» sin credenciales | Fakes en pruebas; Mailtrap para correo | Declarar BLOQUEADO | Correo mitigado con Mailtrap; SMS funcionando desde el 2026-12-08 (M-08); llamada retirada |
 | R-12 | SQLite distinto de MySQL | Alta | Medio | Migraciones sin SQL de un motor | Suite también en MySQL | Pruebas críticas en MySQL antes de la entrega | **Materializado y mitigado**: D-17 solo aparecía en MySQL; la suite se ejecuta en ambos |
 | R-13 | Pérdida del trabajo sin commitear | Media | Alto | Commits frecuentes | Todo commiteado | `push` | Mitigado; falta `push` |
 | R-14 | Exposición de credenciales | Media | Alto | Secretos solo en `.env` (ignorado por Git); revisión del historial antes de publicar | Regenerar claves expuestas (Twilio) | Revocar y rotar | Mitigado el 2026-12-08: API Key de Twilio regenerada y guardada solo en `.env`; el Auth Token no se guarda en el proyecto. Las credenciales nuevas se compartieron en la conversación con el asistente: conviene rotarlas si esa conversación se comparte |
@@ -705,6 +707,7 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 | 2026-12-08 | El responsable regeneró la base de desarrollo (109 productos verificados), confirmó que `main` ya estaba publicado en GitHub, aprobó actualizar dependencias y decidió: cobro en el mismo panel del POS al terminar la captura, y merma para lo ya preparado de órdenes canceladas sin pagar. Ramas `fix/dependencias-seguridad` (D-18 corregido, `composer audit` sin avisos) y `docs/decision-cobro-en-pos`. | 272/272 en SQLite y MySQL tras la actualización. Se entregaron al responsable los pasos de M-01 a M-08 y de la regeneración de la API Key de Twilio. | B-54 POS con orden abierta y personalización |
 | 2026-12-08 | El responsable regeneró la API Key de Twilio. Se guardó solo en `.env` (sin el Auth Token) y una consulta de solo lectura al servicio Verify respondió correctamente («CafeSync-Verification», código de 6 dígitos), sin enviar SMS ni llamadas. | M-08 desbloqueada; RB-09 y RB-10 esperan la prueba real del responsable. | M-01 a M-08 por el responsable; B-54 |
 | 2026-12-08 | El responsable ejecutó M-01 a M-08: pasan M-01, M-02, M-03, M-04, M-06 y M-07; M-05 falla (no configuró una app de autenticación); M-08 SMS pasa y la llamada falla porque el canal de voz está deshabilitado en Twilio Verify (D-24). Decidió no usar una app de autenticación y quedarse con SMTP y Twilio. Rama `feature/mfa-por-correo-y-sms`: el código de MFA llega por correo o SMS, con reenvío, vigencia de 10 minutos, intentos limitados y manejo de fallas del proveedor; se retiraron `TotpService`, su prueba y `mfa_secret`. | 273/273 en SQLite y MySQL; MFA revisada en Edge. | Repetir M-05 y la llamada de M-08; B-54 |
+| 2026-12-08 | A petición del responsable se retiró la recuperación por llamada (rama `refactor/quitar-recuperacion-por-llamada`): se quitó la estrategia, el canal de Twilio y los textos; el enum conserva `llamada` solo para las 2 solicitudes anteriores de la base de desarrollo; una prueba confirma que ya no se ofrece ni se acepta. | 273/273 en SQLite y MySQL; M-08 cumplida con el SMS; D-24 cerrado; RB-10 retirado. | Repetir M-05 (correo o SMS); B-54 |
 
 ---
 
@@ -743,7 +746,8 @@ Se sigue el GitHub Flow del README §26:
 | `fix/dependencias-seguridad` | fix | D-18: Laravel y Symfony actualizados por avisos de seguridad | Integrada en `main` (`c3b8eff`) |
 | `docs/decision-cobro-en-pos` | docs | Decisiones del 2026-12-08: cobro en el mismo panel del POS y merma de lo preparado sin pagar | Integrada en `main` (`00cd4b8`) |
 | `docs/twilio-api-key` | docs | API Key de Twilio regenerada: M-08 desbloqueada | Integrada en `main` |
-| `feature/mfa-por-correo-y-sms` | feature | Verificación en dos pasos por correo o SMS, sin app de autenticación; resultados de M-01 a M-08 | Integrada en `main` |
+| `feature/mfa-por-correo-y-sms` | feature | Verificación en dos pasos por correo o SMS, sin app de autenticación; resultados de M-01 a M-08 | Integrada en `main` (`35c752a`) |
+| `refactor/quitar-recuperacion-por-llamada` | refactor | Recuperación de contraseña sin llamada telefónica | Integrada en `main` |
 
 ### 11.3. Reescritura del historial (2026-11-23)
 

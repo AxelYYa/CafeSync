@@ -10,7 +10,6 @@ use App\Observers\OrdenObserver;
 use App\Services\Recuperacion\EstrategiaRecuperacion;
 use App\Services\Recuperacion\RecuperacionPasswordService;
 use App\Services\Recuperacion\RecuperacionPorCorreo;
-use App\Services\Recuperacion\RecuperacionPorLlamada;
 use App\Services\Recuperacion\RecuperacionPorPregunta;
 use App\Services\Recuperacion\RecuperacionPorSms;
 use App\Services\Sesiones\SesionService;
@@ -26,7 +25,6 @@ class AppServiceProvider extends ServiceProvider
         $this->app->tag([
             RecuperacionPorCorreo::class,
             RecuperacionPorSms::class,
-            RecuperacionPorLlamada::class,
             RecuperacionPorPregunta::class,
         ], EstrategiaRecuperacion::class);
 

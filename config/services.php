@@ -29,7 +29,7 @@ return [
     ],
 
     /*
-    | Twilio Verify: Twilio genera, envía (SMS o llamada) y valida el código de recuperación.
+    | Twilio Verify: Twilio genera, envía por SMS y valida el código de recuperación.
     | Se autentica con una API Key (SID + secreto) de la cuenta; los secretos solo viven en .env.
     */
     'twilio' => [

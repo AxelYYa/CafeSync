@@ -10,15 +10,13 @@ use Twilio\Rest\Client;
 use Twilio\Rest\Verify\V2\ServiceContext;
 
 /**
- * Adaptador del SDK oficial de Twilio para el servicio Verify (SMS y llamada de voz).
+ * Adaptador del SDK oficial de Twilio para el servicio Verify por SMS (la llamada de voz se retiró el 2026-12-08).
  * Twilio genera el código, lo entrega y lo valida; CaféSync no conoce ni guarda el código.
  * Sin TWILIO_ACCOUNT_SID, TWILIO_API_KEY, TWILIO_API_SECRET y TWILIO_VERIFY_SERVICE_SID el canal se declara no disponible.
  */
 class ProveedorTelefonia
 {
     public const CANAL_SMS = 'sms';
-
-    public const CANAL_LLAMADA = 'call';
 
     /**
      * @param  ClienteHttp|null  $http  Cliente HTTP del SDK; en pruebas se sustituye por uno simulado para no generar cargos.
@@ -34,7 +32,7 @@ class ProveedorTelefonia
     }
 
     /**
-     * Pide a Twilio Verify que envíe un código al teléfono por el canal indicado (`sms` o `call`).
+     * Pide a Twilio Verify que envíe un código al teléfono por el canal indicado (`sms`).
      *
      * @throws RuntimeException|TwilioException
      */
