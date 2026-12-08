@@ -17,7 +17,7 @@
 > **Estado del documento:** especificación y planificación técnica. Las funciones, diagramas y tablas descritos aquí representan el diseño previsto; no deben considerarse implementados o probados hasta que exista evidencia del desarrollo.
 
 > [!TIP]
-> **Estado de implementación (7 de diciembre de 2026):** Sprint 2 (*Acceso y POS*) cerrado y Sprints 3-4 (*KDS*) con su hito cumplido, en revisión de cierre. Sprint 5A (*Catálogo, personalización y cobro*) en curso: modelo de datos, cálculo del renglón y catálogo de demostración de 109 productos (§5.5) listos; faltan el POS con personalización, el cobro y la comanda detallada. Hay **272 pruebas automatizadas que pasan en SQLite y en MySQL**, más pruebas en navegador real del KDS: tiempo de actualización (§24.5), falla de red y flujo de preparación. El correo se prueba con el sandbox SMTP de Mailtrap. El SMS y la llamada (Twilio Verify) esperan la regeneración de su API Key, y la publicación en GitHub espera una cuenta con permiso de escritura. El avance real, los casos de prueba, los defectos, los riesgos y los pendientes se registran en [`SEGUIMIENTO.md`](SEGUIMIENTO.md). Secciones agregadas durante la implementación: §5.4, §5.5, §11.4, §11.5, §13.6, §17.2, §19.4, §23.16, §23.17, §24.5, §26.4, §27.7, §27.8 y §28.4.
+> **Estado de implementación (8 de diciembre de 2026):** Sprint 2 (*Acceso y POS*) cerrado y Sprints 3-4 (*KDS*) con su hito cumplido, en revisión de cierre. Sprint 5A (*Catálogo, personalización y cobro*) en curso: modelo de datos, cálculo del renglón y catálogo de demostración de 109 productos (§5.5) listos; faltan el POS con personalización, el cobro y la comanda detallada. Hay **273 pruebas automatizadas que pasan en SQLite y en MySQL**, más pruebas en navegador real del KDS: tiempo de actualización (§24.5), falla de red y flujo de preparación. El correo se prueba con el sandbox SMTP de Mailtrap y el SMS con Twilio Verify; ambos se usan para recuperar la contraseña y para la verificación en dos pasos (§28.4). La recuperación por llamada telefónica se retiró por decisión del responsable (§28.5). El avance real, los casos de prueba, los defectos, los riesgos y los pendientes se registran en [`SEGUIMIENTO.md`](SEGUIMIENTO.md). Secciones agregadas durante la implementación: §5.4, §5.5, §11.4, §11.5, §13.6, §17.2, §19.4, §23.16, §23.17, §24.5, §26.4, §27.7, §27.8 y §28.4.
 
 | Ficha del proyecto | Información |
 | :--- | :--- |
@@ -672,7 +672,7 @@ MVC es la arquitectura general. **Middleware** y **transacciones** se usan como 
 | **Propósito** | Reaccionar a cambios de una entidad sin que quien la modifica tenga que saberlo. | Concentrar la persistencia de existencias y movimientos en un solo lugar. | Elegir en tiempo de ejecución cómo se verifica la identidad al recuperar la contraseña. |
 | **Problema que resuelve** | Cada cambio de estado de una orden debe quedar en el historial, y la orden debe pasar a «lista» cuando todas sus estaciones terminan. Sin el patrón, cada servicio tendría que recordarlo. | El saldo de un ingrediente debe cambiar siempre junto con su movimiento y nunca quedar negativo, venga el cambio de una venta, de una reversión o de un ajuste. | Hay cuatro canales (correo, pregunta, SMS, llamada) con pasos distintos, pero el flujo (solicitar → verificar → restablecer) y sus protecciones son los mismos. |
 | **Ubicación** | `app/Observers/` | `app/Repositories/` | `app/Services/Recuperacion/` |
-| **Clases** | `OrdenObserver`, `DetalleOrdenObserver`, registrados en `AppServiceProvider` | `InventarioRepository`, usado por `CierreVentaService` e `InventarioService` | `EstrategiaRecuperacion` (interfaz); `EstrategiaConCodigo` → `RecuperacionPorCorreo`; `EstrategiaConTwilioVerify` → `RecuperacionPorSms`, `RecuperacionPorLlamada`; `RecuperacionPorPregunta`; contexto `RecuperacionPasswordService` |
+| **Clases** | `OrdenObserver`, `DetalleOrdenObserver`, registrados en `AppServiceProvider` | `InventarioRepository`, usado por `CierreVentaService` e `InventarioService` | `EstrategiaRecuperacion` (interfaz); `EstrategiaConCodigo` → `RecuperacionPorCorreo`; `EstrategiaConTwilioVerify` → `RecuperacionPorSms` (la llamada se retiró el 8 de diciembre de 2026); `RecuperacionPorPregunta`; contexto `RecuperacionPasswordService` |
 | **Ejemplo** | `PreparacionService` solo cambia el estado de un renglón; `DetalleOrdenObserver` detecta que ya no quedan pendientes y marca la orden; `OrdenObserver` guarda el historial. | `CierreVentaService` llama a `registrarMovimiento()`, que actualiza `stock_actual` y crea el movimiento con el saldo resultante. | `RecuperacionPasswordService::solicitar()` recibe un canal y delega en `estrategia($canal)->iniciar()`; agregar un canal nuevo no modifica el servicio. |
 | **Justificación** | El historial de estados es un requisito (DER, `historial_estados_orden`) y no debe depender de la disciplina de cada controlador. | El README pide Repository «cuando la complejidad lo justifique»: aquí se justifica porque el inventario es la operación más delicada; no se crearon repositorios para tablas simples. | Evita condicionales por canal y permite declarar un canal «no disponible» sin credenciales, sin simular envíos. |
 | **Pruebas** | `PreparacionServiceTest`, `OrdenServiceTest` (historial) | `CierreVentaServiceTest`, `InventarioServiceTest` | `RecuperacionPasswordControllerTest` |
@@ -1452,7 +1452,7 @@ Estas columnas y tablas no estaban en la propuesta inicial y se agregaron para c
 | Tabla | Campo / tabla nueva | Tipo | Motivo |
 | :--- | :--- | :--- | :--- |
 | `usuarios` | `username` | VARCHAR(40), UK | Inicio de sesión por nombre de usuario además del correo. |
-| `usuarios` | `telefono` | VARCHAR(20), NULL | Recuperación por SMS o llamada (formato internacional). |
+| `usuarios` | `telefono` | VARCHAR(20), NULL | Recuperación y verificación en dos pasos por SMS (formato internacional). |
 | `usuarios` | `pin_lookup` | VARCHAR(64), UK, NULL | Índice HMAC-SHA256 del PIN para identificar al empleado sin recorrer todos los hashes; garantiza que el PIN sea único. El PIN se sigue guardando con bcrypt en `pin_hash`. |
 | `usuarios` | `pregunta_secreta`, `respuesta_secreta_hash` | VARCHAR(160) / VARCHAR(255) | Recuperación por pregunta secreta; la respuesta se guarda solo como hash. |
 | `usuarios` | `mfa_canal`, `mfa_recovery_codes`, `mfa_confirmado_en` | VARCHAR(10) / TEXT cifrado / TIMESTAMP | Verificación en dos pasos: canal por el que llega el código (`correo` o `sms`) y códigos de recuperación de un solo uso (guardados como huella SHA-256). Hasta el 8 de diciembre de 2026 se usaba `mfa_secret` (secreto TOTP de una app de autenticación); la migración `2026_12_08_134723` lo retiró. |
@@ -1869,7 +1869,7 @@ MAIL_FROM_ADDRESS="no-responder@cafesync.test"
 
 Con `MAIL_MAILER=log` el canal de correo solo está disponible en local, porque el código se escribe en el log. El SMTP productivo se configurará después.
 
-**SMS y llamada.** Se usa **Twilio Verify** con el SDK oficial `twilio/sdk` (`composer install` lo instala). Twilio genera el código, lo envía por SMS (`sms`) o llamada (`call`) y lo valida; CaféSync no conoce ni guarda ese código. CaféSync sí conserva la solicitud para limitar a 5 los intentos y aplicar la vigencia de 10 minutos y del token de restablecimiento.
+**SMS.** Se usa **Twilio Verify** con el SDK oficial `twilio/sdk` (`composer install` lo instala). Twilio genera el código, lo envía por SMS (`sms`) y lo valida; la llamada de voz se retiró el 8 de diciembre de 2026; CaféSync no conoce ni guarda ese código. CaféSync sí conserva la solicitud para limitar a 5 los intentos y aplicar la vigencia de 10 minutos y del token de restablecimiento.
 
 ```dotenv
 TWILIO_ACCOUNT_SID=          # AC…
@@ -1928,6 +1928,10 @@ Para impedir duplicados, la aplicación comprobará si la orden ya fue cerrada y
 | **Token de API** (Laravel Sanctum) | Dispositivos sin una persona que inicie sesión, por ejemplo una pantalla KDS que consulta `/api/v1/kds`. | Lo emite el gerente en «Tokens de pantallas»; solo se guarda su huella; tiene permisos limitados (`kds:read`, `kds:update`), vence (30 días por defecto, `SANCTUM_EXPIRATION`) y puede revocarse. No abre el panel ni las pantallas web. |
 
 Relación entre ellos: el token pertenece a una cuenta de usuario. Si esa cuenta se desactiva, sus tokens se revocan y sus sesiones se cierran, y el middleware `EnsureUserIsActive` rechaza cualquier petición pendiente. Cambiar la contraseña, propia o por el gerente, también cierra las demás sesiones.
+
+### 28.5. Canales de recuperación de contraseña (8 de diciembre de 2026)
+
+La contraseña se recupera por **correo electrónico** (SMTP; en desarrollo, el sandbox de Mailtrap), **mensaje SMS** (Twilio Verify) o **pregunta secreta**. La recuperación por **llamada telefónica** se implementó y probó con un cliente simulado, pero el responsable decidió retirarla: solo se conserva el valor `llamada` para leer las solicitudes registradas antes del cambio, y ya no se ofrece ni se acepta.
 
 ## 29. Referencias técnicas
 
