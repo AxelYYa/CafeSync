@@ -6,7 +6,9 @@ use App\Mail\CodigoVerificacionMail;
 use App\Models\DetalleReceta;
 use App\Models\Estacion;
 use App\Models\Ingrediente;
+use App\Models\OpcionModificador;
 use App\Models\Orden;
+use App\Models\Presentacion;
 use App\Models\Producto;
 use App\Models\Receta;
 use App\Models\Usuario;
@@ -98,6 +100,28 @@ function twilioSimulado(): ClienteHttpTwilioSimulado
     app()->instance(ClienteHttpTwilio::class, $simulado);
 
     return $simulado;
+}
+
+/**
+ * Presentación del catálogo sembrado por CatalogoSeeder, por nombre de producto y de presentación.
+ */
+function presentacionSemilla(string $producto, string $presentacion): Presentacion
+{
+    return Presentacion::query()
+        ->whereHas('producto', fn ($productos) => $productos->where('nombre', $producto))
+        ->where('nombre', $presentacion)
+        ->firstOrFail();
+}
+
+/**
+ * Opción de personalización del catálogo sembrado, por clave de grupo y de opción.
+ */
+function opcionSemilla(string $grupo, string $clave): OpcionModificador
+{
+    return OpcionModificador::query()
+        ->whereHas('grupo', fn ($grupos) => $grupos->where('clave', $grupo))
+        ->where('clave', $clave)
+        ->firstOrFail();
 }
 
 /**

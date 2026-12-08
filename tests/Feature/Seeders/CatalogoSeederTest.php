@@ -25,22 +25,6 @@ beforeEach(function () {
     $this->seed(CatalogoSeeder::class);
 });
 
-function presentacionSemilla(string $producto, string $presentacion): Presentacion
-{
-    return Presentacion::query()
-        ->whereHas('producto', fn ($productos) => $productos->where('nombre', $producto))
-        ->where('nombre', $presentacion)
-        ->firstOrFail();
-}
-
-function opcionSemilla(string $grupo, string $clave): OpcionModificador
-{
-    return OpcionModificador::query()
-        ->whereHas('grupo', fn ($grupos) => $grupos->where('clave', $grupo))
-        ->where('clave', $clave)
-        ->firstOrFail();
-}
-
 /**
  * @return array<string, string>
  */
