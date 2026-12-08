@@ -1,6 +1,7 @@
 # Integración continua de CaféSync: en cada push o pull request a main revisa el formato, compila el front y ejecuta
 # toda la suite en SQLite (en memoria) y en MySQL 8, igual que en el entorno local (SEGUIMIENTO §4.2).
-# El despliegue automático (CD) se agrega cuando se elija el servidor (Sprint 6).
+# El job de SQLite mide la cobertura de código con pcov: la muestra en el resumen de la ejecución y deja el reporte
+# HTML como artefacto descargable. También lo invoca release.yml antes de publicar una versión.
 name: CI
 
 on:
@@ -9,9 +10,10 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  workflow_call:
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -35,15 +37,15 @@ jobs:
           --health-interval=10s --health-timeout=5s --health-retries=10
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
           extensions: bcmath, intl, mbstring, pdo_mysql, pdo_sqlite
-          coverage: none
+          coverage: ${{ matrix.base == 'sqlite' && 'pcov' || 'none' }}
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
           cache: npm
@@ -65,9 +67,24 @@ jobs:
       - name: Compilar el front
         run: npm run build
 
-      - name: Pruebas en SQLite
+      - name: Pruebas en SQLite con cobertura
         if: matrix.base == 'sqlite'
-        run: php artisan test --compact
+        run: |
+          php artisan test --compact --coverage --coverage-html=cobertura --coverage-text=cobertura.txt --only-summary-for-coverage-text
+          {
+            echo '## Cobertura de código (app/)'
+            echo '```'
+            cat cobertura.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Guardar el reporte de cobertura
+        if: matrix.base == 'sqlite' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reporte-cobertura
+          path: cobertura/
+          retention-days: 30
 
       - name: Pruebas en MySQL 8
         if: matrix.base == 'mysql'
