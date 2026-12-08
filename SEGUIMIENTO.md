@@ -628,6 +628,8 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 | 2026-12-07 | Las donas se clasifican como glaseadas (tradicional, miel, maple), clásicas (vainilla con chispas, cubierta de chocolate, doble chocolate) y premium (buñuelo, trenzada de canela, rellena de cajeta); la caja premium admite además chocolatín y muffin | La especificación pide tres grupos sin asignar cada dona | README §5.5 |
 | 2026-12-07 | Las 6 cajas de panadería de la especificación son 3 productos con presentaciones de 6 y 12 piezas; los Bocados CaféSync, un producto con presentaciones de 1, 10 y 20 piezas | «No crear un producto diferente por cada combinación»; menos registros duplicados | README §5.5 |
 | 2026-12-07 | Nueva estación «Mostrador y vitrina» para panadería, cajas, envasados y café en bolsa | Esas piezas no se preparan en barra ni en cocina | README §5.5 |
+| 2026-12-08 | El cobro forma parte de la captura: aparece en el mismo panel del POS al terminar de agregar productos y la orden queda tomada al pagarse; sin vista aparte | Decisión del responsable: cobrar todo al momento, sin navegar a otra pantalla | §12.2; README §11.5; B-54 y B-55 |
+| 2026-12-08 | Al cancelar una orden sin pagar, los renglones en preparación o listos se registran como merma («orden no pagada»); los pendientes no se descuentan | Decisión del responsable sobre §8.2-10 | §12.2; R-16; B-55 |
 | 2026-11-23 | Una estación con pendientes en órdenes en curso no puede desactivarse; las estaciones no se borran | Evitar que una preparación quede sin pantalla y conservar el historial (README §22.4) | README §11.4; `EstacionControllerTest` |
 
 ### 8.2. Decisiones pendientes del responsable
@@ -642,7 +644,7 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 | 6 | Acceso de `gh` | PR y protección de `main` | `gh auth login`; un segundo revisor obligatorio no puede cumplirse sin un revisor autorizado |
 | 7 | `push` de `main` y de la rama del Sprint 2 | Copia remota y PR | PR de `feature/base-datos-modelos` y de `feature/autenticacion-seguridad` |
 | 8 | Documento de la rúbrica 3 | Contrastar §4.1 con la rúbrica original | Agregar la rúbrica al repositorio o compartirla |
-| 10 | ¿Qué pasa con los insumos si se cancela una orden **no pagada** cuyos productos ya se prepararon? | El KDS muestra renglones antes del cobro: lo preparado se consume físicamente, pero sin pago no se descuenta | Propuesta: al cancelar una orden abierta con renglones en preparación o listos, registrar sus insumos como merma (salida con motivo «orden no pagada»), y sin descuento si nada se empezó |
+| 10 | ~~¿Qué pasa con los insumos si se cancela una orden **no pagada** cuyos productos ya se prepararon?~~ | — | **Resuelto** el 2026-12-08: lo que ya estaba en preparación o listo es merma; lo no iniciado no se descuenta (§8.1, §12.2) |
 | 9 | ~~Actualizar Symfony por avisos de seguridad (D-18)~~ | — | **Resuelto** el 2026-12-08: aprobado por el responsable y aplicado (D-18) |
 
 ---
@@ -665,7 +667,7 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 | R-12 | SQLite distinto de MySQL | Alta | Medio | Migraciones sin SQL de un motor | Suite también en MySQL | Pruebas críticas en MySQL antes de la entrega | **Materializado y mitigado**: D-17 solo aparecía en MySQL; la suite se ejecuta en ambos |
 | R-13 | Pérdida del trabajo sin commitear | Media | Alto | Commits frecuentes | Todo commiteado | `push` | Mitigado; falta `push` |
 | R-14 | Exposición de credenciales | Media | Alto | Secretos solo en `.env` (ignorado por Git); revisión del historial antes de publicar | Regenerar claves expuestas (Twilio) | Revocar y rotar | Abierto: la API Key de Twilio debe regenerarse; el historial de Git no contiene secretos (verificado el 2026-11-11) |
-| R-16 | Se preparan productos de órdenes que no se pagan | Media | Medio | Insignia *Abierta · sin cobrar* en la comanda | Política de merma (§8.2-10) | Registrar la merma y revisar en reportes | Abierto (Sprint 5A) |
+| R-16 | Se preparan productos de órdenes que no se pagan | Media | Medio | Insignia *Abierta · sin cobrar* en la comanda; cobro en la misma pantalla de captura | Política de merma decidida el 2026-12-08 (§8.1) | Registrar la merma y revisar en reportes | Abierto hasta implementar la merma en B-55 |
 | R-17 | Errores en el cálculo de precio o consumo por la cantidad de combinaciones de personalización | Media | Alto | Un solo servicio de cálculo (B-52) | Pruebas contra cálculos manuales, incluidos los ejemplos de la especificación | Corregir la receta y revertir el cobro afectado | **Mitigado**: `CalculadoraRenglon` es la única implementación y reproduce los ejemplos ($92, $125) |
 | R-18 | Pérdida de datos por operaciones de migración en la base equivocada | Media | Alto | Probar migraciones nuevas en `cafesync_pruebas`; revisar `migrate:status` antes de revertir | Respaldar la base de desarrollo antes de migraciones grandes (`mysqldump`) | Restaurar con seeders o respaldo | **Materializado** (D-23) y mitigado |
 | R-15 | Dependencias con vulnerabilidades conocidas | Media | Medio | `composer audit` en cada sprint | Actualizar parches de Symfony (D-18) | Revisar avisos y aplicar mitigaciones | **Mitigado** el 2026-12-08: `composer audit` sin avisos tras actualizar Laravel y Symfony; se repite la revisión en cada sprint |
@@ -696,6 +698,7 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 | 2026-11-25 | Rama `feature/catalogo-calculo-renglon` (B-52): servicio de dominio `CalculadoraRenglon` y `ResultadoRenglon`; 16 pruebas con los ejemplos de la especificación. | 265/265 en SQLite y MySQL; R-17 mitigado. | B-53 catálogo completo (rama `feature/catalogo-semilla`) |
 | 2026-12-04 | A petición del responsable: informe del expediente (`Documents/CafeSync-Expediente/INFORME_FINAL_CAFESYNC.md`, fuera del repositorio) con 14 capturas reales, suite ejecutada en ambos gestores y `composer audit`. Sin cambios de código. | Informe entregado; D-18 actualizado (33 avisos). | Continuar el Sprint 5A |
 | 2026-12-07 | Rama `feature/catalogo-semilla` (B-53): semillas del catálogo completo, ilustraciones SVG, enum de ilustraciones, receta activa por presentación predeterminada, 7 pruebas nuevas. Respaldo JSON de la base de desarrollo en `storage/app/respaldos/`. | 272/272 en SQLite y MySQL; semilla idempotente verificada en MySQL. La regeneración de la base de desarrollo queda para el responsable. | B-54 POS con orden abierta y personalización (rama `feature/pos-orden-abierta`) |
+| 2026-12-08 | El responsable regeneró la base de desarrollo (109 productos verificados), confirmó que `main` ya estaba publicado en GitHub, aprobó actualizar dependencias y decidió: cobro en el mismo panel del POS al terminar la captura, y merma para lo ya preparado de órdenes canceladas sin pagar. Ramas `fix/dependencias-seguridad` (D-18 corregido, `composer audit` sin avisos) y `docs/decision-cobro-en-pos`. | 272/272 en SQLite y MySQL tras la actualización. Se entregaron al responsable los pasos de M-01 a M-08 y de la regeneración de la API Key de Twilio. | B-54 POS con orden abierta y personalización |
 
 ---
 
@@ -731,7 +734,8 @@ Se sigue el GitHub Flow del README §26:
 | `feature/catalogo-modelo-datos` | feature | B-51: modelo de datos del catálogo, la personalización y el cobro | Integrada en `main` (`776acea`) |
 | `feature/catalogo-calculo-renglon` | feature | B-52: cálculo de precio, consumo y alérgenos de un renglón | Integrada en `main` (`9978011`) |
 | `feature/catalogo-semilla` | feature | B-53: catálogo de demostración completo, ilustraciones y pruebas | Integrada en `main` (`56fb9fc`) |
-| `fix/dependencias-seguridad` | fix | D-18: Laravel y Symfony actualizados por avisos de seguridad | Integrada en `main` |
+| `fix/dependencias-seguridad` | fix | D-18: Laravel y Symfony actualizados por avisos de seguridad | Integrada en `main` (`c3b8eff`) |
+| `docs/decision-cobro-en-pos` | docs | Decisiones del 2026-12-08: cobro en el mismo panel del POS y merma de lo preparado sin pagar | Integrada en `main` |
 
 ### 11.3. Reescritura del historial (2026-11-23)
 
@@ -791,12 +795,12 @@ Ampliación de alcance solicitada por el responsable el 2026-11-25 sobre dos esp
 
 1. El cajero abre una orden (canal de origen) y agrega productos uno por uno. Cada renglón se guarda en el servidor con su tamaño, personalización y comentario, y aparece en el KDS de su estación con la insignia **Abierta · sin cobrar**.
 2. Mientras la orden está abierta, el cajero puede editar o quitar renglones; el KDS se actualiza.
-3. **Cobrar:** el servidor recalcula el total con los precios vigentes, valida existencias, registra el pago y descuenta los insumos de cada renglón según su configuración, todo en una transacción idempotente (un segundo cobro no hace nada). La comanda pasa a **Pagada**.
+3. **Cobrar:** el servidor recalcula el total con los precios vigentes, valida existencias, registra el pago y descuenta los insumos de cada renglón según su configuración, todo en una transacción idempotente (un segundo cobro no hace nada). La comanda pasa a **Pagada**. **Decisión del 2026-12-08:** el cobro se hace en la **misma pantalla del POS**, como último paso de la captura: al terminar de agregar productos, el panel de la orden muestra el cobro (método, monto recibido y cambio, o referencia de la terminal) y la orden queda tomada al confirmarse el pago. No hay otra vista ni selección posterior de la orden.
    - Efectivo: monto recibido mayor o igual al total; se registra el cambio.
    - Tarjeta: terminal física independiente; el cajero captura la referencia o el número de autorización y los últimos 4 dígitos. **No hay pasarela ni conexión con el banco** (README §6).
 4. Preparación en el KDS: pendiente → en preparación → lista (puede avanzar desde que el renglón aparece).
 5. Entrega: solo órdenes pagadas y listas.
-6. Cancelación: una orden abierta la cancela el cajero, sin movimientos de inventario. Una orden pagada solo la revierte el gerente, con motivo, reembolso registrado y devolución de insumos.
+6. Cancelación: una orden abierta la cancela el cajero. Los renglones que no se empezaron a preparar no generan movimientos de inventario; **los que ya estaban en preparación o listos se registran como merma** (salida con motivo «orden no pagada», decisión del 2026-12-08). Una orden pagada solo la revierte el gerente, con motivo, reembolso registrado y devolución de insumos.
 
 ### 12.3. Reglas de personalización
 
@@ -837,7 +841,7 @@ El DER y el diccionario del README se actualizarán en la rama que implemente el
 | B-52 | `feature/catalogo-calculo-renglon` | Servicio de dominio que valida una configuración y calcula precio, consumo de insumos y alérgenos |
 | B-53 | `feature/catalogo-semilla` | Insumos, alérgenos, modificadores y los ~110 productos con recetas por tamaño, combos, cajas y especialidades; ilustraciones SVG |
 | B-54 | `feature/pos-orden-abierta` | POS con orden abierta en servidor, personalización, comentario por renglón y edición |
-| B-55 | `feature/pos-cobro` | Cobro en efectivo y tarjeta, descuento al cobrar, reversión y reembolso del gerente |
+| B-55 | `feature/pos-cobro` | Cobro en efectivo y tarjeta en el mismo panel del POS, descuento al cobrar, merma de lo preparado en órdenes canceladas sin pagar, reversión y reembolso del gerente |
 | B-56 | `feature/kds-comanda-detallada` | Comanda con presentación, personalización, comentario, componentes de combo e insignia Abierta/Pagada |
 | B-57 | `feature/admin-catalogo` | Administración de productos, precios, recetas por tamaño, modificadores, compatibilidades e imágenes |
 | B-58 | `test/pos-personalizacion-navegador` | Pruebas en Edge real de la personalización, el cobro y la comanda |

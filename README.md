@@ -545,9 +545,9 @@ Los puntos por confirmar se resolvieron así en el código (registro en `SEGUIMI
 Esta sección sustituye, para las órdenes nuevas, las reglas de §11.4 sobre el momento del descuento y el cierre de la venta:
 
 1. La orden se abre en el POS y cada renglón se guarda al agregarse, con su tamaño, personalización y comentario. El renglón aparece de inmediato en el KDS de su estación con la indicación **Abierta · sin cobrar**.
-2. Al **cobrar**, el servidor recalcula el total, valida existencias, registra el pago (efectivo con cambio, o tarjeta con referencia de la terminal) y **descuenta los insumos** de lo configurado en una sola transacción idempotente. La comanda pasa a **Pagada**.
+2. El cobro es el último paso de la captura y ocurre en la **misma pantalla del POS**: al terminar de agregar productos, el panel de la orden muestra el pago y la orden queda tomada cuando se confirma (decisión del 8 de diciembre de 2026). Al **cobrar**, el servidor recalcula el total, valida existencias, registra el pago (efectivo con cambio, o tarjeta con referencia de la terminal) y **descuenta los insumos** de lo configurado en una sola transacción idempotente. La comanda pasa a **Pagada**.
 3. Solo se entregan órdenes pagadas y listas.
-4. Una orden abierta la cancela el cajero sin movimientos de inventario. Una orden pagada solo la revierte el gerente, con motivo, reembolso registrado y devolución de insumos.
+4. Una orden abierta la cancela el cajero: lo que no se empezó a preparar no mueve el inventario y lo que ya estaba en preparación o listo se registra como **merma** con el motivo «orden no pagada». Una orden pagada solo la revierte el gerente, con motivo, reembolso registrado y devolución de insumos.
 5. Lo quitado de una receta no se descuenta ni reduce el precio; lo agregado se cobra y se descuenta; lo sustituido descuenta el insumo elegido; lo incluido originalmente no se cobra de nuevo.
 
 Estas reglas se implementan en un solo servicio de dominio, `app/Services/Catalogo/CalculadoraRenglon.php`. Valida la personalización de un renglón y calcula su precio, el consumo de insumos y los alérgenos. Lo usan el POS, el cobro y la comanda del KDS. Sus pruebas reproducen los ejemplos de la especificación: un desayuno personalizado de $92 y una bebida personalizada de $125.
