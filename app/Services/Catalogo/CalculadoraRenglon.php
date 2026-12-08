@@ -29,8 +29,8 @@ use Illuminate\Database\Eloquent\Collection;
 class CalculadoraRenglon
 {
     /**
-     * @param  array{opciones?: array<int, int>, quitar?: list<int>, comentario?: ?string, componentes?: array<int, array{id_presentacion?: int, opciones?: array<int, int>, quitar?: list<int>, comentario?: ?string}>}  $configuracion
-     *                                                                                                                                                                                                                                    `opciones`: id_opcion => cantidad; `quitar`: ids de `detalle_recetas`.
+     * @param  array{opciones?: array<int, int>, quitar?: list<int>, quitar_ingredientes?: list<int>, comentario?: ?string, componentes?: array<int, array{id_presentacion?: int, opciones?: array<int, int>, quitar?: list<int>, quitar_ingredientes?: list<int>, comentario?: ?string}>}  $configuracion
+     *                                                                                                                                                                                                                                                                                                      `opciones`: id_opcion => cantidad; `quitar`: ids de `detalle_recetas`; `quitar_ingredientes`: ids de insumos de la receta.
      *
      * @throws ReglaNegocioException
      */
@@ -54,9 +54,10 @@ class CalculadoraRenglon
         }
 
         $elegidas = $this->normalizarOpciones($configuracion['opciones'] ?? []);
-        $quitar = array_values(array_unique(array_map('intval', $configuracion['quitar'] ?? [])));
+        $quitar = array_map('intval', $configuracion['quitar'] ?? []);
+        $quitarIngredientes = array_map('intval', $configuracion['quitar_ingredientes'] ?? []);
 
-        if (! $producto->tipo->personalizable() && ($elegidas !== [] || $quitar !== [])) {
+        if (! $producto->tipo->personalizable() && ($elegidas !== [] || $quitar !== [] || $quitarIngredientes !== [])) {
             throw new ReglaNegocioException("{$producto->nombre} es un producto envasado y no admite personalización.");
         }
 
@@ -64,8 +65,17 @@ class CalculadoraRenglon
         $opciones = $this->cargarOpciones(array_keys($elegidas));
         $this->validarOpciones($producto, $presentacion, $grupos, $opciones, $elegidas);
 
-        $lineas = $this->lineasDeReceta($presentacion);
+        $receta = $this->recetaDe($presentacion);
+        $lineas = $this->lineasDeReceta($presentacion, $receta);
         $modificadores = [];
+
+        // El POS indica qué quitar por insumo para no depender del tamaño elegido: se traduce a la línea de esta receta.
+        foreach ($quitarIngredientes as $idIngrediente) {
+            $quitar[] = collect($lineas)->search(fn (array $linea) => $linea['ingrediente']->id_ingrediente === $idIngrediente)
+                ?: throw new ReglaNegocioException('Uno de los ingredientes a quitar no forma parte de la receta.');
+        }
+
+        $quitar = array_values(array_unique($quitar));
 
         foreach ($quitar as $idDetalle) {
             $linea = $lineas[$idDetalle] ?? throw new ReglaNegocioException('Uno de los ingredientes a quitar no forma parte de la receta.');
@@ -141,6 +151,7 @@ class CalculadoraRenglon
             alergenos: $this->alergenos(array_intersect_key($insumos, $consumos)),
             comentario: filled($configuracion['comentario'] ?? null) ? trim($configuracion['comentario']) : null,
             componentes: $this->calcularComponentes($presentacion, $configuracion['componentes'] ?? []),
+            idReceta: $receta?->id_receta,
         );
     }
 
@@ -354,9 +365,9 @@ class CalculadoraRenglon
      *
      * @throws ReglaNegocioException
      */
-    private function lineasDeReceta(Presentacion $presentacion): array
+    private function lineasDeReceta(Presentacion $presentacion, ?Receta $receta = null): array
     {
-        $receta = $this->recetaDe($presentacion);
+        $receta ??= $this->recetaDe($presentacion);
 
         if ($receta === null) {
             if ($presentacion->producto->tipo === TipoProducto::Caja) {

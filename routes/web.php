@@ -15,6 +15,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\KdsController;
 use App\Http\Controllers\OrdenController;
 use App\Http\Controllers\PosController;
+use App\Http\Controllers\PosOrdenController;
 use App\Http\Controllers\TareaController;
 use Illuminate\Support\Facades\Route;
 
@@ -59,6 +60,14 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/pos', [PosController::class, 'index'])->name('pos.index');
     Route::post('/pos/ordenes', [PosController::class, 'store'])->name('pos.ordenes.store');
+    Route::get('/pos/productos/{producto}/personalizar', [PosController::class, 'personalizar'])->name('pos.personalizar');
+    Route::post('/pos/calcular', [PosController::class, 'calcular'])->name('pos.calcular');
+    Route::post('/pos/orden', [PosOrdenController::class, 'abrir'])->name('pos.orden.abrir');
+    Route::patch('/pos/orden/{orden}', [PosOrdenController::class, 'actualizar'])->name('pos.orden.actualizar');
+    Route::delete('/pos/orden/{orden}', [PosOrdenController::class, 'cancelar'])->name('pos.orden.cancelar');
+    Route::post('/pos/orden/{orden}/renglones', [PosOrdenController::class, 'agregar'])->name('pos.orden.renglones.store');
+    Route::put('/pos/orden/{orden}/renglones/{detalle}', [PosOrdenController::class, 'actualizarRenglon'])->name('pos.orden.renglones.update');
+    Route::delete('/pos/orden/{orden}/renglones/{detalle}', [PosOrdenController::class, 'quitarRenglon'])->name('pos.orden.renglones.destroy');
     Route::get('/pos/ordenes', [OrdenController::class, 'index'])->name('ordenes.index');
     Route::get('/pos/ordenes/{orden}', [OrdenController::class, 'show'])->name('ordenes.show');
     Route::post('/pos/ordenes/{orden}/entregar', [OrdenController::class, 'entregar'])->name('ordenes.entregar');
