@@ -5,6 +5,7 @@ use App\Enums\EstadoOrden;
 use App\Mail\CodigoVerificacionMail;
 use App\Models\DetalleReceta;
 use App\Models\Estacion;
+use App\Models\GrupoModificador;
 use App\Models\Ingrediente;
 use App\Models\OpcionModificador;
 use App\Models\Orden;
@@ -122,6 +123,41 @@ function opcionSemilla(string $grupo, string $clave): OpcionModificador
         ->whereHas('grupo', fn ($grupos) => $grupos->where('clave', $grupo))
         ->where('clave', $clave)
         ->firstOrFail();
+}
+
+/**
+ * Campos del panel de personalización del POS para la bebida del ejemplo de la especificación ($125).
+ * Requiere el catálogo de CatalogoSeeder.
+ *
+ * @return array<string, mixed>
+ */
+function latteHeladoPersonalizado(int $cantidad = 1): array
+{
+    return [
+        'id_presentacion' => presentacionSemilla('Latte Helado Vainilla Cremosa', 'Mediano')->id_presentacion,
+        'cantidad' => $cantidad,
+        'unica' => [
+            GrupoModificador::where('clave', 'leche')->value('id_grupo') => opcionSemilla('leche', 'avena')->id_opcion,
+            GrupoModificador::where('clave', 'hielo')->value('id_grupo') => opcionSemilla('hielo', 'poco')->id_opcion,
+            GrupoModificador::where('clave', 'cold-foam')->value('id_grupo') => opcionSemilla('cold-foam', 'vainilla')->id_opcion,
+        ],
+        'opciones' => [
+            opcionSemilla('shots-cafe', 'espresso')->id_opcion => 1,
+            opcionSemilla('jarabes', 'vainilla')->id_opcion => 2,
+            opcionSemilla('jarabes', 'caramelo')->id_opcion => 1,
+        ],
+        'comentario' => 'Servir el caramelo aparte',
+    ];
+}
+
+/**
+ * Abre una orden por el POS con la sesión actual de la prueba.
+ */
+function abrirOrden(string $canal = 'drive_thru'): Orden
+{
+    test()->postJson(route('pos.orden.abrir'), ['canal_origen' => $canal])->assertOk();
+
+    return Orden::latest('id_orden')->firstOrFail();
 }
 
 /**
