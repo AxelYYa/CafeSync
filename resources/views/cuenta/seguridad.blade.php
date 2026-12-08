@@ -61,7 +61,7 @@
             <div class="flex items-start justify-between gap-3">
                 <div>
                     <h2 id="titulo-mfa" class="text-lg font-bold">Verificación en dos pasos</h2>
-                    <p class="text-sm text-espresso-600">Pide un código de tu app de autenticación (Google Authenticator, Microsoft Authenticator, Authy…) además de la contraseña.</p>
+                    <p class="text-sm text-espresso-600">Además de la contraseña, pide un código de 6 dígitos que te llega por correo o por SMS cada vez que inicias sesión.</p>
                 </div>
                 @if ($usuario->tieneMfaActivo())
                     <span class="insignia shrink-0 bg-emerald-100 text-emerald-800">Activa</span>
@@ -71,7 +71,7 @@
             </div>
 
             @if ($usuario->tieneMfaActivo())
-                <p class="text-sm">Te quedan <strong>{{ $codigosRestantes }}</strong> códigos de recuperación.</p>
+                <p class="text-sm">El código llega por <strong>{{ Str::lower($usuario->mfa_canal->etiqueta()) }}</strong> a {{ $destinoActivo }}. Te quedan <strong>{{ $codigosRestantes }}</strong> códigos de recuperación.</p>
                 <form method="POST" action="{{ route('mfa.codigos') }}" class="flex flex-col gap-3" data-enviar-una-vez>
                     @csrf
                     <x-campo nombre="password_actual" id="password-codigos" bolsa="mfa" etiqueta="Contraseña actual" tipo="password" autocomplete="current-password" required />
@@ -81,26 +81,43 @@
                                 data-confirmar="¿Desactivar la verificación en dos pasos? Tu cuenta quedará protegida solo por la contraseña.">Desactivar</button>
                     </div>
                 </form>
-            @elseif ($secretoMfa)
-                <ol class="flex list-decimal flex-col gap-2 pl-5 text-sm">
-                    <li>En tu app de autenticación elige «Agregar cuenta» → «Introducir clave».</li>
-                    <li>Escribe esta clave (tipo «basada en tiempo»):
-                        <span class="mt-1 block rounded-lg bg-crema-100 px-3 py-2 font-mono text-base tracking-wider break-all select-all">{{ trim(chunk_split($secretoMfa, 4, ' ')) }}</span>
-                    </li>
-                    <li>En un celular también puedes abrir <a href="{{ $uriMfa }}" class="font-semibold text-caramelo-700 underline">este enlace de configuración</a>.</li>
-                    <li>Escribe el código de 6 dígitos que muestra la app.</li>
-                </ol>
+            @elseif ($canalPendiente)
+                <p class="text-sm">Escribe el código de 6 dígitos que enviamos por {{ Str::lower($canalPendiente->etiqueta()) }} a <strong>{{ $destinoPendiente }}</strong>. Vence en 10 minutos.</p>
                 <form method="POST" action="{{ route('mfa.confirmar') }}" class="flex flex-wrap items-end gap-3" data-enviar-una-vez>
                     @csrf
                     <div class="w-40">
                         <x-campo nombre="codigo" bolsa="mfa" etiqueta="Código" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required class="text-center tracking-widest" />
                     </div>
                     <button type="submit" class="btn btn-primario">Activar</button>
+                    <button type="submit" formaction="{{ route('mfa.cancelar') }}" name="_method" value="DELETE" formnovalidate class="btn btn-fantasma">Cancelar</button>
                 </form>
             @else
-                <form method="POST" action="{{ route('mfa.iniciar') }}" data-enviar-una-vez>
+                <form method="POST" action="{{ route('mfa.iniciar') }}" class="flex flex-col gap-3" data-enviar-una-vez>
                     @csrf
-                    <button type="submit" class="btn btn-primario"><x-icono nombre="escudo" /> Configurar verificación en dos pasos</button>
+                    <fieldset class="grid gap-2">
+                        <legend class="mb-1 text-sm font-semibold">¿Dónde quieres recibir el código?</legend>
+                        @foreach ($canalesMfa as $opcion)
+                            @php($disponible = $opcion['motivo'] === null)
+                            <label @class([
+                                'flex min-h-12 items-center gap-3 rounded-xl border px-4 py-2 transition',
+                                'cursor-pointer border-crema-300 bg-white has-checked:border-caramelo-500 has-checked:bg-caramelo-500/10 hover:bg-crema-100' => $disponible,
+                                'cursor-not-allowed border-dashed border-crema-300 bg-crema-100/50 text-espresso-500' => ! $disponible,
+                            ])>
+                                <input type="radio" name="canal" value="{{ $opcion['canal']->value }}" class="size-5 accent-caramelo-600"
+                                       @checked(old('canal', $canalesMfa->firstWhere('motivo', null)['canal']->value ?? null) === $opcion['canal']->value) @disabled(! $disponible) required>
+                                <span class="flex flex-1 flex-col">
+                                    <span class="font-semibold">{{ $opcion['canal']->etiqueta() }}</span>
+                                    @unless ($disponible)
+                                        <span class="text-xs">{{ $opcion['motivo'] }}</span>
+                                    @endunless
+                                </span>
+                            </label>
+                        @endforeach
+                    </fieldset>
+                    @error('canal', 'mfa')
+                        <p class="text-sm font-medium text-red-700">{{ $message }}</p>
+                    @enderror
+                    <button type="submit" class="btn btn-primario self-start"><x-icono nombre="escudo" /> Enviar código de activación</button>
                 </form>
             @endif
         </section>

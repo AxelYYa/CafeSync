@@ -26,6 +26,7 @@ Route::middleware('guest')->group(function () {
 
     Route::get('/mfa/desafio', [LoginController::class, 'desafioMfa'])->name('mfa.desafio');
     Route::post('/mfa/desafio', [LoginController::class, 'verificarMfa'])->middleware('throttle:30,1')->name('mfa.verificar');
+    Route::post('/mfa/desafio/reenviar', [LoginController::class, 'reenviarMfa'])->middleware('throttle:3,1')->name('mfa.reenviar');
 
     Route::get('/recuperar', [RecuperacionPasswordController::class, 'create'])->name('recuperacion.solicitar');
     Route::post('/recuperar', [RecuperacionPasswordController::class, 'store'])->name('recuperacion.enviar');
@@ -46,8 +47,9 @@ Route::middleware('auth')->group(function () {
         Route::put('/recuperacion', [SeguridadController::class, 'actualizarRecuperacion'])->name('cuenta.recuperacion');
         Route::put('/pin', [SeguridadController::class, 'actualizarPin'])->name('cuenta.pin');
 
-        Route::post('/mfa', [MfaController::class, 'iniciar'])->name('mfa.iniciar');
+        Route::post('/mfa', [MfaController::class, 'iniciar'])->middleware('throttle:5,1')->name('mfa.iniciar');
         Route::post('/mfa/confirmar', [MfaController::class, 'confirmar'])->name('mfa.confirmar');
+        Route::delete('/mfa/activacion', [MfaController::class, 'cancelar'])->name('mfa.cancelar');
         Route::post('/mfa/codigos', [MfaController::class, 'regenerarCodigos'])->name('mfa.codigos');
         Route::delete('/mfa', [MfaController::class, 'desactivar'])->name('mfa.desactivar');
 

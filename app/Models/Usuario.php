@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\CanalMfa;
 use App\Enums\NombreRol;
 use Database\Factories\UsuarioFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -36,20 +37,19 @@ class Usuario extends Authenticatable
         'pin_hash',
         'pin_lookup',
         'respuesta_secreta_hash',
-        'mfa_secret',
         'mfa_recovery_codes',
         'remember_token',
     ];
 
     /**
-     * @return array<string, string>
+     * @return array<string, string|class-string>
      */
     protected function casts(): array
     {
         return [
             'password' => 'hashed',
             'activo' => 'boolean',
-            'mfa_secret' => 'encrypted',
+            'mfa_canal' => CanalMfa::class,
             'mfa_recovery_codes' => 'encrypted:array',
             'mfa_confirmado_en' => 'datetime',
         ];
@@ -101,7 +101,7 @@ class Usuario extends Authenticatable
 
     public function tieneMfaActivo(): bool
     {
-        return $this->mfa_confirmado_en !== null && $this->mfa_secret !== null;
+        return $this->mfa_confirmado_en !== null && $this->mfa_canal !== null;
     }
 
     public function tienePin(): bool

@@ -5,8 +5,6 @@ use App\Models\RecuperacionPassword;
 use App\Models\Usuario;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Testing\TestResponse;
-use Tests\Fakes\ClienteHttpTwilioSimulado;
-use Twilio\Http\Client as ClienteHttpTwilio;
 
 const NUEVA_CONTRASENA = 'NuevaClave2026';
 
@@ -118,22 +116,6 @@ it('reports SMS as unavailable when no telephony provider is configured', functi
 
     expect(RecuperacionPassword::count())->toBe(0);
 });
-
-/**
- * Configura credenciales ficticias y sustituye la conexión HTTP del SDK de Twilio: nada sale a la red.
- */
-function twilioSimulado(): ClienteHttpTwilioSimulado
-{
-    config(['services.twilio' => [
-        'account_sid' => 'ACprueba', 'api_key' => 'SKprueba', 'api_secret' => 'secreto-de-prueba',
-        'verify_service_sid' => 'VAprueba', 'locale' => 'es',
-    ]]);
-
-    $simulado = new ClienteHttpTwilioSimulado;
-    app()->instance(ClienteHttpTwilio::class, $simulado);
-
-    return $simulado;
-}
 
 it('sends a Twilio Verify code by SMS and resets the password once Twilio approves it', function () {
     $twilio = twilioSimulado()

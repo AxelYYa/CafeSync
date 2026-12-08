@@ -27,6 +27,10 @@
         <env name="DB_DATABASE" value=":memory:"/>
         <env name="DB_URL" value=""/>
         <env name="MAIL_MAILER" value="array"/>
+        <env name="TWILIO_ACCOUNT_SID" value=""/>
+        <env name="TWILIO_API_KEY" value=""/>
+        <env name="TWILIO_API_SECRET" value=""/>
+        <env name="TWILIO_VERIFY_SERVICE_SID" value=""/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>

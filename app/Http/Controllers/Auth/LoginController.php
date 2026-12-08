@@ -9,10 +9,12 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Throwable;
 
 class LoginController extends Controller
 {
@@ -20,7 +22,8 @@ class LoginController extends Controller
 
     private const SEGUNDOS_BLOQUEO = 300;
 
-    private const MINUTOS_DESAFIO_MFA = 5;
+    /** Igual a la vigencia del código enviado (MfaService::MINUTOS_VIGENCIA). */
+    private const MINUTOS_DESAFIO_MFA = 10;
 
     public function __construct(private readonly MfaService $mfa) {}
 
@@ -67,7 +70,7 @@ class LoginController extends Controller
                 'expira' => now()->addMinutes(self::MINUTOS_DESAFIO_MFA)->timestamp,
             ]);
 
-            return redirect()->route('mfa.desafio');
+            return $this->enviarCodigoMfa($usuario);
         }
 
         return $this->iniciarSesion($request, $usuario);
@@ -75,9 +78,27 @@ class LoginController extends Controller
 
     public function desafioMfa(Request $request): View|RedirectResponse
     {
-        return $this->usuarioPendienteMfa($request) === null
-            ? redirect()->route('login')
-            : view('auth.mfa-desafio');
+        $usuario = $this->usuarioPendienteMfa($request);
+
+        if ($usuario === null) {
+            return redirect()->route('login');
+        }
+
+        return view('auth.mfa-desafio', [
+            'canal' => $usuario->mfa_canal,
+            'destino' => $this->mfa->destinoVisible($usuario, $usuario->mfa_canal),
+        ]);
+    }
+
+    public function reenviarMfa(Request $request): RedirectResponse
+    {
+        $usuario = $this->usuarioPendienteMfa($request);
+
+        if ($usuario === null) {
+            return redirect()->route('login')->withErrors(['login' => 'La verificación expiró. Inicia sesión de nuevo.']);
+        }
+
+        return $this->enviarCodigoMfa($usuario, reenvio: true);
     }
 
     public function verificarMfa(Request $request): RedirectResponse
@@ -93,7 +114,15 @@ class LoginController extends Controller
         $clave = 'mfa|'.$usuario->id_usuario.'|'.$request->ip();
         $this->asegurarSinBloqueo($clave, 'codigo');
 
-        if (! $this->mfa->verificarDesafio($usuario, $datos['codigo'])) {
+        try {
+            $valido = $this->mfa->verificarDesafio($usuario, $datos['codigo']);
+        } catch (Throwable $error) {
+            Log::error('No se pudo comprobar el código de verificación en dos pasos.', ['id_usuario' => $usuario->id_usuario, 'error' => $error->getMessage()]);
+
+            throw ValidationException::withMessages(['codigo' => 'No pudimos comprobar el código. Intenta de nuevo o usa un código de recuperación.']);
+        }
+
+        if (! $valido) {
             RateLimiter::hit($clave, self::SEGUNDOS_BLOQUEO);
 
             throw ValidationException::withMessages(['codigo' => 'El código no es válido o ya fue utilizado.']);
@@ -113,6 +142,29 @@ class LoginController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('login')->with('estado', 'Sesión cerrada correctamente.');
+    }
+
+    /**
+     * Envía el código por el canal activo. Si el proveedor falla, la pantalla del código lo explica y ofrece
+     * usar un código de recuperación; la sesión sigue sin abrirse.
+     */
+    private function enviarCodigoMfa(Usuario $usuario, bool $reenvio = false): RedirectResponse
+    {
+        $destino = redirect()->route('mfa.desafio');
+
+        try {
+            $this->mfa->enviarDesafio($usuario);
+        } catch (Throwable $error) {
+            Log::error('No se pudo enviar el código de verificación en dos pasos.', [
+                'canal' => $usuario->mfa_canal?->value,
+                'id_usuario' => $usuario->id_usuario,
+                'error' => $error->getMessage(),
+            ]);
+
+            return $destino->withErrors(['codigo' => 'No pudimos enviar el código. Intenta reenviarlo o usa uno de tus códigos de recuperación.']);
+        }
+
+        return $reenvio ? $destino->with('estado', 'Te enviamos un código nuevo.') : $destino;
     }
 
     private function iniciarSesion(Request $request, Usuario $usuario): RedirectResponse
