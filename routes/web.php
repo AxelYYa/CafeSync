@@ -2,6 +2,9 @@
 
 use App\Http\Controllers\Admin\AsistenciaReporteController;
 use App\Http\Controllers\Admin\EstacionController;
+use App\Http\Controllers\Admin\ModificadorController;
+use App\Http\Controllers\Admin\ProductoController;
+use App\Http\Controllers\Admin\RecetaAdminController;
 use App\Http\Controllers\Admin\TokenApiController;
 use App\Http\Controllers\Admin\UsuarioController;
 use App\Http\Controllers\AsistenciaController;
@@ -109,14 +112,18 @@ Route::middleware('auth')->group(function () {
         // Sprints 3 y 4 — KDS: zonas de preparación.
         Route::resource('estaciones', EstacionController::class)->except(['show', 'destroy'])->parameters(['estaciones' => 'estacion']);
 
+        // Sprint 5A — Catálogo: productos, presentaciones, recetas por presentación y personalizaciones.
+        Route::resource('productos', ProductoController::class)->except(['show', 'destroy']);
+        Route::get('productos/{producto}/receta', [RecetaAdminController::class, 'edit'])->name('recetas.edit');
+        Route::put('productos/{producto}/receta/{presentacion}', [RecetaAdminController::class, 'update'])->name('recetas.update');
+        Route::get('personalizaciones', [ModificadorController::class, 'index'])->name('modificadores.index');
+        Route::put('personalizaciones/{grupo}', [ModificadorController::class, 'update'])->name('modificadores.update');
+
         /*
         | Rutas planificadas para sprints posteriores (README §17). Se habilitan cuando exista su controlador,
         | para que `route:list` / `route:cache` funcionen y el menú no enlace a pantallas inexistentes.
         |
-        | Sprint 5 — Inventario y tareas:
-        |   Route::resource('productos', \App\Http\Controllers\Admin\ProductoController::class)->except(['show', 'destroy']);
-        |   Route::get('productos/{producto}/receta', [\App\Http\Controllers\Admin\RecetaAdminController::class, 'edit'])->name('recetas.edit');
-        |   Route::put('productos/{producto}/receta', [\App\Http\Controllers\Admin\RecetaAdminController::class, 'update'])->name('recetas.update');
+        | Sprint 5B — Inventario y tareas:
         |   Route::resource('ingredientes', \App\Http\Controllers\Admin\IngredienteController::class)->except(['show', 'destroy']);
         |   Route::get('inventario', [\App\Http\Controllers\Admin\MovimientoInventarioController::class, 'index'])->name('inventario.index');
         |   Route::post('ingredientes/{ingrediente}/movimientos', [\App\Http\Controllers\Admin\MovimientoInventarioController::class, 'store'])->name('inventario.store');
