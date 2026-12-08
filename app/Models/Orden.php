@@ -81,6 +81,19 @@ class Orden extends Model
         return $this->pagada_en !== null;
     }
 
+    /**
+     * Estado de cobro para la comanda: `pagada`, `abierta` (orden abierta del POS sin cobrar) o null si se capturó
+     * con el flujo anterior al Sprint 5A, que se enviaba completa y sin cobro.
+     */
+    public function estadoCobro(): ?string
+    {
+        if ($this->pagada_en !== null) {
+            return 'pagada';
+        }
+
+        return $this->detalles->contains(fn (DetalleOrden $detalle) => $detalle->id_presentacion !== null) ? 'abierta' : null;
+    }
+
     public function estaCerrada(): bool
     {
         return $this->estado === EstadoOrden::Cerrada;
