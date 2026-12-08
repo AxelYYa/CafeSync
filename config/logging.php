@@ -65,6 +65,15 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // Bitácora de seguridad (accesos, fallos, bloqueos, recuperación, 403). Se conserva 90 días.
+        'seguridad' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/seguridad.log'),
+            'level' => 'info',
+            'days' => env('LOG_SEGURIDAD_DAYS', 90),
+            'replace_placeholders' => true,
+        ],
+
         'daily' => [
             'driver' => 'daily',
             'path' => storage_path('logs/laravel.log'),

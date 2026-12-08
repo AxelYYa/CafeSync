@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Enums\TipoEventoSeguridad;
 use App\Http\Controllers\Controller;
 use App\Models\Usuario;
 use App\Services\Mfa\MfaService;
+use App\Services\Monitoreo\BitacoraSeguridad;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -25,7 +27,10 @@ class LoginController extends Controller
     /** Igual a la vigencia del código enviado (MfaService::MINUTOS_VIGENCIA). */
     private const MINUTOS_DESAFIO_MFA = 10;
 
-    public function __construct(private readonly MfaService $mfa) {}
+    public function __construct(
+        private readonly MfaService $mfa,
+        private readonly BitacoraSeguridad $bitacora,
+    ) {}
 
     public function create(): View
     {
@@ -40,7 +45,7 @@ class LoginController extends Controller
         ]);
 
         $clave = $this->claveLimite($datos['login'], $request);
-        $this->asegurarSinBloqueo($clave);
+        $this->asegurarSinBloqueo($clave, identificador: $datos['login']);
 
         $usuario = Usuario::query()
             ->where(fn ($consulta) => $consulta
@@ -54,6 +59,7 @@ class LoginController extends Controller
 
         if (! $contrasenaValida) {
             RateLimiter::hit($clave, self::SEGUNDOS_BLOQUEO);
+            $this->bitacora->registrar(TipoEventoSeguridad::AccesoFallido, $usuario, $datos['login'], ['motivo' => $usuario === null ? 'usuario inexistente' : 'contraseña incorrecta']);
 
             throw ValidationException::withMessages(['login' => 'Usuario o contraseña incorrectos.']);
         }
@@ -61,6 +67,8 @@ class LoginController extends Controller
         RateLimiter::clear($clave);
 
         if (! $usuario->activo) {
+            $this->bitacora->registrar(TipoEventoSeguridad::AccesoFallido, $usuario, $datos['login'], ['motivo' => 'cuenta desactivada']);
+
             throw ValidationException::withMessages(['login' => 'Tu cuenta está desactivada. Contacta al gerente.']);
         }
 
@@ -112,7 +120,7 @@ class LoginController extends Controller
         }
 
         $clave = 'mfa|'.$usuario->id_usuario.'|'.$request->ip();
-        $this->asegurarSinBloqueo($clave, 'codigo');
+        $this->asegurarSinBloqueo($clave, 'codigo', $usuario->username);
 
         try {
             $valido = $this->mfa->verificarDesafio($usuario, $datos['codigo']);
@@ -124,6 +132,7 @@ class LoginController extends Controller
 
         if (! $valido) {
             RateLimiter::hit($clave, self::SEGUNDOS_BLOQUEO);
+            $this->bitacora->registrar(TipoEventoSeguridad::MfaFallido, $usuario, $usuario->username);
 
             throw ValidationException::withMessages(['codigo' => 'El código no es válido o ya fue utilizado.']);
         }
@@ -136,6 +145,7 @@ class LoginController extends Controller
 
     public function destroy(Request $request): RedirectResponse
     {
+        $this->bitacora->registrar(TipoEventoSeguridad::CierreSesion, $request->user(), $request->user()?->username);
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();
@@ -171,6 +181,7 @@ class LoginController extends Controller
     {
         Auth::guard('web')->login($usuario);
         $request->session()->regenerate();
+        $this->bitacora->registrar(TipoEventoSeguridad::InicioSesion, $usuario, $usuario->username, ['mfa' => $usuario->tieneMfaActivo()]);
 
         return redirect()->intended(route('dashboard'));
     }
@@ -193,10 +204,11 @@ class LoginController extends Controller
         return 'login|'.Str::lower(trim($login)).'|'.$request->ip();
     }
 
-    private function asegurarSinBloqueo(string $clave, string $campo = 'login'): void
+    private function asegurarSinBloqueo(string $clave, string $campo = 'login', ?string $identificador = null): void
     {
         if (RateLimiter::tooManyAttempts($clave, self::MAX_INTENTOS)) {
             $segundos = RateLimiter::availableIn($clave);
+            $this->bitacora->registrar(TipoEventoSeguridad::Bloqueo, null, $identificador, ['paso' => $campo === 'codigo' ? 'verificación en dos pasos' : 'contraseña', 'segundos' => $segundos]);
 
             throw ValidationException::withMessages([
                 $campo => 'Demasiados intentos. Vuelve a intentar en '.ceil($segundos / 60).' minuto(s).',

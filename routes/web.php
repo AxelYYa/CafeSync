@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AsistenciaReporteController;
 use App\Http\Controllers\Admin\EstacionController;
 use App\Http\Controllers\Admin\ModificadorController;
+use App\Http\Controllers\Admin\MonitoreoController;
 use App\Http\Controllers\Admin\ProductoController;
 use App\Http\Controllers\Admin\RecetaAdminController;
 use App\Http\Controllers\Admin\TokenApiController;
@@ -117,6 +118,7 @@ Route::middleware('auth')->group(function () {
         Route::get('productos/{producto}/receta', [RecetaAdminController::class, 'edit'])->name('recetas.edit');
         Route::put('productos/{producto}/receta/{presentacion}', [RecetaAdminController::class, 'update'])->name('recetas.update');
         Route::get('personalizaciones', [ModificadorController::class, 'index'])->name('modificadores.index');
+        Route::get('monitoreo', MonitoreoController::class)->name('monitoreo');
         Route::put('personalizaciones/{grupo}', [ModificadorController::class, 'update'])->name('modificadores.update');
 
         /*

@@ -24,6 +24,7 @@
         ['ruta' => 'admin.asistencias.index', 'activa' => 'admin.asistencias.*', 'icono' => 'reloj', 'texto' => 'Asistencias'],
         ['ruta' => 'admin.reportes.ventas', 'activa' => 'admin.reportes.*', 'icono' => 'reporte', 'texto' => 'Reporte de ventas'],
         ['ruta' => 'admin.usuarios.index', 'activa' => 'admin.usuarios.*', 'icono' => 'usuarios', 'texto' => 'Usuarios'],
+        ['ruta' => 'admin.monitoreo', 'activa' => 'admin.monitoreo', 'icono' => 'reporte', 'texto' => 'Monitoreo'],
         ['ruta' => 'admin.tokens.index', 'activa' => 'admin.tokens.*', 'icono' => 'llave', 'texto' => 'Tokens de pantallas'],
     ], fn (array $enlace) => Route::has($enlace['ruta']))) : [];
 
