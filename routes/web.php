@@ -8,6 +8,7 @@ use App\Http\Controllers\AsistenciaController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RecuperacionPasswordController;
 use App\Http\Controllers\AyudaController;
+use App\Http\Controllers\CajaController;
 use App\Http\Controllers\Cuenta\MfaController;
 use App\Http\Controllers\Cuenta\SeguridadController;
 use App\Http\Controllers\Cuenta\SesionController;
@@ -17,6 +18,7 @@ use App\Http\Controllers\OrdenController;
 use App\Http\Controllers\PosController;
 use App\Http\Controllers\PosOrdenController;
 use App\Http\Controllers\TareaController;
+use App\Http\Controllers\TicketController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/panel');
@@ -68,6 +70,14 @@ Route::middleware('auth')->group(function () {
     Route::post('/pos/orden/{orden}/renglones', [PosOrdenController::class, 'agregar'])->name('pos.orden.renglones.store');
     Route::put('/pos/orden/{orden}/renglones/{detalle}', [PosOrdenController::class, 'actualizarRenglon'])->name('pos.orden.renglones.update');
     Route::delete('/pos/orden/{orden}/renglones/{detalle}', [PosOrdenController::class, 'quitarRenglon'])->name('pos.orden.renglones.destroy');
+    Route::post('/pos/orden/{orden}/cobro', [PosOrdenController::class, 'cobrar'])->name('pos.orden.cobrar');
+    Route::get('/pos/ordenes/{orden}/ticket', [TicketController::class, 'show'])->name('ordenes.ticket');
+
+    Route::get('/caja', [CajaController::class, 'index'])->name('caja.index');
+    Route::post('/caja/apertura', [CajaController::class, 'abrir'])->name('caja.abrir');
+    Route::post('/caja/movimientos', [CajaController::class, 'movimiento'])->name('caja.movimiento');
+    Route::post('/caja/cierre', [CajaController::class, 'cerrar'])->name('caja.cerrar');
+    Route::get('/caja/cortes/{sesion}', [CajaController::class, 'corte'])->name('caja.corte');
     Route::get('/pos/ordenes', [OrdenController::class, 'index'])->name('ordenes.index');
     Route::get('/pos/ordenes/{orden}', [OrdenController::class, 'show'])->name('ordenes.show');
     Route::post('/pos/ordenes/{orden}/entregar', [OrdenController::class, 'entregar'])->name('ordenes.entregar');

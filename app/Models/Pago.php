@@ -16,6 +16,14 @@ class Pago extends Model
 {
     use HasFactory;
 
+    /**
+     * @return BelongsTo<SesionCaja, $this>
+     */
+    public function sesionCaja(): BelongsTo
+    {
+        return $this->belongsTo(SesionCaja::class, 'id_sesion_caja', 'id_sesion_caja');
+    }
+
     protected $table = 'pagos';
 
     protected $primaryKey = 'id_pago';
@@ -23,6 +31,7 @@ class Pago extends Model
     protected $fillable = [
         'id_orden',
         'id_usuario',
+        'id_sesion_caja',
         'metodo',
         'monto',
         'monto_recibido',

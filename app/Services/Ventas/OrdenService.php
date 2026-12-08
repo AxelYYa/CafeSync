@@ -12,12 +12,16 @@ use App\Models\Producto;
 use App\Models\Usuario;
 use App\Services\Inventario\RequerimientosService;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class OrdenService
 {
-    public function __construct(private readonly RequerimientosService $requerimientos) {}
+    public function __construct(
+        private readonly RequerimientosService $requerimientos,
+        private readonly CobroService $cobro,
+    ) {}
 
     /**
      * Guarda la orden con sus renglones y la envía a preparación en una sola transacción.
@@ -91,6 +95,7 @@ class OrdenService
 
     /**
      * Marca como entregada una orden lista. Es un paso previo al cierre de la venta.
+     * Una orden capturada con el POS de orden abierta debe estar cobrada antes de entregarse.
      *
      * @throws ReglaNegocioException
      */
@@ -103,6 +108,12 @@ class OrdenService
                 throw new ReglaNegocioException('Solo se pueden entregar órdenes que ya están listas.');
             }
 
+            $deOrdenAbierta = DetalleOrden::query()->where('id_orden', $orden->id_orden)->whereNotNull('id_presentacion')->exists();
+
+            if ($deOrdenAbierta && $orden->pagada_en === null) {
+                throw new ReglaNegocioException("Cobra la orden {$orden->folio} antes de entregarla.");
+            }
+
             $orden->update(['estado' => EstadoOrden::Entregada]);
 
             return $orden;
@@ -110,18 +121,25 @@ class OrdenService
     }
 
     /**
-     * Cancela una orden que todavía no se cierra. No toca el inventario porque aún no se descuenta.
+     * Cancela una orden que todavía no se cobra ni se cierra. Lo que ya se estaba preparando se registra como merma
+     * (decisión del 2026-12-08); lo demás no toca el inventario. Una orden cobrada solo la revierte el gerente.
      *
      * @throws ReglaNegocioException
      */
-    public function cancelar(Orden $orden, ?string $motivo = null): Orden
+    public function cancelar(Orden $orden, ?string $motivo = null, ?Usuario $usuario = null): Orden
     {
-        return DB::transaction(function () use ($orden, $motivo): Orden {
+        return DB::transaction(function () use ($orden, $motivo, $usuario): Orden {
             $orden = Orden::query()->lockForUpdate()->findOrFail($orden->id_orden);
 
             if (! in_array($orden->estado, EstadoOrden::activos(), true)) {
                 throw new ReglaNegocioException('La orden ya está cerrada o cancelada; una venta cerrada requiere una reversión autorizada por el gerente.');
             }
+
+            if ($orden->pagada_en !== null) {
+                throw new ReglaNegocioException("La orden {$orden->folio} ya se cobró; solo el gerente puede revertirla con reembolso.");
+            }
+
+            $this->cobro->registrarMerma($orden, $usuario ?? Auth::user());
 
             if ($motivo !== null) {
                 $orden->nota = trim(($orden->nota ? $orden->nota."\n" : '').'Cancelación: '.$motivo);
