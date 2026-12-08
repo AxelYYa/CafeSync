@@ -26,6 +26,8 @@ class KdsService
                     ->where('id_estacion', $estacion->id_estacion)
                     ->orderBy('id_detalle_orden'),
                 'detalles.producto:id_producto,nombre',
+                'detalles.modificadores',
+                'detalles.padre:id_detalle_orden,nombre_producto_snapshot,nombre_presentacion_snapshot',
             ])
             ->orderBy('created_at')
             ->orderBy('id_orden')
@@ -33,7 +35,8 @@ class KdsService
     }
 
     /**
-     * Huella del contenido mostrado: cambia cuando entra una orden o cambia el estado de un renglón.
+     * Huella del contenido mostrado: cambia cuando entra, cambia o sale un renglón, cuando cambia su estado y
+     * cuando la orden se cobra.
      *
      * @param  Collection<int, Orden>  $ordenes
      */
@@ -42,6 +45,7 @@ class KdsService
         $firma = $ordenes->map(fn (Orden $orden) => [
             $orden->id_orden,
             $orden->estado->value,
+            $orden->pagada_en?->getTimestamp(),
             $orden->detalles->map(fn ($detalle) => [$detalle->id_detalle_orden, $detalle->estado_preparacion->value])->all(),
         ])->all();
 
