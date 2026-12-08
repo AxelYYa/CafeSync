@@ -1,0 +1,62 @@
+# Liberación de una versión de CaféSync (README §27.11). Al subir un tag vX.Y.Z:
+#   1. ejecuta toda la CI (formato, front, pruebas en SQLite con cobertura y en MySQL);
+#   2. si pasa, publica el Release de GitHub con las notas de esa versión tomadas de CHANGELOG.md y adjunta un
+#      paquete con el código y el front compilado, que sirve para desplegar o para volver a una versión anterior.
+name: Liberación
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  publicar:
+    name: Publicar ${{ github.ref_name }}
+    needs: ci
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Compilar el front
+        run: |
+          npm ci
+          npm run build
+
+      - name: Notas de la versión desde CHANGELOG.md
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v v="$version" '
+            $0 ~ "^## \\[" v "\\]" { dentro = 1; next }
+            dentro && /^## \[/ { exit }
+            dentro { print }
+          ' CHANGELOG.md > notas.md
+          if [ ! -s notas.md ]; then
+            echo "CHANGELOG.md no tiene la sección [$version]; agrégala antes de crear el tag." >&2
+            exit 1
+          fi
+
+      - name: Paquete de la versión
+        run: |
+          git archive --format=tar --prefix=cafesync/ HEAD > cafesync.tar
+          tar --append --file=cafesync.tar --transform 's,^,cafesync/,' public/build
+          gzip -9 cafesync.tar
+          mv cafesync.tar.gz "cafesync-${GITHUB_REF_NAME}.tar.gz"
+
+      - name: Crear el Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "cafesync-${GITHUB_REF_NAME}.tar.gz" \
+            --title "CaféSync ${GITHUB_REF_NAME}" \
+            --notes-file notas.md \
+            --verify-tag
