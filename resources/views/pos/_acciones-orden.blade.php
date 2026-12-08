@@ -13,7 +13,12 @@
         </form>
     @endif
 
-    @if (in_array($estado, EstadoOrden::cerrables(), true))
+    @if (in_array($estado, EstadoOrden::cerrables(), true) && $orden->pagada_en !== null)
+        <form method="POST" action="{{ route('ordenes.cerrar', $orden) }}" data-enviar-una-vez>
+            @csrf
+            <button type="submit" class="btn btn-exito" title="Ya está cobrada; el inventario se descontó al cobrar"><x-icono nombre="check" /> Cerrar venta</button>
+        </form>
+    @elseif (in_array($estado, EstadoOrden::cerrables(), true))
         <form method="POST" action="{{ route('ordenes.cerrar', $orden) }}" class="flex gap-2" data-enviar-una-vez
               data-confirmar="¿Cerrar la venta {{ $orden->folio }}? Se descontarán los ingredientes del inventario.">
             @csrf

@@ -43,6 +43,7 @@
                                         <button type="button"
                                                 data-producto="{{ $producto->id_producto }}"
                                                 data-nombre="{{ $producto->nombre }}"
+                                                data-estacion="{{ $producto->id_estacion }}"
                                                 data-url-personalizar="{{ route('pos.personalizar', $producto) }}"
                                                 @disabled($agotado)
                                                 class="tarjeta flex min-h-36 flex-col gap-2 overflow-hidden p-3 text-left transition hover:border-caramelo-400 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60">
