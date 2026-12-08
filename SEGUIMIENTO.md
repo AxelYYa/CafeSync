@@ -399,6 +399,7 @@ Las pruebas de Twilio usan `tests/Fakes/ClienteHttpTwilioSimulado.php`: el SDK o
 | 2026-12-07 | `migrate:fresh --seed` en MySQL `cafesync_pruebas` con el catálogo nuevo y `db:seed --class=CatalogoSeeder` por segunda vez | Sin errores; CatalogoSeeder 4.5 s. 4 estaciones, 27 categorías, 109 productos, 258 presentaciones, 231 recetas, 825 líneas de receta, 134 insumos, 32 grupos, 143 opciones; 0 presentaciones vendibles sin receta; la segunda ejecución no cambió ningún conteo |
 | 2026-12-07 | `CatalogoSeederTest` | Primera ejecución: 12 de 13 pasan; la de combos falló por cargar una relación de forma diferida en la propia prueba (la aplicación prohíbe la carga diferida). Corregida y agrupada en 6 pruebas para sembrar menos veces: **6/6** (474 aserciones, 8 s) |
 | 2026-12-07 | Suite completa en `feature/catalogo-semilla` | **272 pasan, 0 fallan** (1272 aserciones) en SQLite (75 s) y en MySQL (59 s) |
+| 2026-12-08 | Tras actualizar dependencias (`fix/dependencias-seguridad`): `composer audit`, suite en ambos gestores, `npm run build` | Sin avisos de seguridad; **272 pasan, 0 fallan** en SQLite (91 s) y en MySQL (55 s); compila sin errores |
 | 2026-11-23 | Corrección final de D-20: `probar-flujo-kds.mjs` ×3, `probar-reconexion-kds.mjs`, `medir-kds.mjs --ordenes=5` | 7/7, 7/7, 7/7, 6/6 y p95 666 ms; todos con código 0, sin avisos, 0 perfiles y 0 procesos de Edge de prueba restantes |
 | 2026-11-23 | Con la corrección de D-20: `medir-kds.mjs --ordenes=3` ×3 y `probar-reconexion-kds.mjs --desconexion=3000` | Sin errores ni avisos de limpieza; p95 572, 527 y 749 ms; reconexión 6/6; sin perfiles temporales restantes |
 | 2026-11-23 | `medir-kds.mjs --ordenes=10` con la corrección de D-19; `php artisan test --filter=Kds` | Mediana 528 ms, p95 841 ms; 20 pruebas PHP del KDS pasan. El script terminó con error al borrar el perfil temporal de Edge (`EPERM`) después de medir y cancelar: D-20 |
@@ -521,7 +522,7 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 | D-21 | Alto | `composer run dev` fallaba en Windows: lanzaba `php artisan pail`, que exige la extensión `pcntl` (inexistente en PHP para Windows), y por `--kill-others` se apagaban también el servidor, la cola y Vite. Lo reportó el responsable al preparar las pruebas manuales | **Corregido** (rama `fix/composer-dev-windows`): se quitó Pail del script; verificado: servidor 200, cola y Vite activos, estilos servidos por Vite (200) |
 | D-22 | Medio | La migración de combos falló en MySQL: el nombre automático de una llave foránea (`plantilla_combo_componentes_id_presentacion_predeterminada_foreign`) excede los 64 caracteres permitidos. SQLite no tiene ese límite | **Corregido** (rama `feature/catalogo-modelo-datos`): nombre explícito `combo_componentes_presentacion_foreign` |
 | D-23 | Alto | **Error de proceso del asistente:** tras D-22 se ejecutó `migrate:rollback --step=5` en la base de **desarrollo** sin revisar `migrate:status`; solo se habían aplicado 3 migraciones nuevas, así que se revirtieron también `2026_10_20_000004` y `2026_10_20_000005`. Se vaciaron `asistencias`, `plantillas_tareas`, `asignaciones_tareas`, `recuperaciones_password` y `personal_access_tokens`. Productos, usuarios y órdenes no se afectaron | **Mitigado:** se eliminaron las tablas huérfanas de la migración fallida, se completaron las migraciones y se restauraron los datos de demostración con `TurnosYTareasSeeder` (4 plantillas, 2 turnos). No se pudieron recuperar marcas de asistencia o tokens creados a mano después del último `migrate:fresh --seed`. Medida: las migraciones nuevas se prueban primero en `cafesync_pruebas` y antes de revertir se revisa `migrate:status` |
-| D-18 | Medio | `composer audit` reporta 8 avisos de seguridad en 5 paquetes Symfony que trae Laravel (`http-foundation`, `http-kernel`, `mime`, `routing`, `yaml`); ninguno en `twilio/sdk` | Abierto — actualizar dependencias requiere aprobación (§8.2-9). **2026-12-04:** `composer audit` reporta 33 avisos en 7 paquetes: `laravel/framework` 19 (2 altos), `symfony/http-foundation` 5, `symfony/routing` 3, `symfony/http-kernel` 2, `symfony/mailer` 2, `symfony/mime` 1 y `symfony/yaml` 1 |
+| D-18 | Medio | `composer audit` reporta 8 avisos de seguridad en 5 paquetes Symfony que trae Laravel (`http-foundation`, `http-kernel`, `mime`, `routing`, `yaml`); ninguno en `twilio/sdk` | Abierto — actualizar dependencias requiere aprobación (§8.2-9). **2026-12-04:** `composer audit` reporta 33 avisos en 7 paquetes: `laravel/framework` 19 (2 altos), `symfony/http-foundation` 5, `symfony/routing` 3, `symfony/http-kernel` 2, `symfony/mailer` 2, `symfony/mime` 1 y `symfony/yaml` 1. **Corregido el 2026-12-08** (rama `fix/dependencias-seguridad`, aprobado por el responsable): `composer update laravel/framework "symfony/*" --with-dependencies` dentro de las restricciones de `composer.json` (Laravel 12.70.0 → 12.76.0; Symfony 7.4.x → 7.4.22–7.4.25; 42 paquetes, sin cambios de versión mayor); `composer audit`: sin avisos; 272 pruebas pasan en SQLite y MySQL |
 
 ---
 
@@ -642,7 +643,7 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 | 7 | `push` de `main` y de la rama del Sprint 2 | Copia remota y PR | PR de `feature/base-datos-modelos` y de `feature/autenticacion-seguridad` |
 | 8 | Documento de la rúbrica 3 | Contrastar §4.1 con la rúbrica original | Agregar la rúbrica al repositorio o compartirla |
 | 10 | ¿Qué pasa con los insumos si se cancela una orden **no pagada** cuyos productos ya se prepararon? | El KDS muestra renglones antes del cobro: lo preparado se consume físicamente, pero sin pago no se descuenta | Propuesta: al cancelar una orden abierta con renglones en preparación o listos, registrar sus insumos como merma (salida con motivo «orden no pagada»), y sin descuento si nada se empezó |
-| 9 | Actualizar Symfony por avisos de seguridad (D-18) | Vulnerabilidades conocidas en dependencias | `composer update "symfony/*" --with-dependencies` y volver a correr la suite |
+| 9 | ~~Actualizar Symfony por avisos de seguridad (D-18)~~ | — | **Resuelto** el 2026-12-08: aprobado por el responsable y aplicado (D-18) |
 
 ---
 
@@ -667,7 +668,7 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 | R-16 | Se preparan productos de órdenes que no se pagan | Media | Medio | Insignia *Abierta · sin cobrar* en la comanda | Política de merma (§8.2-10) | Registrar la merma y revisar en reportes | Abierto (Sprint 5A) |
 | R-17 | Errores en el cálculo de precio o consumo por la cantidad de combinaciones de personalización | Media | Alto | Un solo servicio de cálculo (B-52) | Pruebas contra cálculos manuales, incluidos los ejemplos de la especificación | Corregir la receta y revertir el cobro afectado | **Mitigado**: `CalculadoraRenglon` es la única implementación y reproduce los ejemplos ($92, $125) |
 | R-18 | Pérdida de datos por operaciones de migración en la base equivocada | Media | Alto | Probar migraciones nuevas en `cafesync_pruebas`; revisar `migrate:status` antes de revertir | Respaldar la base de desarrollo antes de migraciones grandes (`mysqldump`) | Restaurar con seeders o respaldo | **Materializado** (D-23) y mitigado |
-| R-15 | Dependencias con vulnerabilidades conocidas | Media | Medio | `composer audit` en cada sprint | Actualizar parches de Symfony (D-18) | Revisar avisos y aplicar mitigaciones | Abierto |
+| R-15 | Dependencias con vulnerabilidades conocidas | Media | Medio | `composer audit` en cada sprint | Actualizar parches de Symfony (D-18) | Revisar avisos y aplicar mitigaciones | **Mitigado** el 2026-12-08: `composer audit` sin avisos tras actualizar Laravel y Symfony; se repite la revisión en cada sprint |
 
 ---
 
@@ -729,7 +730,8 @@ Se sigue el GitHub Flow del README §26:
 | `docs/plan-sprint-5a` | docs | Planificación y diseño del Sprint 5A | Integrada en `main` (`530e1c0`) |
 | `feature/catalogo-modelo-datos` | feature | B-51: modelo de datos del catálogo, la personalización y el cobro | Integrada en `main` (`776acea`) |
 | `feature/catalogo-calculo-renglon` | feature | B-52: cálculo de precio, consumo y alérgenos de un renglón | Integrada en `main` (`9978011`) |
-| `feature/catalogo-semilla` | feature | B-53: catálogo de demostración completo, ilustraciones y pruebas | Integrada en `main` |
+| `feature/catalogo-semilla` | feature | B-53: catálogo de demostración completo, ilustraciones y pruebas | Integrada en `main` (`56fb9fc`) |
+| `fix/dependencias-seguridad` | fix | D-18: Laravel y Symfony actualizados por avisos de seguridad | Integrada en `main` |
 
 ### 11.3. Reescritura del historial (2026-11-23)
 
