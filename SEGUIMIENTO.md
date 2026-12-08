@@ -417,7 +417,7 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 | M-05 | MFA con app real | Configurar con Google/Microsoft Authenticator y volver a entrar | Pide el código y lo acepta | Pendiente |
 | M-06 | Alta de usuario | Como gerente, crear un empleado con PIN y entrar con él | Entra y registra asistencia con su PIN | Pendiente |
 | M-07 | Correo en Mailtrap | Abrir la bandeja del sandbox de Mailtrap | Correo «Código para recuperar tu contraseña de CaféSync» para `gerente@cafesync.test` del 2026-11-11; repetir desde «¿Olvidaste tu contraseña?» y completar el cambio con el código | Pendiente |
-| M-08 | SMS y llamada reales | Regenerar la API Key en Twilio, llenar `TWILIO_API_KEY` y `TWILIO_API_SECRET` en `.env`, registrar un teléfono verificado en «Seguridad de la cuenta» y recuperar por SMS y por llamada | Llega el código, se acepta y se cambia la contraseña | **Bloqueado** hasta regenerar la API Key |
+| M-08 | SMS y llamada reales | Regenerar la API Key en Twilio, llenar `TWILIO_API_KEY` y `TWILIO_API_SECRET` en `.env`, registrar un teléfono verificado en «Seguridad de la cuenta» y recuperar por SMS y por llamada | Llega el código, se acepta y se cambia la contraseña | Pendiente: desbloqueada el 2026-12-08 (API Key nueva en `.env`; Twilio Verify respondió a una consulta de solo lectura) |
 
 ---
 
@@ -638,7 +638,7 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 | :---: | :--- | :--- | :--- |
 | 1 | ~~Credenciales de MySQL~~ | — | **Resuelto** el 2026-11-11 |
 | 2 | SMTP productivo | Mailtrap es un sandbox: no entrega a buzones reales | Configurarlo cuando se decida el proveedor (pendiente por indicación del responsable) |
-| 3 | Regenerar la API Key de Twilio | RB-09 y RB-10 bloqueados; la clave anterior se expuso | Crear una API Key nueva, revocar la expuesta y llenar `TWILIO_API_KEY` y `TWILIO_API_SECRET` solo en `.env` |
+| 3 | ~~Regenerar la API Key de Twilio~~ | — | **Resuelto** el 2026-12-08: el responsable creó una API Key nueva; quedó solo en `.env` y la conexión con Twilio Verify se comprobó sin enviar mensajes. Falta M-08 |
 | 4 | ~~Cancelación de órdenes por el empleado (D-09)~~ | — | **Resuelto**: sí puede cancelarlas |
 | 5 | QR para MFA (D-11) | Dependencia nueva | `bacon/bacon-qr-code` o mantener la clave manual |
 | 6 | Acceso de `gh` | PR y protección de `main` | `gh auth login`; un segundo revisor obligatorio no puede cumplirse sin un revisor autorizado |
@@ -663,10 +663,10 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 | R-08 | Alcance mayor que la capacidad | Alta | Alto | Backlog P1/P2 | Solo trabajo del sprint en curso; ampliaciones estimadas y divididas (Sprint 5A/5B) | Aplazar P2 | **Materializado** dos veces (trabajo adelantado; ampliación del catálogo); controlado con §2 y §12 |
 | R-09 | Consultas lentas | Baja/Media | Alto | Índices | Carga ansiosa | Optimizar | Sin medición |
 | R-10 | Asistencias o tareas no se guardan | Media | Medio | Transacciones | Pruebas de persistencia | Corregir | **Mitigado y probado** |
-| R-11 | Proveedores externos no disponibles | Alta | Alto | Canales «no disponibles» sin credenciales | Fakes en pruebas; Mailtrap para correo | Declarar BLOQUEADO | Correo mitigado con Mailtrap; SMS y llamada abiertos hasta regenerar la API Key |
+| R-11 | Proveedores externos no disponibles | Alta | Alto | Canales «no disponibles» sin credenciales | Fakes en pruebas; Mailtrap para correo | Declarar BLOQUEADO | Correo mitigado con Mailtrap; SMS y llamada con credenciales válidas desde el 2026-12-08 (falta M-08) |
 | R-12 | SQLite distinto de MySQL | Alta | Medio | Migraciones sin SQL de un motor | Suite también en MySQL | Pruebas críticas en MySQL antes de la entrega | **Materializado y mitigado**: D-17 solo aparecía en MySQL; la suite se ejecuta en ambos |
 | R-13 | Pérdida del trabajo sin commitear | Media | Alto | Commits frecuentes | Todo commiteado | `push` | Mitigado; falta `push` |
-| R-14 | Exposición de credenciales | Media | Alto | Secretos solo en `.env` (ignorado por Git); revisión del historial antes de publicar | Regenerar claves expuestas (Twilio) | Revocar y rotar | Abierto: la API Key de Twilio debe regenerarse; el historial de Git no contiene secretos (verificado el 2026-11-11) |
+| R-14 | Exposición de credenciales | Media | Alto | Secretos solo en `.env` (ignorado por Git); revisión del historial antes de publicar | Regenerar claves expuestas (Twilio) | Revocar y rotar | Mitigado el 2026-12-08: API Key de Twilio regenerada y guardada solo en `.env`; el Auth Token no se guarda en el proyecto. Las credenciales nuevas se compartieron en la conversación con el asistente: conviene rotarlas si esa conversación se comparte |
 | R-16 | Se preparan productos de órdenes que no se pagan | Media | Medio | Insignia *Abierta · sin cobrar* en la comanda; cobro en la misma pantalla de captura | Política de merma decidida el 2026-12-08 (§8.1) | Registrar la merma y revisar en reportes | Abierto hasta implementar la merma en B-55 |
 | R-17 | Errores en el cálculo de precio o consumo por la cantidad de combinaciones de personalización | Media | Alto | Un solo servicio de cálculo (B-52) | Pruebas contra cálculos manuales, incluidos los ejemplos de la especificación | Corregir la receta y revertir el cobro afectado | **Mitigado**: `CalculadoraRenglon` es la única implementación y reproduce los ejemplos ($92, $125) |
 | R-18 | Pérdida de datos por operaciones de migración en la base equivocada | Media | Alto | Probar migraciones nuevas en `cafesync_pruebas`; revisar `migrate:status` antes de revertir | Respaldar la base de desarrollo antes de migraciones grandes (`mysqldump`) | Restaurar con seeders o respaldo | **Materializado** (D-23) y mitigado |
@@ -699,6 +699,7 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 | 2026-12-04 | A petición del responsable: informe del expediente (`Documents/CafeSync-Expediente/INFORME_FINAL_CAFESYNC.md`, fuera del repositorio) con 14 capturas reales, suite ejecutada en ambos gestores y `composer audit`. Sin cambios de código. | Informe entregado; D-18 actualizado (33 avisos). | Continuar el Sprint 5A |
 | 2026-12-07 | Rama `feature/catalogo-semilla` (B-53): semillas del catálogo completo, ilustraciones SVG, enum de ilustraciones, receta activa por presentación predeterminada, 7 pruebas nuevas. Respaldo JSON de la base de desarrollo en `storage/app/respaldos/`. | 272/272 en SQLite y MySQL; semilla idempotente verificada en MySQL. La regeneración de la base de desarrollo queda para el responsable. | B-54 POS con orden abierta y personalización (rama `feature/pos-orden-abierta`) |
 | 2026-12-08 | El responsable regeneró la base de desarrollo (109 productos verificados), confirmó que `main` ya estaba publicado en GitHub, aprobó actualizar dependencias y decidió: cobro en el mismo panel del POS al terminar la captura, y merma para lo ya preparado de órdenes canceladas sin pagar. Ramas `fix/dependencias-seguridad` (D-18 corregido, `composer audit` sin avisos) y `docs/decision-cobro-en-pos`. | 272/272 en SQLite y MySQL tras la actualización. Se entregaron al responsable los pasos de M-01 a M-08 y de la regeneración de la API Key de Twilio. | B-54 POS con orden abierta y personalización |
+| 2026-12-08 | El responsable regeneró la API Key de Twilio. Se guardó solo en `.env` (sin el Auth Token) y una consulta de solo lectura al servicio Verify respondió correctamente («CafeSync-Verification», código de 6 dígitos), sin enviar SMS ni llamadas. | M-08 desbloqueada; RB-09 y RB-10 esperan la prueba real del responsable. | M-01 a M-08 por el responsable; B-54 |
 
 ---
 
@@ -735,7 +736,8 @@ Se sigue el GitHub Flow del README §26:
 | `feature/catalogo-calculo-renglon` | feature | B-52: cálculo de precio, consumo y alérgenos de un renglón | Integrada en `main` (`9978011`) |
 | `feature/catalogo-semilla` | feature | B-53: catálogo de demostración completo, ilustraciones y pruebas | Integrada en `main` (`56fb9fc`) |
 | `fix/dependencias-seguridad` | fix | D-18: Laravel y Symfony actualizados por avisos de seguridad | Integrada en `main` (`c3b8eff`) |
-| `docs/decision-cobro-en-pos` | docs | Decisiones del 2026-12-08: cobro en el mismo panel del POS y merma de lo preparado sin pagar | Integrada en `main` |
+| `docs/decision-cobro-en-pos` | docs | Decisiones del 2026-12-08: cobro en el mismo panel del POS y merma de lo preparado sin pagar | Integrada en `main` (`00cd4b8`) |
+| `docs/twilio-api-key` | docs | API Key de Twilio regenerada: M-08 desbloqueada | Integrada en `main` |
 
 ### 11.3. Reescritura del historial (2026-11-23)
 
