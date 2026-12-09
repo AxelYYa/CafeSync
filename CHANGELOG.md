@@ -6,6 +6,10 @@ Las etiquetas `v0.1.0`, `v0.2.0` y `v0.4.0` se crearon el 2026-12-08 sobre los m
 
 ## [Sin publicar]
 
+### Agregado
+
+- Despliegue de la versión 0.6.0 en producción (Hetzner Cloud, https://178.156.202.185) con HTTPS de Let's Encrypt, programador de tareas y respaldos nocturnos (README §27.12).
+
 ## [0.6.0] - 2026-12-08
 
 Sprints 5B (inventario, tareas y reportes) y 6 (validación y cierre).

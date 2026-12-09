@@ -17,7 +17,7 @@
 > **Estado del documento:** especificación y planificación técnica. Las funciones, diagramas y tablas descritos aquí representan el diseño previsto; no deben considerarse implementados o probados hasta que exista evidencia del desarrollo.
 
 > [!TIP]
-> **Estado de implementación (8 de diciembre de 2026, versión 0.6.0):** todos los sprints cerrados: 2 (*Acceso y POS*), 3-4 (*KDS*), 5A (*Catálogo, personalización y cobro*), 5B (*Inventario, tareas y reportes*) y 6 (*Validación y cierre*). De los Sprints 5B y 6: administración de ingredientes y movimientos de inventario con alertas, plantillas y asignación de tareas con repetición diaria, reporte de operación (inventario y tiempos de preparación) y reporte de ventas con exportación a CSV (§11.9). Del Sprint 5A: catálogo de demostración de 109 productos (§5.5), POS con orden abierta y personalización (§11.6), cobro en el mismo panel, ticket imprimible o en PDF y apertura y cierre de caja (§11.7), comanda detallada en el KDS (§11.7) y administración del catálogo (§11.8). Entrega de calidad de la Unidad 4: respaldos automáticos (§27.9), integración continua con cobertura de pruebas de 93.7 % (§27.10), proceso de liberación con versiones etiquetadas y [`CHANGELOG.md`](CHANGELOG.md) (§27.11), bitácora de seguridad y pantalla de monitoreo (§28.6) y [manual de usuario](MANUAL_USUARIO.md). Hay **340 pruebas automatizadas que pasan en SQLite y en MySQL** (en MySQL se omite una que no puede ejecutarse dentro de una transacción), más pruebas en navegador real: venta del POS al KDS, acceso y recuperación de contraseña, tiempo de actualización del KDS (§24.5), falla de red y flujo de preparación. El correo se prueba con el sandbox SMTP de Mailtrap y el SMS con Twilio Verify; ambos se usan para recuperar la contraseña y para la verificación en dos pasos (§28.4). La recuperación por llamada telefónica se retiró por decisión del responsable (§28.5). El despliegue en un servidor quedó fuera del alcance por decisión del responsable; la guía, la estrategia y el plan de reversión están listos en §27.11. El avance real, el plan y los casos de prueba, los defectos, los riesgos y los pendientes se registran en [`SEGUIMIENTO.md`](SEGUIMIENTO.md). Secciones agregadas durante la implementación: §5.4, §5.5, §11.4, §11.5, §11.6, §11.7, §11.8, §11.9, §13.6, §17.2, §19.4, §23.16, §23.17, §24.5, §26.4, §27.7, §27.8, §27.9, §27.10, §27.11, §28.4, §28.5 y §28.6.
+> **Estado de implementación (8 de diciembre de 2026, versión 0.6.0):** todos los sprints cerrados: 2 (*Acceso y POS*), 3-4 (*KDS*), 5A (*Catálogo, personalización y cobro*), 5B (*Inventario, tareas y reportes*) y 6 (*Validación y cierre*). De los Sprints 5B y 6: administración de ingredientes y movimientos de inventario con alertas, plantillas y asignación de tareas con repetición diaria, reporte de operación (inventario y tiempos de preparación) y reporte de ventas con exportación a CSV (§11.9). Del Sprint 5A: catálogo de demostración de 109 productos (§5.5), POS con orden abierta y personalización (§11.6), cobro en el mismo panel, ticket imprimible o en PDF y apertura y cierre de caja (§11.7), comanda detallada en el KDS (§11.7) y administración del catálogo (§11.8). Entrega de calidad de la Unidad 4: respaldos automáticos (§27.9), integración continua con cobertura de pruebas de 93.7 % (§27.10), proceso de liberación con versiones etiquetadas y [`CHANGELOG.md`](CHANGELOG.md) (§27.11), bitácora de seguridad y pantalla de monitoreo (§28.6) y [manual de usuario](MANUAL_USUARIO.md). Hay **340 pruebas automatizadas que pasan en SQLite y en MySQL** (en MySQL se omite una que no puede ejecutarse dentro de una transacción), más pruebas en navegador real: venta del POS al KDS, acceso y recuperación de contraseña, tiempo de actualización del KDS (§24.5), falla de red y flujo de preparación. El correo se prueba con el sandbox SMTP de Mailtrap y el SMS con Twilio Verify; ambos se usan para recuperar la contraseña y para la verificación en dos pasos (§28.4). La recuperación por llamada telefónica se retiró por decisión del responsable (§28.5). **Desplegado en producción** en Hetzner Cloud: **https://178.156.202.185** (§27.12). El avance real, el plan y los casos de prueba, los defectos, los riesgos y los pendientes se registran en [`SEGUIMIENTO.md`](SEGUIMIENTO.md). Secciones agregadas durante la implementación: §5.4, §5.5, §11.4, §11.5, §11.6, §11.7, §11.8, §11.9, §13.6, §17.2, §19.4, §23.16, §23.17, §24.5, §26.4, §27.7, §27.8, §27.9, §27.10, §27.11, §27.12, §28.4, §28.5 y §28.6.
 
 | Ficha del proyecto | Información |
 | :--- | :--- |
@@ -1947,7 +1947,7 @@ Conviene copiar los respaldos a otro lugar (por ejemplo, una carpeta sincronizad
 
 ### 27.10. Integración continua (GitHub Actions)
 
-`.github/workflows/ci.yml` se ejecuta en cada `push` o pull request a `main` (y a mano desde la pestaña *Actions*): instala dependencias, revisa el formato con Pint, compila el front y ejecuta toda la suite en SQLite y en MySQL 8. El resultado aparece en GitHub junto a cada commit. La entrega continua la hace `release.yml` (§27.11): cada versión etiquetada se prueba y se publica como Release con su paquete instalable. El despliegue automático a un servidor quedó fuera del alcance por decisión del responsable.
+`.github/workflows/ci.yml` se ejecuta en cada `push` o pull request a `main` (y a mano desde la pestaña *Actions*): instala dependencias, revisa el formato con Pint, compila el front y ejecuta toda la suite en SQLite y en MySQL 8. El resultado aparece en GitHub junto a cada commit. La entrega continua la hace `release.yml` (§27.11): cada versión etiquetada se prueba y se publica como Release con su paquete instalable. El despliegue en el servidor de producción se hace a mano con los pasos de §27.12.
 
 **Cobertura de pruebas.** El job de SQLite mide la cobertura de `app/` con pcov y la publica de dos formas: el porcentaje por archivo y el total en el resumen de la ejecución (pestaña *Actions* → ejecución → *Summary*) y el reporte HTML navegable como artefacto `reporte-cobertura` (30 días). La ejecución **falla si la cobertura total baja del 85 %**; la primera medición, del 2026-12-08, fue **90.4 %**, y con los Sprints 5B y 6 (versión 0.6.0) subió a **93.7 %**. El mínimo queda por debajo de lo medido para que una variación pequeña no bloquee la CI, pero sí una caída real. Localmente se puede medir instalando pcov o Xdebug en PHP y ejecutando `php artisan test --coverage --min=85` (el PHP de XAMPP no trae ninguno de los dos).
 
@@ -1983,7 +1983,7 @@ git push origin v0.5.0
 
 **Qué hace la liberación automática** (`.github/workflows/release.yml`). Al recibir una etiqueta `vX.Y.Z` vuelve a ejecutar toda la CI sobre ese commit (formato, front, pruebas en SQLite con el mínimo de cobertura y en MySQL); si pasa, compila el front, toma de `CHANGELOG.md` la sección de esa versión (si falta, la liberación falla) y publica el Release con un paquete que contiene el código de la etiqueta y `public/build`. El paquete no incluye `vendor/`, `node_modules/` ni `.env`, ni lo que `.gitattributes` marca con `export-ignore` (`.github/`). El paquete de `v0.5.0` tampoco trae `CHANGELOG.md`, que la plantilla de Laravel excluía (D-30); sus notas están en el Release y las versiones siguientes ya lo incluyen. Las versiones anteriores al proceso (`v0.1.0` a `v0.4.0`) se publicaron con sus notas pero sin paquete, porque esos commits no tienen el flujo de liberación; GitHub ofrece de todos modos el código fuente de cada etiqueta.
 
-**Estrategia de despliegue.** El despliegue en un servidor quedó fuera del alcance de la entrega por decisión del responsable; estos son los pasos para hacerlo cuando exista el servidor. Antes del primer despliegue, el `.env` del servidor debe tener `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` con `https://`, `SESSION_SECURE_COOKIE=true` y `SESSION_ENCRYPT=true`, y las credenciales de MySQL, correo y Twilio del entorno.
+**Estrategia de despliegue** (para cada versión nueva; el servidor y el primer despliegue están en §27.12). Antes del primer despliegue, el `.env` del servidor debe tener `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` con `https://`, `SESSION_SECURE_COOKIE=true` y `SESSION_ENCRYPT=true`, y las credenciales de MySQL, correo y Twilio del entorno.
 
 1. Respaldar la base: `php artisan cafesync:respaldar` y anotar el nombre del archivo.
 2. Poner la aplicación en mantenimiento: `php artisan down`.
@@ -2001,6 +2001,35 @@ git push origin v0.5.0
 | La base quedó dañada o el `rollback` falla | `php artisan cafesync:restaurar storage/app/respaldos/<respaldo del paso 1> --force` y desplegar el paquete anterior. Se pierden los movimientos hechos después del respaldo, que deben capturarse de nuevo. |
 
 Después de revertir se repite la verificación del paso 6, se registra el defecto en `SEGUIMIENTO.md` §6 y la corrección sale como una versión de parche (por ejemplo, de `v0.5.0` a `v0.5.1`).
+
+### 27.12. Despliegue en producción (Hetzner Cloud, 8 de diciembre de 2026)
+
+| Elemento | Valor |
+| :--- | :--- |
+| Dirección | **https://178.156.202.185** (sin dominio; certificado de Let's Encrypt válido para la IP) |
+| Servidor | Hetzner Cloud CPX11: 2 vCPU, 2 GB de RAM, 40 GB SSD y 2 GB de swap; Ubuntu 26.04 LTS |
+| Software | Nginx 1.28, PHP 8.5.4 con PHP-FPM, MySQL 8.4 y Composer 2.9 |
+| Versión | `v0.6.0`, instalada desde el paquete del Release (mismo SHA-256 que el publicado) |
+| Ruta | `/var/www/cafesync` (raíz web `public/`) |
+
+Pasos que se siguieron:
+
+1. Descargar el paquete del Release en el servidor y comprobar su SHA-256.
+2. `composer install --no-dev --optimize-autoloader`: las dependencias del `composer.lock` aceptan PHP 8.5 (`composer check-platform-reqs`) y Laravel arranca sin avisos de obsolescencia.
+3. Crear la base `cafesync` (utf8mb4) y un usuario de MySQL con permisos solo sobre ella.
+4. `.env` de producción con permisos 640: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://178.156.202.185`, `SESSION_SECURE_COOKIE=true`, `SESSION_ENCRYPT=true`, `LOG_LEVEL=info` y `QUEUE_CONNECTION=sync` (CaféSync no encola trabajos). La clave de la aplicación y la contraseña de la base se generaron en el servidor; el correo (sandbox de Mailtrap) y Twilio usan las credenciales del entorno de desarrollo. Ningún secreto se guarda en el repositorio.
+5. Permisos: el código pertenece a `axel` con grupo `www-data`; `storage/` y `bootstrap/cache/` pertenecen a `www-data`. Artisan se ejecuta como `www-data` (`sudo -u www-data php artisan …`) para que los logs y las cachés tengan el dueño correcto.
+6. `migrate --force`, `db:seed --force` (catálogo completo y cuentas de demostración del manual), `storage:link` y `optimize`.
+7. Nginx: sitio `/etc/nginx/sites-available/cafesync` como sitio por omisión (se desactivó la página de bienvenida de Ubuntu), `fastcgi_pass unix:/run/php/php8.5-fpm.sock`, `client_max_body_size 10M` y `upload_max_filesize` de 8 MB solo para este sitio, porque las fotos de producto llegan a 2 MB. HTTP redirige a HTTPS, salvo la validación de Let's Encrypt.
+8. HTTPS: `acme.sh` con Let's Encrypt y el perfil `shortlived`, que es el que permite certificados para una dirección IP (duran unos 6 días). El certificado se instaló en `/etc/ssl/cafesync/` con recarga de Nginx; el cron diario de `acme.sh` lo renueva a los 3 días.
+9. Programador de Laravel: `/etc/cron.d/cafesync` ejecuta `schedule:run` cada minuto como `www-data` (respaldo a las 23:30 y depuración de la bitácora a medianoche).
+10. Firewall (UFW, ya activo): puertos 22, 80 y 443 en IPv4 e IPv6.
+
+**Verificación (2026-12-08):** `/up` responde 200 con TLS válido y HTTP redirige a HTTPS; las 27 pantallas GET responden 200 con sesión de gerente; la exportación CSV funciona; `probar-acceso.mjs` (14/14) y `probar-flujo-pos.mjs` (10/10) pasan en Edge real contra el servidor; «Monitoreo» muestra `CaféSync 0.6.0` con la base conectada y la bitácora de seguridad registra los eventos de producción.
+
+**Cuentas:** las de demostración del manual (`MANUAL_USUARIO.md` §2), con su contraseña pública, por decisión del responsable para la revisión del proyecto.
+
+**Versiones nuevas:** se aplica la estrategia de §27.11 sobre `/var/www/cafesync`, ejecutando Artisan como `www-data`. El paquete de `v0.6.0` se conserva en el servidor para el plan de reversión.
 
 ## 28. Seguridad e integridad de datos
 
