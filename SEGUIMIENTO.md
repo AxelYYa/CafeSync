@@ -232,7 +232,7 @@ Al iniciar el Sprint 2 el repositorio ya tenía, sin commitear, la lógica de ne
 | 6. Pruebas | `ReportesTest`: resumen por canal y producto contra cálculo manual (CP-15), exportación CSV con encabezado y totales, periodo vacío, rol y periodo inválido. Suite: **340 pasan** en SQLite y **339 + 1 omitida** en MySQL; 47 unitarias (§4.7). |
 | 7. Problemas y solución | Sin defectos nuevos. |
 | 8. Pendientes | Ninguno dentro del alcance. Fuera del alcance por decisión del responsable: despliegue (B-64), repetición de CP-07 y CP-14 en red local (B-24), protección de `main` (B-31), SMTP productivo, la revisión visual M-09 (cubierta por `CatalogoAdminTest`), la prueba en una pantalla táctil física y la prueba con usuarios reales. |
-| 9. Evidencia | Merge `b594c67` (reportes); rama `docs/cierre-sprints-5b-y-6`; §4.5 (CP-15 a CP-38) y §4.7. |
+| 9. Evidencia | Merges `b594c67` (reportes) y `503edbd` (documentación de cierre); CI `48208203642` en verde con cobertura de **93.7 %**; Release **CaféSync v0.6.0** publicado por el flujo «Liberación» `48208715190`; §4.5 (CP-15 a CP-38) y §4.7. |
 | 10. Conclusión | **Cerrado.** Todas las tarjetas del backlog están terminadas o cerradas por decisión del responsable (§7); la suite completa pasa en SQLite y en MySQL. |
 
 ### 3.9. Plantilla para los siguientes sprints
@@ -523,6 +523,8 @@ Cada caso indica su tipo (U = unitaria, I = integración, E2E = navegador real, 
 | 2026-12-08 | Suite completa en `docs/seguimiento-unidad-4` (SQLite, MySQL y solo unitarias) | **320 pasan** en SQLite (1672 aserciones); **319 pasan y 1 se omite** en MySQL (1666 aserciones; la omitida es la restauración de `RespaldoTest`, §4.4); **47 unitarias** pasan (72 aserciones) |
 | 2026-12-08 | `composer audit` y `npm audit --omit=dev` | Sin avisos de seguridad en ambos |
 | 2026-12-08 | Pruebas nuevas de los Sprints 5B y 6 en sus ramas (`InventarioAdminTest`, `TareasAdminTest`, `ReportesTest`, `PosCobroTest` + `OrdenControllerTest`) | 8/8, 6/6, 5/5 y 18/18 en SQLite |
+| 2026-12-08 | CI `48208203642` en `main` (`503edbd`), antes de crear la etiqueta (README §27.11) | Verde en SQLite y MySQL; cobertura de `app/` **93.7 %** (mínimo 85 %) |
+| 2026-12-08 | Liberación `v0.6.0`: etiqueta sobre `503edbd`; flujo «Liberación» `48208715190` | Verde: CI en SQLite y MySQL y publicación. Release **CaféSync v0.6.0** marcado como *Latest* con las notas de `CHANGELOG.md` y el paquete `cafesync-v0.6.0.tar.gz` (491 KB, 558 entradas: incluye `CHANGELOG.md` —D-30 verificado— y `public/build`; sin `.env`, `vendor/` ni `node_modules/`) |
 | 2026-12-08 | Tiempo de respuesta de 10 pantallas principales (RNF-10): 6 peticiones GET internas por pantalla con sesión de gerente sobre MySQL `cafesync` (109 productos, 134 insumos, 15 órdenes); se descarta la primera | Todas 200. Medianas: panel 19 ms, POS 76 ms (15 consultas), órdenes 19 ms, KDS 15 ms, ingredientes 18 ms, inventario 24 ms, asignaciones 16 ms, reporte de ventas 18 ms, reporte de operación 17 ms, productos 23 ms; máximo 81 ms (POS) |
 | 2026-12-08 | Suite completa en `main` (`ee0f659`) al cierre de los Sprints 5B y 6 (SQLite, MySQL y solo unitarias) | **340 pasan** en SQLite (1790 aserciones, 83 s); **339 pasan y 1 se omite** en MySQL (1784 aserciones, 187 s; la omitida es la restauración de `RespaldoTest`); **47 unitarias** (72 aserciones). 0 fallan |
 | 2026-12-08 | CI `48181835051` en `main` (`5111500`) con `--min=85` | Verde: SQLite con cobertura **90.4 %** (2 min 36 s) y MySQL (3 min 9 s) |
@@ -638,14 +640,14 @@ Relación de cada criterio de la rúbrica con el lugar donde se cumple, para rev
 | Criterio | Estado | Dónde está | Pendiente |
 | :--- | :--- | :--- | :--- |
 | Plan de pruebas | **CUMPLIDO** | §4.0 (objetivo, alcance, criterios de aceptación y suspensión, herramientas, entornos, responsables, calendario), §4.1 (tipos) y §4.2 (cómo ejecutarlas) | — |
-| Pruebas unitarias | **CUMPLIDO** | `tests/Unit` (47, inventario en §4.3); cobertura de `app/` de 90.4 % en el resumen de cada ejecución de la CI y reporte HTML descargable (README §27.10) | — |
+| Pruebas unitarias | **CUMPLIDO** | `tests/Unit` (47, inventario en §4.3); cobertura de `app/` de 93.7 % (CI `48208203642`) en el resumen de cada ejecución de la CI y reporte HTML descargable (README §27.10) | — |
 | Pruebas de integración | **CUMPLIDO** | `tests/Feature` (293, inventario en §4.4): controladores HTTP con vistas, servicios y base de datos real, en SQLite y en MySQL; flujos completos de orden, cobro, caja, inventario, tareas y reportes | — |
 | Pruebas funcionales / E2E | **CUMPLIDO** | `tests/Rendimiento`: `probar-acceso.mjs` (autenticación, rutas seguras, recuperación de contraseña), `probar-flujo-pos.mjs`, `probar-flujo-kds.mjs`, `probar-reconexion-kds.mjs` y `medir-kds.mjs`; resultados en §4.7 | — |
 | Pruebas de seguridad | **CUMPLIDO** | §4.6 (RB-01 a RB-12 y fila de la Unidad 4): autenticación, MFA, autorización, rutas protegidas, CSRF, XSS, encabezados, tokens con permisos y vencimiento, bloqueo por intentos; `composer audit` y `npm audit` | `SESSION_SECURE_COOKIE` y HTTPS se aplican al desplegar; el despliegue quedó fuera del alcance por decisión del responsable |
 | Documentación de casos de prueba | **CUMPLIDO** | §4.5: CP-01 a CP-38 con ID, caso, tipo, precondiciones, pasos, prueba automatizada, esperado, obtenido, estado y fecha | — |
 | Registro y gestión de defectos | **CUMPLIDO** | §6: D-01 a D-30 con severidad, descripción, pasos para reproducir, estado y resolución (rama o commit y prueba); ninguno abierto | — |
 | CI/CD o automatización de pruebas | **CUMPLIDO** | `.github/workflows/ci.yml` (formato, front, suite en SQLite con cobertura y en MySQL en cada `push`) y `release.yml` (entrega continua: al etiquetar una versión ejecuta la CI y publica el Release con su paquete); ejecuciones en la pestaña *Actions* de GitHub (§4.7) | El despliegue automático a un servidor quedó fuera del alcance por decisión del responsable |
-| Proceso de liberación (release) | **CUMPLIDO** | README §27.11 (versionado semántico, lista de verificación, liberación automática, estrategia de despliegue y plan de reversión), `CHANGELOG.md`, etiquetas `vX.Y.Z` y Releases de GitHub (`v0.1.0`, `v0.2.0`, `v0.4.0` y `v0.5.0` publicados el 2026-12-08; §4.7) | — |
+| Proceso de liberación (release) | **CUMPLIDO** | README §27.11 (versionado semántico, lista de verificación, liberación automática, estrategia de despliegue y plan de reversión), `CHANGELOG.md`, etiquetas `vX.Y.Z` y Releases de GitHub (`v0.1.0`, `v0.2.0`, `v0.4.0`, `v0.5.0` y `v0.6.0` publicados el 2026-12-08; §4.7) | — |
 | Despliegue en producción / entorno final | **FUERA DEL ALCANCE** por decisión del responsable (2026-12-08) | No se desplegó en un servidor. Queda preparado: guía, estrategia de despliegue, variables de producción y plan de reversión en README §27.11, y el paquete instalable de cada versión en los Releases de GitHub | — |
 | Monitoreo y logging | **CUMPLIDO** en el entorno local | Bitácora de seguridad, logs diarios, pantalla «Monitoreo» y `/up` (README §28.6, `MonitoreoTest`, CP-34) | Verlo en producción depende del despliegue, que quedó fuera del alcance por decisión del responsable |
 | Documentación de usuario / manual | **CUMPLIDO** | `MANUAL_USUARIO.md`: uso por pantalla, credenciales de prueba y flujos principales | — |
@@ -922,6 +924,7 @@ El responsable indicó cerrar los sprints restantes dejando fuera el despliegue 
 | 2026-12-08 | Liberación: con la CI de `main` en verde se crearon las etiquetas `v0.1.0`, `v0.2.0`, `v0.4.0` y `v0.5.0`; el flujo «Liberación» publicó `v0.5.0` con su paquete y los otros tres Releases se publicaron con sus notas. Al revisar el paquete se encontró D-30, corregido en la rama `docs/registro-liberacion-v0.5.0` | Release `v0.5.0` en GitHub |
 | 2026-12-08 | Sprint 5B: ramas `feature/inventario-administracion` (B-38), `feature/tareas-asignacion` (B-39, B-30), `feature/reportes` (B-63 y el reporte de ventas del Sprint 6) y `fix/revertir-orden-cobrada` (B-72, D-29). El responsable indicó cerrar los sprints restantes dejando fuera el despliegue | 340 pasan en SQLite; 339 + 1 omitida en MySQL; 47 unitarias |
 | 2026-12-08 | Sprint 6: rama `docs/cierre-sprints-5b-y-6`: registro de los Sprints 5B y 6, CP-11, CP-12 y CP-15 aprobados, CP-35 a CP-38, matrices de la rúbrica, riesgos, manual, README y `CHANGELOG.md` (0.6.0) | Todos los sprints cerrados; ninguna tarjeta pendiente |
+| 2026-12-08 | Publicación de `main`, CI `48208203642` (cobertura 93.7 %) y liberación de `v0.6.0` (flujo `48208715190`); paquete revisado | Release `v0.6.0` en GitHub |
 
 ---
 
@@ -980,7 +983,8 @@ Se sigue el GitHub Flow del README §26:
 | `feature/tareas-asignacion` | feature | B-39 y B-30 plantillas, asignación y repetición diaria de tareas | Integrada en `main` (`205f5ca`) |
 | `feature/reportes` | feature | B-63 reporte de operación y B-29 reporte de ventas con CSV | Integrada en `main` (`b594c67`) |
 | `fix/revertir-orden-cobrada` | fix | B-72 / D-29 reversión de órdenes cobradas sin cerrar | Integrada en `main` (`ee0f659`) |
-| `docs/cierre-sprints-5b-y-6` | docs | Cierre de los Sprints 5B y 6: tablero, casos, matrices, manual, README y `CHANGELOG.md` (0.6.0) | Integrada en `main` |
+| `docs/cierre-sprints-5b-y-6` | docs | Cierre de los Sprints 5B y 6: tablero, casos, matrices, manual, README y `CHANGELOG.md` (0.6.0) | Integrada en `main` (`503edbd`) |
+| `docs/registro-liberacion-v0.6.0` | docs | Evidencia de la CI y de la liberación de `v0.6.0` | Integrada en `main` |
 
 ### 11.3. Reescritura del historial (2026-11-23)
 
