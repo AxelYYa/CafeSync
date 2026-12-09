@@ -76,13 +76,18 @@
                 </ol>
             </section>
 
-            @if ($orden->estaCerrada())
+            @if ($orden->estaCerrada() || ($orden->pagada_en !== null && $orden->estado !== \App\Enums\EstadoOrden::Cancelada))
                 <section class="tarjeta p-5" aria-labelledby="titulo-cierre">
-                    <h2 id="titulo-cierre" class="font-bold">Venta cerrada</h2>
-                    <p class="mt-1 text-sm text-espresso-600">{{ $orden->cerrada_en->format('d/m/Y H:i') }} · {{ ucfirst($orden->metodo_pago_registrado ?? 'sin método registrado') }}</p>
+                    @if ($orden->estaCerrada())
+                        <h2 id="titulo-cierre" class="font-bold">Venta cerrada</h2>
+                        <p class="mt-1 text-sm text-espresso-600">{{ $orden->cerrada_en->format('d/m/Y H:i') }} · {{ ucfirst($orden->metodo_pago_registrado ?? 'sin método registrado') }}</p>
+                    @else
+                        <h2 id="titulo-cierre" class="font-bold">Orden cobrada</h2>
+                        <p class="mt-1 text-sm text-espresso-600">{{ $orden->pagada_en->format('d/m/Y H:i') }} · {{ $orden->pago?->metodo->etiqueta() }}. Aún no se cierra; si el cliente ya no la quiere, el gerente puede revertirla con reembolso.</p>
+                    @endif
                     @if (auth()->user()->esGerente())
                         <form method="POST" action="{{ route('ordenes.revertir', $orden) }}" class="mt-4 flex flex-col gap-3" data-enviar-una-vez
-                              data-confirmar="¿Revertir la venta? Los ingredientes regresarán al inventario y la orden quedará cancelada.">
+                              data-confirmar="¿Revertir la venta? Se reembolsa el pago, los ingredientes regresan al inventario y la orden queda cancelada.">
                             @csrf
                             <div>
                                 <label for="motivo" class="etiqueta">Motivo de la reversión</label>

@@ -48,6 +48,7 @@ class OrdenController extends Controller
     {
         $orden->load([
             'usuario:id_usuario,nombre',
+            'pago',
             'detalles.estacion:id_estacion,nombre',
             'historial.usuario:id_usuario,nombre',
             'detalles.movimientos.ingrediente:id_ingrediente,nombre,unidad_medida',
