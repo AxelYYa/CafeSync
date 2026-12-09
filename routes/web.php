@@ -2,8 +2,10 @@
 
 use App\Http\Controllers\Admin\AsistenciaReporteController;
 use App\Http\Controllers\Admin\EstacionController;
+use App\Http\Controllers\Admin\IngredienteController;
 use App\Http\Controllers\Admin\ModificadorController;
 use App\Http\Controllers\Admin\MonitoreoController;
+use App\Http\Controllers\Admin\MovimientoInventarioController;
 use App\Http\Controllers\Admin\ProductoController;
 use App\Http\Controllers\Admin\RecetaAdminController;
 use App\Http\Controllers\Admin\TokenApiController;
@@ -121,14 +123,16 @@ Route::middleware('auth')->group(function () {
         Route::get('monitoreo', MonitoreoController::class)->name('monitoreo');
         Route::put('personalizaciones/{grupo}', [ModificadorController::class, 'update'])->name('modificadores.update');
 
+        // Sprint 5B — Inventario: insumos, movimientos manuales y alertas de reabasto.
+        Route::resource('ingredientes', IngredienteController::class)->except(['show', 'destroy']);
+        Route::get('inventario', [MovimientoInventarioController::class, 'index'])->name('inventario.index');
+        Route::post('inventario', [MovimientoInventarioController::class, 'store'])->name('inventario.store');
+
         /*
         | Rutas planificadas para sprints posteriores (README §17). Se habilitan cuando exista su controlador,
         | para que `route:list` / `route:cache` funcionen y el menú no enlace a pantallas inexistentes.
         |
-        | Sprint 5B — Inventario y tareas:
-        |   Route::resource('ingredientes', \App\Http\Controllers\Admin\IngredienteController::class)->except(['show', 'destroy']);
-        |   Route::get('inventario', [\App\Http\Controllers\Admin\MovimientoInventarioController::class, 'index'])->name('inventario.index');
-        |   Route::post('ingredientes/{ingrediente}/movimientos', [\App\Http\Controllers\Admin\MovimientoInventarioController::class, 'store'])->name('inventario.store');
+        | Sprint 5B — Tareas:
         |   Route::resource('plantillas-tareas', \App\Http\Controllers\Admin\PlantillaTareaController::class)->except(['show', 'destroy'])->parameters(['plantillas-tareas' => 'plantilla'])->names('plantillas');
         |   Route::get('asignaciones', [\App\Http\Controllers\Admin\AsignacionTareaController::class, 'index'])->name('asignaciones.index');
         |   Route::get('asignaciones/crear', [\App\Http\Controllers\Admin\AsignacionTareaController::class, 'create'])->name('asignaciones.create');
