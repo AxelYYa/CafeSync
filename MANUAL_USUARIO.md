@@ -1,6 +1,6 @@
 # Manual de usuario de CaféSync
 
-**Versión del sistema:** 0.5.0 (diciembre de 2026) · **Destinatarios:** gerente y personal de la cafetería (caja, barra, cocina).
+**Versión del sistema:** 0.6.0 (diciembre de 2026) · **Destinatarios:** gerente y personal de la cafetería (caja, barra, cocina).
 
 CaféSync coordina la operación de la cafetería: se toma y cobra la orden en el punto de venta (POS), cada estación ve en su pantalla (KDS) lo que debe preparar, el inventario se descuenta según la receta de lo vendido y el personal registra su asistencia y sus tareas. Este manual explica cómo usar cada pantalla. La instalación está en el README, §27.
 
@@ -28,7 +28,7 @@ CaféSync coordina la operación de la cafetería: se toma y cobra la orden en e
 | Rol | Puede |
 | :--- | :--- |
 | **Empleado** (caja, barra, cocina) | Tomar y cobrar órdenes, abrir y cerrar la caja, entregar, cerrar y cancelar órdenes no cerradas, usar las pantallas KDS, registrar asistencia, completar sus tareas y administrar la seguridad de su propia cuenta. |
-| **Gerente** | Todo lo anterior y, además, la sección **Administración** del menú: productos y recetas, personalizaciones, estaciones, asistencias, usuarios, monitoreo y tokens de pantallas. También puede revertir una venta cerrada. |
+| **Gerente** | Todo lo anterior y, además, la sección **Administración** del menú: productos y recetas, personalizaciones, inventario, ingredientes, estaciones, asignar tareas, asistencias, usuarios, reportes de ventas y de operación, monitoreo y tokens de pantallas. También puede revertir con reembolso una orden cobrada o una venta cerrada. |
 
 El menú solo muestra lo que el rol permite. Si alguien abre directamente la dirección de una pantalla que no le corresponde, CaféSync responde «No tienes permiso» y registra el intento en la bitácora de seguridad.
 
@@ -43,7 +43,7 @@ Los datos de demostración (`php artisan db:seed`) crean estas cuentas, todas co
 | `barista` | Brenda Barista (demo) | Empleado | 2222 |
 | `cocina` | Cristian Cocina (demo) | Empleado | 3333 |
 
-Cada cuenta tiene el correo `usuario@cafesync.test` (por ejemplo, `cajero@cafesync.test`). Son cuentas de prueba; en una cafetería real el gerente crea las cuentas del personal (§13.5) y cada persona cambia su contraseña y su PIN (§5).
+Cada cuenta tiene el correo `usuario@cafesync.test` (por ejemplo, `cajero@cafesync.test`). Son cuentas de prueba; en una cafetería real el gerente crea las cuentas del personal (§13.9) y cada persona cambia su contraseña y su PIN (§5).
 
 ## 3. Iniciar y cerrar sesión
 
@@ -176,8 +176,8 @@ Pulsa **Cancelar orden** y confirma. Lo que ninguna estación había empezado no
 | **Ticket** | La orden está cobrada | Abre el ticket para imprimir o guardar como PDF. |
 | **Entregar** | La orden está «Lista» | La marca como entregada al cliente. Una orden debe estar cobrada para entregarse. |
 | **Cerrar venta** | La orden está «Lista» o «Entregada» y cobrada | Termina la venta. No vuelve a descontar inventario, porque ya se descontó al cobrar. |
-| **Cancelar** | La orden aún no está cerrada | La cancela y la quita de las pantallas KDS; lo que ya se estaba preparando se registra como merma. Una orden ya cobrada no se cancela: cuando esté lista se cierra la venta y el gerente la revierte con reembolso. |
-| **Revertir venta** | Solo el gerente, en el detalle de una venta cerrada | Pide un motivo, devuelve los insumos al inventario, marca el pago como reembolsado y deja la orden cancelada. |
+| **Cancelar** | La orden aún no está cerrada | La cancela y la quita de las pantallas KDS; lo que ya se estaba preparando se registra como merma. Una orden ya cobrada no se cancela: el gerente la revierte con reembolso desde su detalle. |
+| **Revertir venta** | Solo el gerente, en el detalle de una venta cerrada o de una orden cobrada que aún no se cierra («Orden cobrada») | Pide un motivo, devuelve los insumos al inventario, marca el pago como reembolsado y deja la orden cancelada. |
 
 Las órdenes capturadas con versiones anteriores de CaféSync (sin cobro en el POS) piden el método de pago al cerrar la venta.
 
@@ -188,7 +188,7 @@ Las órdenes capturadas con versiones anteriores de CaféSync (sin cobro en el P
 3. Pulsa **Iniciar** cuando empiezas a preparar un producto y **Marcar lista** cuando lo terminas. Cuando todas las estaciones terminan, la orden pasa a «Lista».
 4. **Receta** abre la ficha de preparación del producto (ingredientes y pasos) sin salir de la pantalla.
 
-La pantalla se actualiza sola (en menos de un segundo). Si se pierde la red, el indicador cambia de «Conectado» a «Sin conexión» y la pantalla se recupera al volver la conexión, sin duplicar órdenes. Para una pantalla dedicada sin sesión de usuario, el gerente puede emitir un token (§13.7).
+La pantalla se actualiza sola (en menos de un segundo). Si se pierde la red, el indicador cambia de «Conectado» a «Sin conexión» y la pantalla se recupera al volver la conexión, sin duplicar órdenes. Para una pantalla dedicada sin sesión de usuario, el gerente puede emitir un token (§13.11).
 
 ## 11. Reloj checador
 
@@ -200,7 +200,7 @@ La hora la registra el servidor, no el dispositivo. CaféSync rechaza un PIN inc
 
 ## 12. Mis tareas
 
-**Mis tareas** muestra tus tareas asignadas y las generales de tu turno o zona, con el avance del día. Pulsa el cuadro de una tarea para marcarla como completada. La pantalla del gerente para asignar tareas llega en el Sprint 5B; mientras tanto, los datos de demostración solo crean las plantillas de tareas, así que la lista puede aparecer vacía.
+**Mis tareas** muestra tus tareas asignadas y las generales de tu turno o zona, con el avance del día. Pulsa el cuadro de una tarea para marcarla como completada; queda registrado quién la completó y a qué hora. Las tareas las asigna el gerente desde **Asignar tareas** (§13.5); si todavía no ha asignado ninguna, la lista aparece vacía.
 
 ## 13. Administración (gerente)
 
@@ -215,19 +215,43 @@ La hora la registra el servidor, no el dispositivo. CaféSync rechaza un PIN inc
 
 Grupos reutilizables (leches, jarabes, toppings, proteínas…). Aquí se cambian el nombre, el precio y la disponibilidad de cada opción. Cada producto elige en su ficha qué grupos admite.
 
-### 13.3. Estaciones
+### 13.3. Inventario
+
+- **Registrar movimiento:** elige el insumo, el tipo (**Entrada**, **Salida** o **Ajuste**), la cantidad y la unidad. Puedes capturar en kilos o litros y CaféSync lo convierte a gramos o mililitros. En un **Ajuste** (por ejemplo, después de un conteo físico) indicas si suma o resta y escribes el motivo, que es obligatorio.
+- Ningún movimiento puede dejar la existencia en negativo: si la salida es mayor a lo que hay, se rechaza y no se guarda nada.
+- **Reabastecer** lista los insumos por debajo de su mínimo, con su existencia y el mínimo.
+- **Historial:** todos los movimientos (también los consumos de las ventas, las mermas y las reversiones) con filtros por insumo, tipo y fechas.
+
+### 13.4. Ingredientes
+
+Alta y edición de insumos: nombre, unidad base (gramos, mililitros o unidades), existencia mínima y estado. Al darlo de alta puedes capturar la existencia inicial, que queda registrada como una entrada con motivo «Existencia inicial». La unidad no se cambia después, porque las recetas y los movimientos dependen de ella. La lista permite buscar por nombre y ver solo los insumos en alerta.
+
+### 13.5. Asignar tareas
+
+1. En **Asignar tareas → Plantillas** crea las tareas reutilizables (nombre de la tarea, que no se repite; descripción, y si está activa).
+2. En **Asignar tareas** pulsa **Asignar tarea**, elige la plantilla y a quién va: una persona, un turno o una zona (estación).
+3. Pon la fecha límite y, si se repite, cuántos días (hasta 14): se crea una asignación por día con la misma hora límite.
+
+La lista muestra cada tarea con su estado, quién la completó y cuándo; filtra por estado o fecha. **Reabrir** devuelve una tarea completada a pendiente.
+
+### 13.6. Reportes
+
+- **Reporte de ventas:** elige el periodo (por omisión, hoy). Muestra solo ventas **cerradas**: total, número de ventas, ticket promedio, desglose por canal y por producto, y la lista de órdenes. **Exportar CSV** descarga las mismas ventas para abrirlas en Excel.
+- **Reporte de operación:** por omisión, los últimos 7 días. Por insumo, las entradas, salidas, consumo, merma, ajustes y reversiones del periodo con su existencia actual; y los **tiempos de preparación** (desde que se captura la orden hasta que queda lista): promedio, mediana, máximo, por canal y por día.
+
+### 13.7. Estaciones
 
 Crea, renombra, describe, activa o desactiva zonas de preparación. La lista muestra cuántos productos activos y cuántos pendientes tiene cada una. No se puede desactivar una estación con pendientes en órdenes en curso; al desactivarla, sus productos salen del POS y su pantalla de la lista del KDS.
 
-### 13.4. Asistencias
+### 13.8. Asistencias
 
 Historial del reloj checador por periodo y por empleado, con jornadas y horas trabajadas. Las horas son las que registró el servidor; no es un cálculo de nómina.
 
-### 13.5. Usuarios
+### 13.9. Usuarios
 
 Alta y edición de cuentas del personal: nombre, usuario, correo, rol, PIN y contraseña inicial. **Desactivar** una cuenta cierra sus sesiones, revoca sus tokens e impide que entre o registre asistencia. El gerente no puede desactivarse ni quitarse el rol a sí mismo.
 
-### 13.6. Monitoreo
+### 13.10. Monitoreo
 
 Muestra la versión en ejecución y el estado del sistema:
 
@@ -239,7 +263,7 @@ Muestra la versión en ejecución y el estado del sistema:
 
 La dirección `/up` responde si la aplicación está en funcionamiento y sirve para un monitor externo.
 
-### 13.7. Tokens de pantallas
+### 13.11. Tokens de pantallas
 
 Credenciales para que una pantalla KDS consulte la API sin una sesión de navegador. Escribe el nombre del **dispositivo**, elige el usuario y los **permisos**, y créalo: el token **se muestra una sola vez**, así que cópialo en ese momento. Vence a los 30 días (`SANCTUM_EXPIRATION`, en minutos). Revoca el token si el dispositivo se pierde o deja de usarse.
 
@@ -252,7 +276,8 @@ Credenciales para que una pantalla KDS consulte la API sin una sesión de navega
 | «No tienes permiso» (403) | La pantalla es solo del gerente | Pide al gerente que haga la acción. |
 | «La página expiró» (419) | Por seguridad el formulario venció | Vuelve a cargar la página e inténtalo de nuevo. |
 | «Para cobrar hay que abrir la caja» | No hay caja abierta | Abre la caja (§7). |
-| No hay existencias de un insumo al cobrar | El inventario no alcanza para la receta | Quita o cambia el producto, o pide al gerente que registre la entrada de inventario. |
+| No hay existencias de un insumo al cobrar | El inventario no alcanza para la receta | Quita o cambia el producto, o pide al gerente que registre la entrada en **Inventario** (§13.3). |
+| «El saldo de … no puede quedar negativo.» u otro rechazo al registrar un movimiento | La salida es mayor a lo que hay, la unidad no es compatible o falta el motivo del ajuste | Revisa la cantidad y la unidad; en un ajuste escribe el motivo. |
 | «Ya se está preparando» | La estación ya inició ese producto | Ya no se puede editar; si la orden se cancela, se registra como merma. |
 | El SMS o el correo no llegan | El canal no está configurado o el dato es incorrecto | Usa otro canal o un código de recuperación, y revisa tus datos en §5.3. |
 | La pantalla KDS dice «Sin conexión» | Se perdió la red | Revisa la conexión; la pantalla se recupera sola al volver. |

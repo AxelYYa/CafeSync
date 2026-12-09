@@ -9,7 +9,7 @@ Documento de control del proyecto bajo el **Scrum adaptado** del README (§15–
 | :--- | :--- |
 | Responsable (todas las funciones) | Axel Espinoza Blanco — desarrollo individual |
 | Fecha de corte | 2026-12-08 |
-| Sprint actual | **Sprint 5B — Inventario, tareas, reportes y despliegue** (§3.7). Entrega de calidad y liberación de la Unidad 4 **terminada**, salvo el despliegue (§3.6). Sprint 5A **cerrado** el 2026-12-08 con su hito cumplido (§3.5); queda la prueba manual M-09. Sprints 2 y 3-4 **cerrados** el 2026-12-08 (§3.3, §3.4) |
+| Sprint actual | **Todos los sprints cerrados** el 2026-12-08. Sprint 6 — Validación y cierre (§3.8) y Sprint 5B — Inventario, tareas y reportes (§3.7) **cerrados**; el despliegue en un servidor (B-64) quedó **fuera del alcance por decisión del responsable**, con la guía y la estrategia listas en README §27.11. Entrega de calidad y liberación de la Unidad 4 **terminada** (§3.6). Sprints 2, 3-4 y 5A **cerrados** (§3.3 a §3.5). Versión `0.6.0` (`CHANGELOG.md`) |
 | Ramas | Una rama por tarea creada desde `main` e integrada con `--no-ff` (§11) |
 | Fuente funcional | `README.md` (especificación v2, 19-oct-2026) |
 | Fuente de calidad | **Rúbrica de la Unidad 4** («Avances del proyecto», Desarrollo Web Integral), entregada por el responsable el 2026-12-08; el responsable la conserva fuera del repositorio. Sus 12 criterios específicos y dónde se cumple cada uno están en §5.5. Los criterios RB-01 a RB-20 (§5.4) se tomaron de las instrucciones del responsable para la rúbrica de la Unidad 3. |
@@ -22,9 +22,9 @@ Documento de control del proyecto bajo el **Scrum adaptado** del README (§15–
 | Registro de cada sprint (objetivo, tareas, archivos, pruebas, problemas, pendientes, conclusión) | §3 |
 | Tipos de prueba exigidos, archivos de prueba, comandos y resultados | §4 |
 | Plan de pruebas: objetivo, alcance, criterios de aceptación, herramientas y responsables | §4.0 |
-| Casos CP-01 a CP-34 con precondiciones, pasos, esperado, obtenido y estado | §4.5 |
+| Casos CP-01 a CP-38 con precondiciones, pasos, esperado, obtenido y estado | §4.5 |
 | Relación rúbrica ↔ casos CP ↔ pruebas automatizadas | §4.6 |
-| Pruebas manuales pendientes | §4.8 |
+| Pruebas manuales del responsable | §4.8 |
 | Estado de requisitos RF/RNF, MVP y criterios de la rúbrica | §5 |
 | Dónde se cumple cada criterio de la rúbrica de la Unidad 4 | §5.5 |
 | Defectos con pasos para reproducir, estado y resolución | §6 |
@@ -40,7 +40,7 @@ Documento de control del proyecto bajo el **Scrum adaptado** del README (§15–
 ### Convenciones
 
 - **Tablero:** `Pendiente` → `En proceso` → `En revisión/pruebas` → `Terminado`.
-- **Estado de un criterio:** **CUMPLIDO** (implementado y comprobado) · **PARCIAL** (existe, falta completar o verificar) · **PENDIENTE** (no implementado) · **BLOQUEADO** (requiere credenciales, permisos o servicios externos no disponibles).
+- **Estado de un criterio:** **CUMPLIDO** (implementado y comprobado) · **PARCIAL** (existe, falta completar o verificar) · **PENDIENTE** (no implementado) · **BLOQUEADO** (requiere credenciales, permisos o servicios externos no disponibles) · **FUERA DEL ALCANCE** (excluido de la entrega por decisión del responsable; no se presenta como hecho).
 - **Severidad de defectos:** Crítico (bloquea P1 o la seguridad) · Alto · Medio · Bajo.
 
 ---
@@ -94,11 +94,11 @@ Los hashes de esta tabla son los vigentes después de reescribir el historial el
 
 | Sprint (README §17) | Actividades planificadas | Hito verificable | Estado real |
 | :--- | :--- | :--- | :--- |
-| Semana 1 — Preparación | Entorno, modelo de datos, estaciones, productos, ingredientes, receta de prueba; iniciar acceso y asistencia | Entorno ejecutable, estructura relacional definida y primer acceso validado | Realizado (`f860f40`). Verificado en SQLite; falta MySQL |
+| Semana 1 — Preparación | Entorno, modelo de datos, estaciones, productos, ingredientes, receta de prueba; iniciar acceso y asistencia | Entorno ejecutable, estructura relacional definida y primer acceso validado | Realizado (`f860f40`). Verificado en SQLite y en MySQL (B-01, B-15) |
 | **Semana 2 — Acceso y POS** | **Completar roles y reloj checador; registro de órdenes y clasificación por mostrador / Drive-Thru / delivery** | **Una orden puede crearse con sus productos y canal y queda almacenada** | **Hito cumplido con pruebas automatizadas** (§3.3) |
-| Semanas 3 y 4 — KDS | Vistas de preparación, filtros por estación, estados, actualización sin recarga | La orden llega a la estación correcta y puede marcarse como lista | **Adelantado**: existe y tiene pruebas; falta la medición de tiempo (CP-07) y la administración de estaciones |
-| Semana 5 — Inventario y tareas | Recetas, cálculo de consumo, cierre de venta con movimientos, checklists | La venta descuenta sin duplicación; checklist persiste | **Adelantado**: lógica y pruebas existen; faltan pantallas de administración de catálogo, recetas, inventario y asignación de tareas |
-| Semana 6 — Validación y cierre | Casos integrales, permisos, errores, ajustes de interfaz, demostración | Versión demostrable y P1 verificados | Pendiente |
+| Semanas 3 y 4 — KDS | Vistas de preparación, filtros por estación, estados, actualización sin recarga | La orden llega a la estación correcta y puede marcarse como lista | **Hito cumplido** (§3.4): medición de tiempo (CP-07) y administración de estaciones |
+| Semana 5 — Inventario y tareas | Recetas, cálculo de consumo, cierre de venta con movimientos, checklists | La venta descuenta sin duplicación; checklist persiste | **Hito cumplido** (§3.5 y §3.7): catálogo y recetas (5A); inventario, tareas y reportes (5B) |
+| Semana 6 — Validación y cierre | Casos integrales, permisos, errores, ajustes de interfaz, demostración | Versión demostrable y P1 verificados | **Cerrado** (§3.8): P1 verificados con la suite y los scripts E2E; la demostración con dispositivos en red local quedó fuera del alcance por decisión del responsable |
 
 ### Diferencia entre lo planificado y el código
 
@@ -109,6 +109,7 @@ Al iniciar el Sprint 2 el repositorio ya tenía, sin commitear, la lógica de ne
 - El trabajo adelantado se conserva y queda marcado como **adelantado** en el tablero (§7). Sus hitos se declaran cumplidos en el sprint que les corresponde, después de completar lo que falta (medición del KDS, pantallas de administración).
 - Las rutas de administración de sprints posteriores se **comentaron en `routes/web.php` con su sprint asignado** (`43aa784`) y se habilitarán al crear sus controladores. Así `route:list` funciona y el menú no enlaza pantallas inexistentes.
 - A partir de este punto solo se desarrolla lo del sprint en curso.
+- **Al cierre del Sprint 6** todas las rutas comentadas tienen su controlador y se quitó el bloque de rutas planificadas de `routes/web.php`.
 
 ---
 
@@ -200,19 +201,41 @@ Al iniciar el Sprint 2 el repositorio ya tenía, sin commitear, la lógica de ne
 | 5. Archivos | `database/migrations/2026_12_08_162930_create_eventos_seguridad_table.php`, `app/Enums/TipoEventoSeguridad.php`, `app/Models/EventoSeguridad.php`, `app/Services/Monitoreo/{BitacoraSeguridad,EstadoSistema}.php`, `app/Http/Controllers/Admin/MonitoreoController.php`, `resources/views/admin/monitoreo.blade.php`, `config/logging.php`, `config/app.php` (`version`), `routes/web.php`, `routes/console.php`; ganchos en `LoginController`, `RecuperacionPasswordService` y `EnsureRole`; `tests/Feature/Http/Controllers/Admin/MonitoreoTest.php`; `tests/Rendimiento/probar-acceso.mjs`; `.github/workflows/{ci,release}.yml`; `CHANGELOG.md`; `MANUAL_USUARIO.md`; `README.md` (§27.10, §27.11, §28.6); `SEGUIMIENTO.md` |
 | 6. Pruebas | `MonitoreoTest` (5). Suite: **320 pasan** en SQLite (1672 aserciones) y **319 pasan y 1 se omite** en MySQL (1666 aserciones); 47 unitarias. `probar-acceso.mjs` **14/14** en Edge real. CI de GitHub en verde con cobertura de **90.4 %** sobre el mínimo de 85 %. `composer audit` y `npm audit --omit=dev` sin avisos (§4.7). |
 | 7. Problemas y solución | D-28: una prueba de la bitácora dependía del orden de las claves JSON en MySQL. Al redactar el manual se encontró D-29 (una orden cobrada que aún no está lista no se puede revertir desde la interfaz), registrado como abierto. La CI avisaba que `actions/upload-artifact@v4` usa Node 20: se actualizó a v7. El PHP local (XAMPP) no tiene pcov ni Xdebug, así que la cobertura se mide en la CI. |
-| 8. Pendientes | Despliegue en un entorno real con HTTPS (B-64, Sprint 5B); al desplegar, el monitoreo y los logs quedarán en ese entorno, como pide la rúbrica. D-29. Decidir si se protege `main` (§8.2-12). Prueba manual M-09. |
+| 8. Pendientes | Al cierre de esta entrega: despliegue (B-64), D-29, protección de `main` (§8.2-12) y M-09. **Resueltos en los Sprints 5B y 6 (§3.7, §3.8):** D-29 corregido (B-72); B-64, la protección de `main` y M-09 quedaron fuera del alcance por decisión del responsable. |
 | 9. Evidencia | Merges en `main`: `2511c7d` (monitoreo), `fddbd3a` (E2E de acceso), `930c9c4` (cobertura y flujo de liberación), `cea3950` (casos y defectos), `5111500` (proceso de liberación), `40bcc27` (manual) (§11.2). Ejecuciones de la CI `48180525499` (primera medición de cobertura) y `48181835051` (con el mínimo de 85 %). Releases `v0.1.0`, `v0.2.0`, `v0.4.0` y `v0.5.0` en GitHub (flujo «Liberación» `48204134967`). §4.7. |
 | 10. Conclusión | **Terminada, salvo el despliegue.** Cada criterio de la rúbrica de la Unidad 4 tiene su evidencia en §5.5; «Despliegue en producción» queda pendiente para el Sprint 5B y «Monitoreo y logging» está implementado, pero todavía no en un entorno de producción. |
 
-### 3.7. Sprint 5B — Inventario y tareas (planificado)
+### 3.7. Sprint 5B — Inventario, tareas y reportes (cerrado el 2026-12-08)
 
 | Campo | Registro |
 | :--- | :--- |
-| 1. Objetivo | README §17, semana 5: inventario administrativo (ingredientes, entradas, salidas, ajustes, alertas) y tareas por turno (plantillas, asignación, recurrencia y revisión del gerente). |
-| 2. Planificado | B-38 (ingredientes y movimientos), B-39 (plantillas y asignación de tareas), B-30 (recurrencia y revisión, P2). Agregados por el responsable el 2026-12-08: **B-63 reportes de inventario y de tiempos de preparación** y **B-64 despliegue sin costo o con el menor costo posible** (con su guía de pasos). |
-| 10. Conclusión | Se inicia al cerrar el Sprint 5A. |
+| 1. Objetivo | README §17, semana 5: inventario administrativo (ingredientes, entradas, salidas, ajustes, alertas) y tareas por turno (plantillas, asignación, recurrencia y revisión del gerente); además, los reportes de inventario y de tiempos de preparación pedidos por el responsable. |
+| 2. Planificado | B-38 (ingredientes y movimientos), B-39 (plantillas y asignación de tareas), B-30 (recurrencia y revisión, P2), B-72 (D-29). Agregados por el responsable el 2026-12-08: **B-63 reportes de inventario y de tiempos de preparación** y **B-64 despliegue sin costo o con el menor costo posible**. El mismo día el responsable indicó cerrar los sprints restantes dejando fuera el despliegue (§8.1). |
+| 3. Realizado | **B-38** (rama `feature/inventario-administracion`), **B-39 y B-30** (rama `feature/tareas-asignacion`), **B-63** (rama `feature/reportes`, junto con el reporte de ventas del Sprint 6), **B-72 / D-29** (rama `fix/revertir-orden-cobrada`). **B-64 fuera del alcance** por decisión del responsable: no se contrató ni configuró un servidor; la guía de despliegue, la estrategia y el plan de reversión quedan en README §27.11. |
+| 4. Funcionalidades | **Ingredientes:** alta con unidad base (g, ml o unidades), existencia inicial registrada como entrada, edición de nombre, mínimo y estado (la unidad no cambia), búsqueda y filtro de alertas. **Inventario:** entradas, salidas y ajustes con conversión de la unidad capturada (kg → g, l → ml), motivo obligatorio en ajustes, saldo nunca negativo, historial filtrable por insumo, tipo y fechas, y alerta de reabastecimiento. **Tareas:** plantillas con título único; asignación a empleado, turno o estación con fecha límite y repetición diaria de hasta 14 días; lista con quién y cuándo completó cada tarea y reapertura por el gerente. **Reporte de operación:** por insumo, entradas, salidas, consumo, merma, ajustes y reversiones del periodo con su existencia; tiempos de preparación (promedio, mediana, máximo, por canal y por día). **D-29:** el gerente revierte con reembolso una orden cobrada que aún no se cierra desde su detalle. |
+| 5. Archivos | `app/Http/Controllers/Admin/{IngredienteController,MovimientoInventarioController,PlantillaTareaController,AsignacionTareaController,ReporteOperacionController}.php`, `app/Services/Reportes/ReporteOperacionService.php`, `resources/views/admin/{ingredientes,inventario,plantillas,asignaciones}/*.blade.php`, `resources/views/admin/reportes/operacion.blade.php`, `resources/views/components/layouts/app.blade.php` (menú), `routes/web.php`, `app/Http/Controllers/OrdenController.php` y `resources/views/pos/orden.blade.php` (D-29); pruebas `tests/Feature/Http/Controllers/Admin/{InventarioAdminTest,TareasAdminTest,ReportesTest}.php` y `PosCobroTest.php` |
+| 6. Pruebas | `InventarioAdminTest` 8/8, `TareasAdminTest` 6/6, `ReportesTest` 5/5 (2 de operación y 3 de ventas, compartidas con el Sprint 6) y la prueba de D-29 en `PosCobroTest` (8/8). Suite al cierre: **340 pasan** en SQLite (1790 aserciones); **339 pasan y 1 se omite** en MySQL (1784 aserciones; la omitida es la restauración de `RespaldoTest`, §4.4); **47 unitarias** (§4.7). |
+| 7. Problemas y solución | El formulario de movimientos armaba la dirección con JavaScript en línea, que la CSP prohíbe: se cambió a una ruta fija `POST admin/inventario` con el insumo como campo. La vista de D-29 usaba el pago sin cargarlo y la aplicación prohíbe la carga diferida fuera de producción: se agregó `pago` a la carga del detalle. Pint ordenó las importaciones de `ReportesTest`. |
+| 8. Pendientes | Ninguno dentro del alcance. Fuera del alcance por decisión del responsable: despliegue en un servidor con HTTPS (B-64). |
+| 9. Evidencia | Merges en `main`: `2eb4952` (inventario), `205f5ca` (tareas), `b594c67` (reportes), `ee0f659` (D-29) (§11.2); §4.7. |
+| 10. Conclusión | **Cerrado.** El gerente administra insumos y movimientos con alertas, asigna y revisa tareas por turno con repetición diaria y consulta los reportes de inventario y de tiempos de preparación; cada pantalla nueva está protegida por rol y probada. |
 
-### 3.8. Plantilla para los siguientes sprints
+### 3.8. Sprint 6 — Validación y cierre (cerrado el 2026-12-08)
+
+| Campo | Registro |
+| :--- | :--- |
+| 1. Objetivo | README §17, semana 6: reporte de ventas con exportación, validación de los casos de prueba pendientes y revisión final de la documentación y de la rúbrica. |
+| 2. Planificado | B-29 / B-13 (reporte y exportación de ventas, CP-15), B-24 (casos integrales, demostración y repetición de CP-07 y CP-14 en red local), revisión final de RB-12 a RB-18 y de §5.5. |
+| 3. Realizado | **B-29 / B-13** (rama `feature/reportes`): pantalla «Reporte de ventas» y exportación a CSV. **B-24:** los casos integrales se cubren con la suite y los 5 scripts E2E en Edge real (§4.7); la repetición de CP-07 y CP-14 con varios dispositivos en red local quedó **fuera del alcance por decisión del responsable**. Revisión final de la documentación (rama `docs/cierre-sprints-5b-y-6`): tablero, casos, matrices, manual, README y `CHANGELOG.md` (versión `0.6.0`). |
+| 4. Funcionalidades | **Reporte de ventas:** por periodo (por omisión, el día actual; la fecha final no puede ser anterior a la inicial), solo ventas cerradas por su fecha de cierre; total, número de ventas y ticket promedio; desglose por canal y por producto; lista de órdenes con folio, canal, cajero y total; exportación a CSV (UTF-8 con BOM para Excel) con el mismo periodo. |
+| 5. Archivos | `app/Http/Controllers/Admin/ReporteVentasController.php`, `app/Services/Reportes/ReporteVentasService.php`, `resources/views/admin/reportes/ventas.blade.php`, `routes/web.php`, `tests/Feature/Http/Controllers/Admin/ReportesTest.php`; documentación: `SEGUIMIENTO.md`, `README.md`, `MANUAL_USUARIO.md`, `CHANGELOG.md`, `config/app.php` (`version`) |
+| 6. Pruebas | `ReportesTest`: resumen por canal y producto contra cálculo manual (CP-15), exportación CSV con encabezado y totales, periodo vacío, rol y periodo inválido. Suite: **340 pasan** en SQLite y **339 + 1 omitida** en MySQL; 47 unitarias (§4.7). |
+| 7. Problemas y solución | Sin defectos nuevos. |
+| 8. Pendientes | Ninguno dentro del alcance. Fuera del alcance por decisión del responsable: despliegue (B-64), repetición de CP-07 y CP-14 en red local (B-24), protección de `main` (B-31), SMTP productivo, la revisión visual M-09 (cubierta por `CatalogoAdminTest`), la prueba en una pantalla táctil física y la prueba con usuarios reales. |
+| 9. Evidencia | Merge `b594c67` (reportes); rama `docs/cierre-sprints-5b-y-6`; §4.5 (CP-15 a CP-38) y §4.7. |
+| 10. Conclusión | **Cerrado.** Todas las tarjetas del backlog están terminadas o cerradas por decisión del responsable (§7); la suite completa pasa en SQLite y en MySQL. |
+
+### 3.9. Plantilla para los siguientes sprints
 
 | Campo | Registro |
 | :--- | :--- |
@@ -341,7 +364,7 @@ Las pruebas de Twilio usan `tests/Fakes/ClienteHttpTwilioSimulado.php`: el SDK o
 | `tests/Unit/ExampleTest.php` | 1 | Prueba de ejemplo de Laravel (sin cambios) |
 | `tests/Unit/Enums/CatalogoEnumsTest.php` | 7 | Sprint 5A: tres tamaños con su capacidad; «Sin leche» solo si la leche es opcional; envasados sin personalización; cantidades solo en grupos de cantidad y reparto; cada ilustración con su propio SVG |
 
-### 4.4. Pruebas de integración (273 al 2026-12-08 con el monitoreo; 268 tras B-57; 253 tras B-56; 250 tras B-55; 236 tras B-54; 226 antes; 218 el 2026-12-07; 185 al cierre de los Sprints 3-4)
+### 4.4. Pruebas de integración (293 al cierre del Sprint 6; 273 al 2026-12-08 con el monitoreo; 268 tras B-57; 253 tras B-56; 250 tras B-55; 236 tras B-54; 226 antes; 218 el 2026-12-07; 185 al cierre de los Sprints 3-4)
 
 | Archivo | Pruebas | Qué verifica |
 | :--- | :---: | :--- |
@@ -353,7 +376,10 @@ Las pruebas de Twilio usan `tests/Fakes/ClienteHttpTwilioSimulado.php`: el SDK o
 | `Feature/Models/ProductoTest.php` y `Feature/Models/OrdenPersonalizadaTest.php` | 6 y 5 | Sprint 5A (B-51): relaciones del catálogo, presentaciones, recetas por tamaño, renglones con modificadores y un pago por orden |
 | `Feature/Http/Controllers/Admin/CatalogoAdminTest.php` | 6 | B-57: listar y filtrar solo para el gerente; alta con presentaciones y grupos que se vende al tener receta (leche de avena sustituye 250 ml convertidos de litros); receta versionada que conserva la anterior; precios, foto válida (PNG) y rechazos (PDF, más de 2 MB), producto inactivo fuera del POS; predeterminada con precio y producto sin presentaciones rechazados; precio de opción usado por el cálculo y predeterminada sin costo |
 | `Feature/Http/Controllers/KdsComandaTest.php` | 3 | B-56: renglón personalizado visible desde que se agrega con presentación, personalización y comentario, «Abierta · sin cobrar» y luego «Pagada» con cambio de versión; componentes de combo en su estación con el combo al que pertenecen; mismo detalle en la API |
-| `Feature/Http/Controllers/PosCobroTest.php` | 7 | B-55/B-59: efectivo con cambio y descuento exacto una sola vez; tarjeta con referencia y validación; sin caja, efectivo insuficiente o sin existencias no cobra; combo descuenta cada componente en su renglón; merma solo de lo iniciado al cancelar sin pagar; entrega solo cobrada, cierre sin doble descuento y reembolso del gerente; ticket solo de órdenes cobradas |
+| `Feature/Http/Controllers/PosCobroTest.php` | 8 | B-55/B-59: efectivo con cambio y descuento exacto una sola vez; tarjeta con referencia y validación; sin caja, efectivo insuficiente o sin existencias no cobra; combo descuenta cada componente en su renglón; merma solo de lo iniciado al cancelar sin pagar; entrega solo cobrada, cierre sin doble descuento y reembolso del gerente; ticket solo de órdenes cobradas. B-72 (D-29): el gerente revierte desde el detalle una orden cobrada que aún no está lista (reembolso, reversión de cada consumo y orden cancelada); el empleado no ve el botón |
+| `Feature/Http/Controllers/Admin/InventarioAdminTest.php` | 8 | B-38: lista con alerta bajo mínimo; alta con existencia inicial como entrada; nombre duplicado y unidad no base rechazados; edición sin tocar la existencia; entradas, salidas y ajustes con conversión kg → g y l → ml; ajuste sin motivo, unidad incompatible y saldo negativo rechazados sin guardar; alerta de reabastecimiento; solo el gerente |
+| `Feature/Http/Controllers/Admin/TareasAdminTest.php` | 6 | B-39/B-30: alta y edición de plantillas; asignación que aparece en la lista del empleado; repetición diaria con la misma hora límite; rechazos (sin destinatario, repetición sin fecha límite, plantilla inactiva); quién y cuándo completó y reapertura; solo el gerente |
+| `Feature/Http/Controllers/Admin/ReportesTest.php` | 5 | B-63: tiempos de preparación por canal y movimientos por insumo contra cálculo manual; periodo sin actividad. B-29 (CP-15): ventas cerradas por canal y producto; exportación CSV; solo el gerente y periodo inválido rechazado |
 | `Feature/Http/Controllers/CajaControllerTest.php` | 4 | B-60: una caja abierta a la vez; entradas y salidas, sin sacar más de lo esperado; cierre con diferencia y corte imprimible; el POS pide abrir caja antes de cobrar |
 | `Feature/Console/RespaldoTest.php` | 3 | B-61: respaldo SQL y restauración (en SQLite; en MySQL se omite porque `DROP TABLE` confirma la transacción de la prueba); conservar solo los recientes de la base actual; confirmación antes de restaurar y programación diaria |
 | `Feature/Http/Controllers/Admin/MonitoreoTest.php` | 5 | Bitácora: accesos correctos y fallidos, bloqueo y cierre de sesión sin guardar contraseñas; acceso denegado y recuperación; escritura en el canal `seguridad`; pantalla de monitoreo con versión solo para el gerente y `/up`; depuración de eventos de más de 180 días |
@@ -395,15 +421,15 @@ Cada caso indica su tipo (U = unitaria, I = integración, E2E = navegador real, 
 | CP-04 | PIN inválido | I | Ningún empleado usa el PIN tecleado | 1. Teclear un PIN inexistente o de una cuenta inactiva. 2. Pulsar Entrada | `AsistenciaControllerTest` | Mensaje claro, sin marca | «PIN no válido.», 0 registros | **Pasa** | 2026-11-11 |
 | CP-05 | Canal de pedido | I, M | Catálogo con productos vendibles | 1. Elegir Mostrador, Drive-Thru o Delivery en el POS. 2. Agregar un producto | `OrdenServiceTest`, `PosControllerTest`, `PosOrdenControllerTest`, `KdsControllerTest`; M-02 | Cada orden conserva y muestra su canal | Las 3 conservan el canal; etiqueta visible en el POS, en Órdenes y en el KDS | **Pasa** | 2026-12-08 |
 | CP-06 | Ruteo a estaciones | I, E2E | Productos de distintas estaciones | 1. Agregar una bebida y un alimento en la misma orden. 2. Abrir el KDS de cada estación | `KdsServiceTest`, `KdsControllerTest`, `KdsApiControllerTest`, `KdsComandaTest` | Cada KDS muestra solo lo suyo | Barra fría ve la bebida, Cocina el alimento; en un combo cada componente va a su estación | **Pasa** | 2026-12-08 |
-| CP-07 | Actualización del KDS en menos de 1 s | E2E | Aplicación corriendo; KDS abierto en Edge | 1. Crear órdenes desde el POS. 2. Medir hasta que aparecen en el KDS sin recargar | `tests/Rendimiento/medir-kds.mjs` | < 1 s sin recarga | 50/50 bajo 1 s (p95 828 y 821 ms) en noviembre; 5/5 con p95 882 ms el 2026-12-08 con el POS nuevo. Entorno: una sola máquina Windows 11, `php artisan serve`, MySQL 8.0.46, Edge 158 | **Pasa** en el entorno descrito; repetir con dispositivos en red local (B-24) | 2026-12-08 |
+| CP-07 | Actualización del KDS en menos de 1 s | E2E | Aplicación corriendo; KDS abierto en Edge | 1. Crear órdenes desde el POS. 2. Medir hasta que aparecen en el KDS sin recargar | `tests/Rendimiento/medir-kds.mjs` | < 1 s sin recarga | 50/50 bajo 1 s (p95 828 y 821 ms) en noviembre; 5/5 con p95 882 ms el 2026-12-08 con el POS nuevo. Entorno: una sola máquina Windows 11, `php artisan serve`, MySQL 8.0.46, Edge 158 | **Pasa** en el entorno descrito; la repetición con dispositivos en red local (B-24) quedó fuera del alcance por decisión del responsable | 2026-12-08 |
 | CP-08 | Help Mode | I, E2E | Producto con receta | 1. En el KDS pulsar «Receta» en un renglón. 2. Cerrar el diálogo | `AyudaControllerTest`, `probar-flujo-kds.mjs` | Ficha del producto correcto | Ingredientes, cantidades y pasos del producto pedido; al cerrar se sigue en el KDS | **Pasa** | 2026-12-08 |
 | CP-09 | Cálculo de receta | I | Insumos con existencia conocida | 1. Cerrar una venta de 3 lattes (flujo anterior) | `CierreVentaServiceTest` | Saldo − receta × unidades | Café 1000 → 946 g, leche 5000 → 4400 ml | **Pasa** | 2026-11-11 |
 | CP-10 | Doble descuento | I, M | Orden lista para cerrar o cobrar | 1. Cerrar o cobrar dos veces la misma orden. 2. Repetirlo con 6 procesos simultáneos | `CierreVentaServiceTest`, `OrdenControllerTest`, `PosCobroTest` + prueba de concurrencia | Un solo conjunto de movimientos | 2 cierres → 1 conjunto; 6 procesos simultáneos en MySQL → 1 descuento; el segundo cobro devuelve el mismo pago | **Pasa** en SQLite y MySQL | 2026-12-08 |
-| CP-11 | Movimiento manual autorizado | I | Gerente y empleado | 1. Registrar una entrada de inventario como gerente y como empleado | `InventarioServiceTest` | Gerente opera; empleado denegado | Servicio correcto; falta la pantalla (B-38, Sprint 5B) | **Parcial** | 2026-11-11 |
-| CP-12 | Checklist | I | Tarea asignada al empleado | 1. Marcar la tarea como completada | `TareaControllerTest` | La asignación y su estado persisten | Marcar y persistir correcto; falta asignar desde `/admin` (B-39, Sprint 5B) | **Parcial** | 2026-11-11 |
+| CP-11 | Movimiento manual autorizado | I, S | Gerente y empleado | 1. En «Inventario» registrar una entrada como gerente. 2. Repetirlo como empleado | `InventarioServiceTest`, `InventarioAdminTest` | Gerente opera; empleado denegado | Entrada registrada y existencia actualizada; el empleado recibe 403 y nada se guarda | **Pasa** | 2026-12-08 |
+| CP-12 | Checklist | I | Plantilla activa y empleado | 1. Como gerente, asignar la tarea. 2. Como empleado, marcarla completada. 3. Como gerente, revisar | `TareaControllerTest`, `TareasAdminTest` | La asignación y su estado persisten | La tarea aparece en «Mis tareas»; queda completada con quién y cuándo; el gerente la ve y puede reabrirla | **Pasa** | 2026-12-08 |
 | CP-13 | Validación de datos | I | — | 1. Enviar formularios con negativos, ceros, vacíos o formatos inválidos | `PosControllerTest`, `PosOrdenControllerTest`, `UsuarioControllerTest`, `RecetaServiceTest`, `CatalogoAdminTest`, `CajaControllerTest`, `SeguridadControllerTest` | No guarda y explica | Rechazados con mensajes en español; nada se guarda | **Pasa** | 2026-12-08 |
 | CP-14 | Falla de red | E2E | KDS abierto en Edge | 1. Cortar la red 3–6 s. 2. Crear una orden mientras tanto. 3. Restablecer la red | `probar-reconexion-kds.mjs` | Indica la incidencia y no duplica | Aviso «Sin conexión»; al volver, «Conectado» sin recargar y la orden llega una vez; recuperación ~0.3 s | **Pasa** (6/6) | 2026-12-08 |
-| CP-15 | Consulta de ventas | — | Ventas cobradas | 1. Abrir el reporte de ventas de un periodo | — | Total coincide | Servicio existe; sin pantalla | **No ejecutado** (Sprint 6) | — |
+| CP-15 | Consulta de ventas | I | Ventas cerradas en distintos canales | 1. Abrir «Reporte de ventas». 2. Elegir el periodo. 3. Exportar a CSV | `ReportesTest` | Total coincide con la suma manual | Total, número de ventas, ticket promedio y desglose por canal y producto iguales al cálculo manual; el CSV tiene una fila por venta con el mismo total; las órdenes no cerradas no cuentan | **Pasa** | 2026-12-08 |
 | CP-16 | Bebida personalizada del ejemplo ($125) | I, E2E | Catálogo de demostración | 1. Tocar «Latte Helado Vainilla Cremosa». 2. Elegir Mediano, avena, 1 shot, vainilla ×2, caramelo ×1, cold foam vainilla y poco hielo. 3. Escribir el comentario | `CalculadoraRenglonTest`, `CatalogoSeederTest`, `PosOrdenControllerTest`, `probar-flujo-pos.mjs` | Precio $125.00 y consumo exacto | $125.00; avena 270 ml, espresso 27 g, hielo 100 g, jarabes y cold foam según su receta | **Pasa** | 2026-12-08 |
 | CP-17 | Desayuno personalizado del ejemplo ($92) | I | Catálogo de demostración | 1. Croissant de Jamón, Huevo y Queso. 2. Quitar jamón; agregar tocino y aguacate; pan bien tostado; comentario | `CalculadoraRenglonTest`, `CatalogoSeederTest`, `PosOrdenControllerTest` | $92.00; lo quitado no se consume ni baja el precio | $92.00; no consume jamón; consume tocino 30 g y aguacate 40 g | **Pasa** | 2026-12-08 |
 | CP-18 | Combo con cambio de bebida | I, E2E | Catálogo de demostración | 1. Elegir la presentación Combo. 2. Cambiar el café por Latte Clásico chico | `PosOrdenControllerTest`, `CatalogoSeederTest`, `probar-flujo-pos.mjs` | Cobra la diferencia; cada componente a su estación | $84 + $23 = $107; papa a Cocina, latte a Barra caliente | **Pasa** | 2026-12-08 |
@@ -414,7 +440,7 @@ Cada caso indica su tipo (U = unitaria, I = integración, E2E = navegador real, 
 | CP-23 | Comanda detallada en el KDS | I, E2E | Orden abierta | 1. Agregar un producto personalizado. 2. Ver su KDS. 3. Cobrar y volver a ver | `KdsComandaTest`, `probar-flujo-pos.mjs` | Detalle completo y «Abierta» → «Pagada» sin recargar | Tamaño, personalización con su grupo, comentario y combo; cambia a «Pagada» con versión nueva | **Pasa** | 2026-12-08 |
 | CP-24 | Ticket imprimible o en PDF | I, E2E | Orden cobrada | 1. Pulsar «Ticket». 2. Imprimir o guardar como PDF | `PosCobroTest`, `probar-flujo-pos.mjs` | Folio, personalización, pago y cambio; solo de órdenes cobradas | Ticket correcto; PDF generado; 404 para orden sin cobrar | **Pasa** | 2026-12-08 |
 | CP-25 | Apertura y cierre de caja | I, E2E | — | 1. Abrir caja con fondo. 2. Registrar una salida. 3. Cobrar. 4. Cerrar con lo contado | `CajaControllerTest`, `probar-flujo-pos.mjs` | Esperado, diferencia y corte imprimible | Fondo 500 + venta 125 − salida 50 = 575; contado 570 → diferencia −$5.00 | **Pasa** | 2026-12-08 |
-| CP-26 | Administración del catálogo | I, M | Sesión de gerente | 1. Cambiar un precio y subir una foto. 2. Guardar una receta. 3. Cambiar el precio de un jarabe | `CatalogoAdminTest`; M-09 | Cambios visibles en el POS; receta versionada | Precio, foto (PNG) y jarabe aplicados; versión 2 conserva la 1; PDF y fotos > 2 MB rechazados | **Pasa** (automático); M-09 pendiente | 2026-12-08 |
+| CP-26 | Administración del catálogo | I, M | Sesión de gerente | 1. Cambiar un precio y subir una foto. 2. Guardar una receta. 3. Cambiar el precio de un jarabe | `CatalogoAdminTest`; M-09 | Cambios visibles en el POS; receta versionada | Precio, foto (PNG) y jarabe aplicados; versión 2 conserva la 1; PDF y fotos > 2 MB rechazados | **Pasa** (automático); la revisión visual M-09 quedó fuera del alcance por decisión del responsable | 2026-12-08 |
 | CP-27 | Respaldo y restauración | I, M | — | 1. `php artisan cafesync:respaldar`. 2. Dañar datos. 3. `php artisan cafesync:restaurar` | `RespaldoTest` + prueba en MySQL `cafesync_pruebas` | Datos recuperados | 109 productos y 825 líneas de receta recuperados | **Pasa** | 2026-12-08 |
 | CP-28 | Recuperación por pregunta secreta | I, E2E, S | Cuenta con pregunta configurada | 1. «¿Olvidaste tu contraseña?». 2. Elegir pregunta. 3. Responder mal y luego bien. 4. Nueva contraseña. 5. Entrar | `RecuperacionPasswordControllerTest`, `probar-acceso.mjs` | Rechaza lo incorrecto; restablece y permite entrar | Respuesta equivocada rechazada; la correcta (sin importar mayúsculas) restablece y permite entrar | **Pasa** | 2026-12-08 |
 | CP-29 | Recuperación por correo y SMS | I, M, S | Mailtrap y Twilio configurados | 1. Recuperar por correo. 2. Recuperar por SMS | `RecuperacionPasswordControllerTest`; M-07, M-08 | Llega el código y se acepta | Correo en Mailtrap y SMS real recibidos y aceptados | **Pasa** | 2026-12-08 |
@@ -423,6 +449,10 @@ Cada caso indica su tipo (U = unitaria, I = integración, E2E = navegador real, 
 | CP-32 | CSRF, XSS y encabezados | I, E2E, S | — | 1. Enviar un formulario sin token. 2. Guardar texto con HTML. 3. Revisar encabezados | `SecurityHeadersTest`, `probar-acceso.mjs` | 419; HTML escapado; encabezados presentes | 419; `<script>` mostrado como texto; X-Frame-Options DENY, nosniff, CSP fuera de local | **Pasa** | 2026-12-08 |
 | CP-33 | Tokens de pantallas KDS | I, S | Token emitido por el gerente | 1. Consultar la API sin token, con permiso de lectura y sin permiso de actualizar | `TokenApiControllerTest`, `KdsApiControllerTest` | 401 sin token; solo lo permitido | 401 / 200 / 403 según el permiso; token revocado deja de servir | **Pasa** | 2026-12-08 |
 | CP-34 | Bitácora de seguridad y monitoreo | I, E2E | — | 1. Fallar un acceso, entrar, salir y abrir una pantalla de gerente como empleado. 2. Abrir «Monitoreo» como gerente | `MonitoreoTest`, `probar-acceso.mjs` | Eventos registrados sin contraseñas; pantalla solo para el gerente | Eventos en la tabla y en `seguridad-AAAA-MM-DD.log`; 403 para el empleado; `/up` responde 200 | **Pasa** | 2026-12-08 |
+| CP-35 | Ingredientes y alerta de reabastecimiento | I | Sesión de gerente; un insumo con existencia menor a su mínimo | 1. Dar de alta un insumo con existencia inicial. 2. Abrir «Inventario». 3. Registrar una salida mayor a la existencia | `InventarioAdminTest` | Existencia inicial como entrada; alerta visible; sin saldos negativos | Entrada «Existencia inicial» registrada; «Reabastecer (1)» con el insumo y su existencia contra el mínimo; la salida se rechaza sin guardar | **Pasa** | 2026-12-08 |
+| CP-36 | Asignación con repetición diaria | I | Plantilla activa | 1. Asignar una tarea a un turno con fecha límite y repetir 3 días. 2. Intentar asignar sin destinatario y repetir sin fecha límite | `TareasAdminTest` | Una asignación por día con la misma hora límite | 3 asignaciones en días consecutivos; sin destinatario o sin fecha límite se rechaza | **Pasa** | 2026-12-08 |
+| CP-37 | Reporte de operación | I | Movimientos y órdenes preparadas en el periodo | 1. Abrir «Reporte de operación». 2. Elegir el periodo | `ReportesTest` | Movimientos por insumo y tiempos de preparación correctos | Entradas, consumo y existencia por insumo; promedio, mediana, máximo y desglose por canal iguales al cálculo manual; periodo vacío con el aviso «Sin movimientos» | **Pasa** | 2026-12-08 |
+| CP-38 | Revertir una orden cobrada que aún no está lista (D-29) | I | Caja abierta; orden cobrada sin preparar | 1. Abrir el detalle como empleado. 2. Abrirlo como gerente y pulsar «Revertir venta» con motivo | `PosCobroTest` | Solo el gerente revierte; reembolso y regreso de insumos | El empleado no ve el botón; el pago queda reembolsado, cada consumo tiene su reversión y la orden queda cancelada | **Pasa** | 2026-12-08 |
 
 ### 4.6. Relación rúbrica ↔ casos CP ↔ pruebas
 
@@ -435,10 +465,10 @@ Cada caso indica su tipo (U = unitaria, I = integración, E2E = navegador real, 
 | RB-05 Cierre de sesión | — | `LoginControllerTest` (*signs out…*) |
 | RB-06 Multisesiones | — | `SesionControllerTest` (*denies access to a device whose session was closed remotely*), `Unit/Services/SeguridadUnitTest` |
 | RB-07 a RB-10 Recuperación (correo, SMS y pregunta; la llamada se retiró el 2026-12-08) | — | `RecuperacionPasswordControllerTest` (correo con `Mail::fake`, SMS con Twilio Verify y `ClienteHttpTwilioSimulado`, pregunta secreta, llamada rechazada) + envío real por SMTP de Mailtrap (§4.7) |
-| RB-11 Autorización | CP-02, CP-11 | `EnsureRoleTest`, `OrdenControllerTest`, `TareaControllerTest`, `InventarioServiceTest`, `UsuarioControllerTest` |
+| RB-11 Autorización | CP-02, CP-11, CP-38 | `EnsureRoleTest`, `OrdenControllerTest`, `TareaControllerTest`, `InventarioServiceTest`, `UsuarioControllerTest`, `InventarioAdminTest`, `TareasAdminTest`, `ReportesTest`, `PosCobroTest` |
 | RB-12 OWASP | CP-13 | `SecurityHeadersTest` (XSS, CSRF, encabezados), `EnsureUserIsActiveTest`, `MfaServiceTest` y `SeguridadControllerTest` (secretos con hash), `UsuarioControllerTest` (hashes no expuestos) |
 | RB-17 Pruebas unitarias | — | `tests/Unit/*` (47) |
-| Procesos críticos (README P1) | CP-03 a CP-06, CP-08 a CP-10, CP-12 | `Services/Ventas/*`, `AsistenciaControllerTest`, `TareaControllerTest`, `ModelosTest`, `RequerimientosServiceTest` |
+| Procesos críticos (README P1) | CP-03 a CP-06, CP-08 a CP-12, CP-15, CP-35 a CP-37 | `Services/Ventas/*`, `AsistenciaControllerTest`, `TareaControllerTest`, `ModelosTest`, `RequerimientosServiceTest`, `InventarioAdminTest`, `TareasAdminTest`, `ReportesTest` |
 | Unidad 4 · Pruebas funcionales / E2E | CP-02, CP-07, CP-08, CP-14, CP-18, CP-19, CP-23 a CP-25, CP-28, CP-31, CP-32 | `probar-acceso.mjs` (14 verificaciones), `probar-flujo-pos.mjs` (10), `probar-flujo-kds.mjs` (7), `probar-reconexion-kds.mjs` (6), `medir-kds.mjs` |
 | Unidad 4 · Pruebas de seguridad | CP-02, CP-13, CP-28 a CP-33 | `SecurityHeadersTest`, `EnsureRoleTest`, `LoginControllerTest`, `TokenApiControllerTest`, `RecuperacionPasswordControllerTest`, `probar-acceso.mjs` (403, CSRF, bloqueo, encabezados) |
 | Unidad 4 · Monitoreo y logging | CP-34 | `MonitoreoTest` |
@@ -492,6 +522,9 @@ Cada caso indica su tipo (U = unitaria, I = integración, E2E = navegador real, 
 | 2026-12-08 | Extracción de notas con el `awk` de `release.yml` sobre `CHANGELOG.md` | Cada versión obtiene su sección; una versión inexistente da un archivo vacío y la liberación fallaría, como se espera |
 | 2026-12-08 | Suite completa en `docs/seguimiento-unidad-4` (SQLite, MySQL y solo unitarias) | **320 pasan** en SQLite (1672 aserciones); **319 pasan y 1 se omite** en MySQL (1666 aserciones; la omitida es la restauración de `RespaldoTest`, §4.4); **47 unitarias** pasan (72 aserciones) |
 | 2026-12-08 | `composer audit` y `npm audit --omit=dev` | Sin avisos de seguridad en ambos |
+| 2026-12-08 | Pruebas nuevas de los Sprints 5B y 6 en sus ramas (`InventarioAdminTest`, `TareasAdminTest`, `ReportesTest`, `PosCobroTest` + `OrdenControllerTest`) | 8/8, 6/6, 5/5 y 18/18 en SQLite |
+| 2026-12-08 | Tiempo de respuesta de 10 pantallas principales (RNF-10): 6 peticiones GET internas por pantalla con sesión de gerente sobre MySQL `cafesync` (109 productos, 134 insumos, 15 órdenes); se descarta la primera | Todas 200. Medianas: panel 19 ms, POS 76 ms (15 consultas), órdenes 19 ms, KDS 15 ms, ingredientes 18 ms, inventario 24 ms, asignaciones 16 ms, reporte de ventas 18 ms, reporte de operación 17 ms, productos 23 ms; máximo 81 ms (POS) |
+| 2026-12-08 | Suite completa en `main` (`ee0f659`) al cierre de los Sprints 5B y 6 (SQLite, MySQL y solo unitarias) | **340 pasan** en SQLite (1790 aserciones, 83 s); **339 pasan y 1 se omite** en MySQL (1784 aserciones, 187 s; la omitida es la restauración de `RespaldoTest`); **47 unitarias** (72 aserciones). 0 fallan |
 | 2026-12-08 | CI `48181835051` en `main` (`5111500`) con `--min=85` | Verde: SQLite con cobertura **90.4 %** (2 min 36 s) y MySQL (3 min 9 s) |
 | 2026-12-08 | CI `48180525499` en `main` (`930c9c4`), primera medición de cobertura | Verde; cobertura total de `app/` **90.4 %**; los archivos con menos cobertura son `Cuenta/MfaController` (46.9 %) y `PlantillaTarea` (33.3 %), y quedan en 0 % `Rol`, `EstadoPago`, `NombreRol` y `TipoMovimientoCaja` |
 | 2026-12-08 | `node tests/Rendimiento/probar-acceso.mjs` | **14/14** verificaciones pasan en Edge real |
@@ -507,7 +540,7 @@ Cada caso indica su tipo (U = unitaria, I = integración, E2E = navegador real, 
 | 2026-11-23 | Con la corrección de D-20: `medir-kds.mjs --ordenes=3` ×3 y `probar-reconexion-kds.mjs --desconexion=3000` | Sin errores ni avisos de limpieza; p95 572, 527 y 749 ms; reconexión 6/6; sin perfiles temporales restantes |
 | 2026-11-23 | `medir-kds.mjs --ordenes=10` con la corrección de D-19; `php artisan test --filter=Kds` | Mediana 528 ms, p95 841 ms; 20 pruebas PHP del KDS pasan. El script terminó con error al borrar el perfil temporal de Edge (`EPERM`) después de medir y cancelar: D-20 |
 
-### 4.8. Pruebas manuales pendientes del Sprint 2 (las ejecuta el responsable)
+### 4.8. Pruebas manuales (las ejecuta el responsable)
 
 Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de cerrar formalmente el Sprint 2:
 
@@ -520,7 +553,7 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 | M-05 | MFA real | **Versión vigente (desde 2026-12-08):** en «Seguridad de la cuenta» elegir *Correo electrónico* (o *Mensaje SMS* si hay teléfono), pulsar «Enviar código de activación», escribir el código recibido y guardar los códigos de recuperación; cerrar sesión y volver a entrar | Tras la contraseña llega un código por el canal elegido y la sesión abre solo al escribirlo | 2026-12-08, versión con app de autenticación: **Falla** — el responsable no configuró ninguna app. Se decidió quitar la app y enviar el código por correo o SMS (§8.1). **Pasa** con la verificación por correo (responsable, 2026-12-08) |
 | M-06 | Alta de usuario | Como gerente, crear un empleado con PIN y entrar con él | Entra y registra asistencia con su PIN | **Pasa** (responsable, 2026-12-08) |
 | M-07 | Correo en Mailtrap | Abrir la bandeja del sandbox de Mailtrap | Correo «Código para recuperar tu contraseña de CaféSync» para `gerente@cafesync.test` del 2026-11-11; repetir desde «¿Olvidaste tu contraseña?» y completar el cambio con el código | **Pasa** (responsable, 2026-12-08) |
-| M-09 | Administración del catálogo (B-57) | Como `gerente`: en «Productos y recetas» editar el Latte Clásico (cambiar el precio del Chico y subir una foto), abrir «Receta» y guardar; en «Personalizaciones» cambiar el precio de un jarabe; en el POS revisar precio, foto y jarabe | El POS muestra el precio nuevo, la foto y el precio del jarabe; la receta queda en versión 2 | Pendiente |
+| M-09 | Administración del catálogo (B-57) | Como `gerente`: en «Productos y recetas» editar el Latte Clásico (cambiar el precio del Chico y subir una foto), abrir «Receta» y guardar; en «Personalizaciones» cambiar el precio de un jarabe; en el POS revisar precio, foto y jarabe | El POS muestra el precio nuevo, la foto y el precio del jarabe; la receta queda en versión 2 | **Fuera del alcance por decisión del responsable** (2026-12-08); el mismo flujo lo verifica la prueba automática `CatalogoAdminTest` (CP-26) |
 | M-08 | SMS y llamada reales | Regenerar la API Key en Twilio, llenar `TWILIO_API_KEY` y `TWILIO_API_SECRET` en `.env`, registrar un teléfono verificado en «Seguridad de la cuenta» y recuperar por SMS y por llamada | Llega el código, se acepta y se cambia la contraseña | 2026-12-08: **SMS pasa** (responsable). La llamada falló («Delivery channel disabled: CALL», D-24) y el responsable decidió **retirarla**: M-08 queda cumplida con el SMS |
 
 ---
@@ -531,46 +564,46 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 
 | ID | Requisito | Prio | Sprint | Estado | Evidencia | Pendiente |
 | :--- | :--- | :---: | :---: | :--- | :--- | :--- |
-| RF-01 | Autenticación y roles | P1 | 2 | **CUMPLIDO** (automático) | `LoginControllerTest`, `EnsureRoleTest`, `UsuarioControllerTest` | M-01, M-06 |
-| RF-02 | Clasificación por canal | P1 | 2 | **CUMPLIDO** (automático) | CP-05 | M-02 |
-| RF-03 | Captura de venta | P1 | 2 | **CUMPLIDO** (automático) | `PosControllerTest`, `OrdenServiceTest` | M-02 |
-| RF-04 | Enrutamiento por estación | P1 | 3-4 | **CUMPLIDO** (automático) | CP-06; administración de estaciones (`EstacionControllerTest`) | Prueba manual en navegador |
-| RF-05 | Actualización del KDS | P1 | 3-4 | **CUMPLIDO** | `KdsControllerTest`; CP-07 medido en navegador real; cambio a «lista» desde los botones y persistencia al recargar (`probar-flujo-kds.mjs`) | Repetir en red local |
+| RF-01 | Autenticación y roles | P1 | 2 | **CUMPLIDO** (automático) | `LoginControllerTest`, `EnsureRoleTest`, `UsuarioControllerTest`; M-01 y M-06 pasan | — |
+| RF-02 | Clasificación por canal | P1 | 2 | **CUMPLIDO** | CP-05; M-02 pasa | — |
+| RF-03 | Captura de venta | P1 | 2 | **CUMPLIDO** | `PosControllerTest`, `OrdenServiceTest`, `PosOrdenControllerTest`; M-02 pasa | — |
+| RF-04 | Enrutamiento por estación | P1 | 3-4 | **CUMPLIDO** (automático) | CP-06; administración de estaciones (`EstacionControllerTest`); Edge real (`probar-flujo-kds.mjs`, `probar-flujo-pos.mjs`) | — |
+| RF-05 | Actualización del KDS | P1 | 3-4 | **CUMPLIDO** | `KdsControllerTest`; CP-07 medido en navegador real; cambio a «lista» desde los botones y persistencia al recargar (`probar-flujo-kds.mjs`) | Repetición en red local fuera del alcance por decisión del responsable |
 | RF-06 | Help Mode | P1 | 3-4 | **CUMPLIDO** | CP-08 automático y en Edge real | — |
-| RF-07 | Configuración de recetas | P1 | 5 | PARCIAL (adelantado) | `RecetaServiceTest` | Pantalla de recetas |
-| RF-08 | Descuento por receta | P1 | 5 | PARCIAL (adelantado) | CP-09, CP-10 (incluida concurrencia en MySQL) | Se cierra en el Sprint 5 con la pantalla de inventario |
-| RF-09 | Inventario administrativo | P1 | 5 | PARCIAL (adelantado) | `InventarioServiceTest` | Pantallas, CP-11 |
-| RF-10 | Registro de asistencia | P1 | 2 | **CUMPLIDO** (automático) | CP-03, CP-04, `AsistenciaReporteControllerTest` | M-03 |
-| RF-11 | Asignación y cumplimiento de tareas | P1 | 5 | PARCIAL (adelantado) | `TareaControllerTest` | Asignación desde `/admin` |
-| RF-12 | Protección de reportes y administración | P1 | 2 | **CUMPLIDO** para las rutas del Sprint 2 | `EnsureRoleTest` | Repetir al habilitar cada ruta nueva |
-| RF-13 | Reporte de ventas | P2 | 6 | PARCIAL | `ReporteVentasService` | Pantalla, CP-15 |
-| RF-14 | Aviso de bajo inventario | P2 | 5 | PARCIAL | `DashboardControllerTest` | — |
-| RF-15 | Reconexión / contingencia | P2 | 3-4 | PARCIAL | CP-14 pasa: aviso, recuperación en ~0.3 s sin recargar y sin duplicados | Impresión de tickets de contingencia: no hay hardware compatible (README §6) |
+| RF-07 | Configuración de recetas | P1 | 5 | **CUMPLIDO** | `RecetaServiceTest`; recetas versionadas por presentación desde «Productos y recetas» (`CatalogoAdminTest`, CP-26) | — |
+| RF-08 | Descuento por receta | P1 | 5 | **CUMPLIDO** | CP-09, CP-10 (incluida concurrencia en MySQL), CP-19; movimientos visibles en «Inventario» (CP-11) | — |
+| RF-09 | Inventario administrativo | P1 | 5 | **CUMPLIDO** | `InventarioServiceTest`, `InventarioAdminTest`; CP-11, CP-35 | — |
+| RF-10 | Registro de asistencia | P1 | 2 | **CUMPLIDO** | CP-03, CP-04, `AsistenciaReporteControllerTest`; M-03 pasa | — |
+| RF-11 | Asignación y cumplimiento de tareas | P1 | 5 | **CUMPLIDO** | `TareaControllerTest`, `TareasAdminTest`; CP-12, CP-36 | — |
+| RF-12 | Protección de reportes y administración | P1 | 2 | **CUMPLIDO** | `EnsureRoleTest` y una prueba de rol en cada pantalla nueva (`InventarioAdminTest`, `TareasAdminTest`, `ReportesTest`, `MonitoreoTest`) | — |
+| RF-13 | Reporte de ventas | P2 | 6 | **CUMPLIDO** | `ReportesTest`; CP-15 (pantalla y CSV) | — |
+| RF-14 | Aviso de bajo inventario | P2 | 5 | **CUMPLIDO** | `DashboardControllerTest`, `InventarioAdminTest` («Reabastecer»); CP-35 | — |
+| RF-15 | Reconexión / contingencia | P2 | 3-4 | **CUMPLIDO** | CP-14 pasa: aviso, recuperación en ~0.3 s sin recargar y sin duplicados; ticket de 80 mm imprimible desde el navegador (CP-24) | Impresoras dedicadas fuera del alcance (README §6) |
 
 ### 5.2. Requisitos no funcionales
 
 | ID | Atributo | Estado | Evidencia / pendiente |
 | :--- | :--- | :--- | :--- |
-| RNF-01 | Actualización < 1 s | **CUMPLIDO** en el entorno de prueba | 50 órdenes medidas con navegador real: p95 ≈ 0.83 s, máximo 0.84 s (CP-07). Pendiente repetir con dispositivos en red local |
-| RNF-02 | Seguridad por rol | **CUMPLIDO** (Sprint 2) | `EnsureRoleTest`: acceso desde la interfaz y por ruta directa |
-| RNF-03 | Usabilidad táctil 1920×1080 | PARCIAL | Controles de 44–64 px; capturas a 1920×1080 y 500 px; falta pantalla táctil real |
+| RNF-01 | Actualización < 1 s | **CUMPLIDO** en el entorno de prueba | 50 órdenes medidas con navegador real: p95 ≈ 0.83 s, máximo 0.84 s (CP-07); p95 882 ms el 2026-12-08. La repetición con dispositivos en red local quedó fuera del alcance por decisión del responsable |
+| RNF-02 | Seguridad por rol | **CUMPLIDO** | `EnsureRoleTest` y pruebas de rol de cada pantalla: acceso desde la interfaz y por ruta directa |
+| RNF-03 | Usabilidad táctil 1920×1080 | **CUMPLIDO** en navegador | Controles de 44–64 px; capturas a 1920×1080 y 500 px; POS y KDS operados en Edge real. La prueba en una pantalla táctil física quedó fuera del alcance por decisión del responsable |
 | RNF-04 | Integridad transaccional | **CUMPLIDO** | Reversión ante falla y repetición probadas en SQLite y MySQL; 6 cierres simultáneos en MySQL producen un solo descuento |
 | RNF-05 | Consistencia de unidades | **CUMPLIDO** (lógica) | `UnidadMedidaTest`, `InventarioServiceTest`, `RecetaServiceTest` contra cálculo manual |
 | RNF-06 | Validación de datos | **CUMPLIDO** | CP-13; mensajes en español |
 | RNF-07 | Confidencialidad de credenciales | **CUMPLIDO** | Contraseña, PIN, respuesta y códigos con hash (también el código de MFA enviado por correo); probado que no aparecen en vistas ni en claro en la BD |
 | RNF-08 | Disponibilidad de red | **CUMPLIDO** | CP-14: el usuario recibe una indicación clara al perder la comunicación y la pantalla se recupera sola |
-| RNF-09 | Mantenibilidad | PARCIAL | Lógica en servicios, controladores delgados |
-| RNF-10 | Rendimiento de consulta | PENDIENTE | Índices definidos; sin medición |
+| RNF-09 | Mantenibilidad | **CUMPLIDO** | Reglas de pedido, receta e inventario en servicios (`CalculadoraRenglon` es la única implementación del precio y el consumo), controladores delgados, patrones documentados (README §13.6), Pint y cobertura mínima de 85 % en la CI |
+| RNF-10 | Rendimiento de consulta | **CUMPLIDO** en el entorno de prueba | Medido el 2026-12-08 en MySQL `cafesync` (109 productos, 134 insumos): 10 pantallas principales responden en 15–76 ms de mediana con 4 a 15 consultas cada una (§4.7); carga diferida prohibida fuera de producción para evitar consultas N+1 |
 
 ### 5.3. MVP (README §7.1)
 
 | # | Funcionalidad P1 | Estado |
 | :---: | :--- | :--- |
-| 1 | Acceso con roles y reloj checador | **CUMPLIDO** (automático); M-01, M-03, M-06 pendientes |
-| 2 | Punto de Venta básico | **CUMPLIDO** (automático); M-02 pendiente |
+| 1 | Acceso con roles y reloj checador | **CUMPLIDO** (automático; M-01, M-03 y M-06 pasan) |
+| 2 | Punto de Venta básico | **CUMPLIDO** (automático; M-02 pasa; Edge real) |
 | 3 | Pantallas KDS por zona | **CUMPLIDO** (automático + CP-07 y CP-14 en navegador real) |
-| 4 | Inventario por receta | PARCIAL (faltan pantallas y MySQL) |
-| 5 | Separación de permisos | **CUMPLIDO** para el Sprint 2 |
+| 4 | Inventario por receta | **CUMPLIDO** (descuento probado en SQLite y MySQL; pantallas de B-38) |
+| 5 | Separación de permisos | **CUMPLIDO** en todas las pantallas |
 | 6 | Datos base de prueba | **CUMPLIDO** (seeders en MySQL) |
 
 ### 5.4. Criterios de la rúbrica
@@ -583,19 +616,19 @@ Las pruebas automatizadas no ejecutan JavaScript en un navegador real. Antes de 
 | RB-04 | Tokens distintos de la sesión | **CUMPLIDO** | Emisión, permisos, vencimiento y revocación probados con token real | — |
 | RB-05 | Cierre de sesión seguro | **CUMPLIDO** | `logout` + `invalidate` + `regenerateToken` | — |
 | RB-06 | Multisesiones y cierre remoto | **CUMPLIDO** (automático) | Cookie revocada pasa de 200 a 401 | M-04 |
-| RB-07 | Recuperación por correo | **CUMPLIDO en sandbox** | Flujo probado con `Mail::fake`; recepción confirmada en Mailtrap (M-07, 2026-12-08) | SMTP productivo (pendiente por decisión del responsable) |
+| RB-07 | Recuperación por correo | **CUMPLIDO en sandbox** | Flujo probado con `Mail::fake`; recepción confirmada en Mailtrap (M-07, 2026-12-08) | SMTP productivo fuera del alcance por decisión del responsable |
 | RB-08 | Recuperación por pregunta | **CUMPLIDO** | Flujo completo | — |
 | RB-09 | Recuperación por SMS | **CUMPLIDO** | Twilio Verify con SDK oficial; probado con cliente simulado y con SMS real (M-08, 2026-12-08) | — |
 | RB-10 | Recuperación por llamada | **RETIRADO** por decisión del responsable (2026-12-08) | Se implementó con Twilio Verify y se probó con cliente simulado; ya no se ofrece. La recuperación sigue disponible por correo, SMS y pregunta secreta | Si la rúbrica exige la llamada, se puede restaurar desde el historial de Git (rama `refactor/quitar-recuperacion-por-llamada`) |
-| RB-11 | Autorización en el backend | **CUMPLIDO** para el Sprint 2 | `EnsureRoleTest` y pruebas por rol | Repetir con cada ruta nueva |
-| RB-12 | OWASP | PARCIAL | XSS, CSRF, encabezados, hashes, cuentas inactivas, errores propios | `SESSION_SECURE_COOKIE`/`SESSION_ENCRYPT` en producción; revisión final (Sprint 6) |
-| RB-13 | 2–3 patrones de diseño | PARCIAL | Observer, Repository y Strategy implementados y documentados en README §13.6 | Revisión final |
-| RB-14 | Interfaz atractiva y responsiva | PARCIAL | Sistema visual, componentes, capturas | Pantallas de los sprints 3 a 6; pantalla táctil real |
-| RB-15 | GitHub Flow, PR, protección | PARCIAL | Una rama por tarea con prefijos del README, commits semánticos, merges `--no-ff`, plantilla de PR, CI en cada `push` y versiones etiquetadas (README §27.11). `gh` ya usa la cuenta propietaria (§11.4) | Por ser un proyecto individual no se abren PR; proteger `main` queda a decisión del responsable (§8.2-12) |
-| RB-16 | Metodología y riesgos | PARCIAL | Este documento | Mantener por sprint |
-| RB-17 | Pruebas verificables (incluidas unitarias) | **CUMPLIDO** | 320 pruebas (47 unitarias y 273 de integración) en SQLite y MySQL, 5 scripts E2E en Edge real y cobertura de 90.4 % medida en la CI (§4) | CP-07 y CP-14 con dispositivos en red local (B-24); CP-15 cuando exista el reporte de ventas |
-| RB-18 | README refleja el estado real | PARCIAL | README actualizado el 2026-12-08 (estado, ejecución, respaldos, CI, liberación, seguridad y monitoreo) | Actualizar en cada sprint |
-| RB-19 | MySQL | **CUMPLIDO** | Base `cafesync` migrada y sembrada; 217 pruebas pasan en MySQL; concurrencia verificada | — |
+| RB-11 | Autorización en el backend | **CUMPLIDO** | `rol:gerente` en todo `/admin`; `EnsureRoleTest` y una prueba de rol en cada pantalla nueva (`InventarioAdminTest`, `TareasAdminTest`, `ReportesTest`, `MonitoreoTest`, `CatalogoAdminTest`) | — |
+| RB-12 | OWASP | **CUMPLIDO** en el alcance entregado | XSS, CSRF, encabezados y CSP, hashes, cuentas inactivas, errores propios, bloqueo por intentos, autorización en el servidor, bitácora de seguridad, `composer audit` y `npm audit` sin avisos (revisión final del 2026-12-08) | Las variables de producción (`SESSION_SECURE_COOKIE`, `SESSION_ENCRYPT`, HTTPS) se aplican al desplegar (README §27.11); el despliegue quedó fuera del alcance por decisión del responsable |
+| RB-13 | 2–3 patrones de diseño | **CUMPLIDO** | Observer (`app/Observers/OrdenObserver.php`), Repository (`app/Repositories/InventarioRepository.php`) y Strategy (`app/Services/Recuperacion/Estrategia*.php`), documentados en README §13.6; revisados el 2026-12-08 | — |
+| RB-14 | Interfaz atractiva y responsiva | **CUMPLIDO** | Sistema visual y componentes comunes en todas las pantallas (sprints 2 a 6); tablas con desplazamiento horizontal en celular; capturas a 1920 y 500 px (§4.7); POS, KDS y caja revisados en Edge real | La prueba en una pantalla táctil física quedó fuera del alcance por decisión del responsable |
+| RB-15 | GitHub Flow, PR, protección | **CUMPLIDO** (ramas, commits, CI y versiones) | Una rama por tarea con prefijos del README, commits semánticos, merges `--no-ff`, plantilla de PR, CI en cada `push` y versiones etiquetadas (README §27.11). `gh` ya usa la cuenta propietaria (§11.4) | PR y protección de `main` fuera del alcance por decisión del responsable: proyecto individual sin segundo revisor (§8.2-12) |
+| RB-16 | Metodología y riesgos | **CUMPLIDO** | Este documento: registro de los sprints 0 a 6 (§3), tablero (§7), decisiones (§8), riesgos actualizados (§9) y bitácora (§10) | — |
+| RB-17 | Pruebas verificables (incluidas unitarias) | **CUMPLIDO** | 340 pruebas (47 unitarias y 293 de integración) en SQLite y MySQL, 5 scripts E2E en Edge real y cobertura medida en la CI con mínimo de 85 % (§4) | — (la repetición de CP-07 y CP-14 en red local quedó fuera del alcance por decisión del responsable) |
+| RB-18 | README refleja el estado real | **CUMPLIDO** | README actualizado al cierre del Sprint 6 (estado, alcance implementado, ejecución, respaldos, CI, liberación, seguridad y monitoreo) | — |
+| RB-19 | MySQL | **CUMPLIDO** | Base `cafesync` migrada y sembrada; 339 pruebas pasan en MySQL (1 omitida, §4.4) y la CI la ejecuta en cada `push`; concurrencia verificada | — |
 | RB-20 | `.env.example` sin secretos | **CUMPLIDO** | `e4a1de7`; `.env` ignorado | — |
 
 ### 5.5. Criterios específicos de la rúbrica de la Unidad 4
@@ -606,15 +639,15 @@ Relación de cada criterio de la rúbrica con el lugar donde se cumple, para rev
 | :--- | :--- | :--- | :--- |
 | Plan de pruebas | **CUMPLIDO** | §4.0 (objetivo, alcance, criterios de aceptación y suspensión, herramientas, entornos, responsables, calendario), §4.1 (tipos) y §4.2 (cómo ejecutarlas) | — |
 | Pruebas unitarias | **CUMPLIDO** | `tests/Unit` (47, inventario en §4.3); cobertura de `app/` de 90.4 % en el resumen de cada ejecución de la CI y reporte HTML descargable (README §27.10) | — |
-| Pruebas de integración | **CUMPLIDO** | `tests/Feature` (273, inventario en §4.4): controladores HTTP con vistas, servicios y base de datos real, en SQLite y en MySQL; flujos completos de orden, cobro, caja e inventario | — |
+| Pruebas de integración | **CUMPLIDO** | `tests/Feature` (293, inventario en §4.4): controladores HTTP con vistas, servicios y base de datos real, en SQLite y en MySQL; flujos completos de orden, cobro, caja, inventario, tareas y reportes | — |
 | Pruebas funcionales / E2E | **CUMPLIDO** | `tests/Rendimiento`: `probar-acceso.mjs` (autenticación, rutas seguras, recuperación de contraseña), `probar-flujo-pos.mjs`, `probar-flujo-kds.mjs`, `probar-reconexion-kds.mjs` y `medir-kds.mjs`; resultados en §4.7 | — |
-| Pruebas de seguridad | **CUMPLIDO** | §4.6 (RB-01 a RB-12 y fila de la Unidad 4): autenticación, MFA, autorización, rutas protegidas, CSRF, XSS, encabezados, tokens con permisos y vencimiento, bloqueo por intentos; `composer audit` y `npm audit` | `SESSION_SECURE_COOKIE` y HTTPS al desplegar (B-64) |
-| Documentación de casos de prueba | **CUMPLIDO** | §4.5: CP-01 a CP-34 con ID, caso, tipo, precondiciones, pasos, prueba automatizada, esperado, obtenido, estado y fecha | — |
-| Registro y gestión de defectos | **CUMPLIDO** | §6: D-01 a D-30 con severidad, descripción, pasos para reproducir, estado y resolución (rama o commit y prueba) | D-29 abierto |
-| CI/CD o automatización de pruebas | **CUMPLIDO** (CI) | `.github/workflows/ci.yml` (formato, front, suite en SQLite con cobertura y en MySQL) y `release.yml`; ejecuciones en la pestaña *Actions* de GitHub (§4.7) | El despliegue automático (CD) depende del servidor (B-64) |
+| Pruebas de seguridad | **CUMPLIDO** | §4.6 (RB-01 a RB-12 y fila de la Unidad 4): autenticación, MFA, autorización, rutas protegidas, CSRF, XSS, encabezados, tokens con permisos y vencimiento, bloqueo por intentos; `composer audit` y `npm audit` | `SESSION_SECURE_COOKIE` y HTTPS se aplican al desplegar; el despliegue quedó fuera del alcance por decisión del responsable |
+| Documentación de casos de prueba | **CUMPLIDO** | §4.5: CP-01 a CP-38 con ID, caso, tipo, precondiciones, pasos, prueba automatizada, esperado, obtenido, estado y fecha | — |
+| Registro y gestión de defectos | **CUMPLIDO** | §6: D-01 a D-30 con severidad, descripción, pasos para reproducir, estado y resolución (rama o commit y prueba); ninguno abierto | — |
+| CI/CD o automatización de pruebas | **CUMPLIDO** | `.github/workflows/ci.yml` (formato, front, suite en SQLite con cobertura y en MySQL en cada `push`) y `release.yml` (entrega continua: al etiquetar una versión ejecuta la CI y publica el Release con su paquete); ejecuciones en la pestaña *Actions* de GitHub (§4.7) | El despliegue automático a un servidor quedó fuera del alcance por decisión del responsable |
 | Proceso de liberación (release) | **CUMPLIDO** | README §27.11 (versionado semántico, lista de verificación, liberación automática, estrategia de despliegue y plan de reversión), `CHANGELOG.md`, etiquetas `vX.Y.Z` y Releases de GitHub (`v0.1.0`, `v0.2.0`, `v0.4.0` y `v0.5.0` publicados el 2026-12-08; §4.7) | — |
-| Despliegue en producción / entorno final | **PENDIENTE** | Excluido de esta entrega por indicación del responsable | B-64 (Sprint 5B), con HTTPS y variables de entorno de producción |
-| Monitoreo y logging | PARCIAL | Bitácora de seguridad, logs diarios, pantalla «Monitoreo» y `/up` (README §28.6, `MonitoreoTest`) | Funciona en local; la rúbrica pide verlo en producción o staging (B-64) |
+| Despliegue en producción / entorno final | **FUERA DEL ALCANCE** por decisión del responsable (2026-12-08) | No se desplegó en un servidor. Queda preparado: guía, estrategia de despliegue, variables de producción y plan de reversión en README §27.11, y el paquete instalable de cada versión en los Releases de GitHub | — |
+| Monitoreo y logging | **CUMPLIDO** en el entorno local | Bitácora de seguridad, logs diarios, pantalla «Monitoreo» y `/up` (README §28.6, `MonitoreoTest`, CP-34) | Verlo en producción depende del despliegue, que quedó fuera del alcance por decisión del responsable |
 | Documentación de usuario / manual | **CUMPLIDO** | `MANUAL_USUARIO.md`: uso por pantalla, credenciales de prueba y flujos principales | — |
 
 ---
@@ -653,7 +686,7 @@ Registro de los defectos encontrados en el proyecto. «Pasos para reproducir» d
 | D-26 | Bajo | Los scripts del KDS no encontraban la estación del producto tras el rediseño del POS | Ejecutar `node tests/Rendimiento/probar-flujo-kds.mjs` después de B-54 → «No se encontró la estación de «Latte Clásico»» | **Corregido** (rama `test/pos-flujo-navegador`): la tarjeta del POS indica la estación (`data-estacion`) |
 | D-27 | Bajo | En «Órdenes», cerrar una orden ya cobrada pedía el método de pago y advertía que se descontaría inventario | Cobrar una orden, marcarla lista y entregada, y abrir «Órdenes» → formulario de cierre con selector de método | **Corregido** (rama `test/pos-flujo-navegador`): para órdenes cobradas solo se muestra «Cerrar venta» |
 | D-28 | Bajo | Una prueba de la bitácora fallaba en MySQL porque MySQL reordena las claves de las columnas JSON | Ejecutar `MonitoreoTest` con `DB_CONNECTION=mysql` → «Failed asserting that two arrays are identical» | **Corregido** (rama `feature/monitoreo-logging`): la prueba compara sin depender del orden de las claves |
-| D-29 | Bajo | Una orden cobrada que todavía no está lista no se puede cancelar ni revertir desde la interfaz: el servicio permite revertir órdenes cobradas, pero «Revertir venta» solo aparece en ventas cerradas | Cobrar una orden en el POS y, antes de que la estación la marque lista, abrir su detalle como gerente → «Cancelar» responde «ya se cobró; solo el gerente puede revertirla con reembolso» y «Revertir venta» no aparece | Abierto (detectado el 2026-12-08 al redactar el manual): mostrar «Revertir venta» al gerente en órdenes cobradas no cerradas; mientras tanto, se marca lista, se cierra y se revierte |
+| D-29 | Bajo | Una orden cobrada que todavía no está lista no se puede cancelar ni revertir desde la interfaz: el servicio permite revertir órdenes cobradas, pero «Revertir venta» solo aparece en ventas cerradas | Cobrar una orden en el POS y, antes de que la estación la marque lista, abrir su detalle como gerente → «Cancelar» responde «ya se cobró; solo el gerente puede revertirla con reembolso» y «Revertir venta» no aparece | **Corregido** (rama `fix/revertir-orden-cobrada`, B-72): el detalle muestra «Orden cobrada» y, solo al gerente, «Revertir venta» en órdenes cobradas que no están cerradas ni canceladas; prueba *lets the manager refund a paid order that is not ready yet from its detail (D-29)* (CP-38) |
 | D-30 | Bajo | El paquete `cafesync-v0.5.0.tar.gz` del Release no incluye `CHANGELOG.md` | Descargar el paquete con `gh release download v0.5.0` y listar su contenido → no aparece `CHANGELOG.md`; `.gitattributes`, heredado de la plantilla de Laravel, lo marcaba con `export-ignore` y `git archive` lo omite | **Corregido** (rama `docs/registro-liberacion-v0.5.0`): se quitó esa línea; el paquete de `v0.5.0` queda como se publicó (sus notas están en el Release) |
 
 ---
@@ -709,6 +742,15 @@ Registro de los defectos encontrados en el proyecto. «Pasos para reproducir» d
 | B-71 | Plan de pruebas y matriz de la rúbrica de la Unidad 4 | Unidad 4 | §4.0 y §5.5 |
 | B-54 | POS con orden abierta, personalización, comentario por renglón y edición | 5A | `PosOrdenControllerTest` 10/10; verificado en Edge real ($125 y combo $84); 283 pruebas en SQLite y MySQL |
 | B-40 | Twilio Verify con SDK oficial | 2 | `ded5191`; 7 pruebas con cliente simulado |
+| B-38 | Administración de ingredientes y movimientos | 5B | `InventarioAdminTest` 8/8; CP-11 y CP-35 |
+| B-39 | Plantillas y asignación de tareas | 5B | `TareasAdminTest` 6/6; CP-12 |
+| B-30 | Recurrencia (repetición diaria) y revisión de tareas por el gerente (P2) | 5B | `TareasAdminTest`; CP-36 |
+| B-63 | Reportes de inventario y de tiempos de preparación | 5B | `ReportesTest`; CP-37 |
+| B-72 | Revertir con reembolso una orden cobrada que aún no está lista (D-29) | 5B | `PosCobroTest`; CP-38 |
+| B-08 | Cierre de venta e inventario por receta | 5 | `CierreVentaServiceTest`, `PosCobroTest`, concurrencia en MySQL (CP-10); pantallas de B-38 |
+| B-09 | Tareas del empleado | 5 | `TareaControllerTest` + asignación desde `/admin` (B-39) |
+| B-13 | Reporte de ventas | 6 | `ReportesTest`; CP-15 |
+| B-29 | Reporte y exportación de ventas a CSV (P2) | 6 | `ReportesTest`; CP-15 |
 
 ### En revisión/pruebas (falta verificación manual o un bloqueo externo)
 
@@ -720,23 +762,23 @@ Registro de los defectos encontrados en el proyecto. «Pasos para reproducir» d
 
 | ID | Tarjeta | Sprint | Falta |
 | :--- | :--- | :---: | :--- |
-| B-08 | Cierre de venta e inventario por receta | 5 | MySQL concurrente, pantallas de ingredientes y movimientos |
-| B-09 | Tareas del empleado | 5 | Plantillas y asignación desde `/admin` |
-| B-13 | Reporte de ventas (servicio) | 6 | Pantalla, exportación, CP-15 |
+| — | Ninguna: B-08, B-09 y B-13 pasaron a *Terminado* al cerrar los Sprints 5B y 6 | | |
+
+### Cerradas fuera del alcance por decisión del responsable (2026-12-08)
+
+El responsable indicó cerrar los sprints restantes dejando fuera el despliegue y lo que depende de infraestructura o de su propia decisión (§8.1). Estas tarjetas **no se presentan como hechas**: se cierran sin implementarse, con lo que sí quedó preparado.
+
+| ID | Tarjeta | Sprint | Qué quedó preparado |
+| :--- | :--- | :---: | :--- |
+| B-64 | Despliegue con el menor costo posible y guía de pasos | 5B | Guía, estrategia de despliegue, variables de producción y plan de reversión (README §27.11); paquete instalable en cada Release |
+| B-24 | Repetición de CP-07 y CP-14 con dispositivos en red local | 6 | CP-07 y CP-14 pasan en una sola máquina con Edge real (§4.5); los casos integrales se cubren con la suite y los 5 scripts E2E |
+| B-31 | PR y protección de `main` | 2 | Ramas por tarea con `--no-ff`, plantilla de PR y CI en cada `push`; proyecto individual sin segundo revisor |
 
 ### Pendiente
 
 | ID | Tarjeta | Sprint | Depende de |
 | :--- | :--- | :---: | :--- |
-| B-31 | PR y protección de `main` | 2 | `push` y plantilla de PR hechos (el responsable publica `main`); faltan PR y protección de la rama, que requieren `gh auth login` con la cuenta del responsable (§8.2-6). Opcional en un proyecto individual |
-| B-38 | Administración de ingredientes y movimientos | 5B | Sprint 5A |
-| B-39 | Plantillas y asignación de tareas | 5B | Sprint 5A |
-| B-30 | Recurrencia y revisión de tareas (P2) | 5B | B-39 |
-| B-63 | Reportes de inventario y de tiempos de preparación | 5B | B-38; historial de estados de la orden |
-| B-64 | Despliegue con el menor costo posible y guía de pasos | 5B | Decisión del servidor (§8.2-11) |
-| B-72 | Revertir con reembolso una orden cobrada que aún no está lista (D-29) | 5B | — |
-| B-29 | Reporte y exportación de ventas (P2) | 6 | — |
-| B-24 | Casos integrales, demostración y repetición de CP-07 y CP-14 en red local | 6 | Todo lo anterior |
+| — | Ninguna | | |
 
 ---
 
@@ -748,13 +790,13 @@ Registro de los defectos encontrados en el proyecto. «Pasos para reproducir» d
 | :--- | :--- | :--- | :--- |
 | 2026-11-03 | `usuarios` con PK `id_usuario` como único modelo de autenticación; ampliaciones del diccionario | README §23.2 y requisitos de la rúbrica | Documentado en README §23.16 |
 | 2026-11-10 | Cierre solo desde «lista» o «entregada»; no se crea ni cierra una orden sin receta; el stock insuficiente bloquea la venta; una venta cerrada solo se cancela por reversión del gerente | Resuelve el «Punto por confirmar» del README §11 | Documentado en README §11.4 |
-| 2026-11-10 | KDS con consulta periódica de 800 ms | README §24.4: probar primero el polling | Falta medir (CP-07) |
+| 2026-11-10 | KDS con consulta periódica de 800 ms | README §24.4: probar primero el polling | Medido: CP-07 pasa (p95 882 ms) |
 | 2026-11-10 | MFA con TOTP propio, sin dependencias; sin QR | No cambiar dependencias sin aprobación | D-11. **Reemplazada el 2026-12-08** |
 | 2026-12-08 | Versionado semántico con versión mayor `0` hasta producción; el número menor coincide con el último sprint incluido (no existe `0.3.0`); etiquetas `v0.1.0`, `v0.2.0` y `v0.4.0` creadas después, sobre los merges de cierre de cada sprint | Rúbrica de la Unidad 4 (proceso de liberación) | README §27.11; `CHANGELOG.md` |
 | 2026-12-08 | La CI falla si la cobertura de `app/` baja del 85 %; la primera medición fue 90.4 % | Un mínimo debajo de lo medido no bloquea por variaciones pequeñas, pero sí por una caída real | `ci.yml`; README §27.10 |
 | 2026-12-08 | Bitácora de seguridad en base y en un log diario propio; los eventos se depuran a los 180 días y el log a los 90; nunca se guardan contraseñas ni códigos | Rúbrica (monitoreo y logging) y minimización de datos | README §28.6; `MonitoreoTest` |
 | 2026-12-08 | Las ramas se integran localmente con `merge --no-ff` sin abrir PR; la CI revisa cada `push` | Proyecto individual: no hay un segundo revisor | §11.4 |
-| 2026-12-08 | D-29 se corrige en el Sprint 5B; mientras tanto, la orden cobrada se marca lista, se cierra y se revierte | No cambiar reglas de cobro fuera de una tarjeta propia | B-72 |
+| 2026-12-08 | D-29 se corrige en el Sprint 5B; mientras tanto, la orden cobrada se marca lista, se cierra y se revierte | No cambiar reglas de cobro fuera de una tarjeta propia | B-72 (corregido el mismo día) |
 | 2026-12-08 | El ticket y el corte de caja se imprimen o se guardan como PDF con el diálogo de impresión del navegador, en formato de 80 mm | El responsable pidió PDF; así no se agrega una dependencia nueva y sirve también con impresoras térmicas | README §11.7 |
 | 2026-12-08 | La caja es un registro de lo que entra y sale, sin conexión con el cajón ni con la terminal; una sola caja abierta a la vez y sin caja abierta no se cobra | Indicación del responsable | README §11.7 |
 | 2026-12-08 | Respaldos con un comando propio en SQL (sin `mysqldump`), programados a las 23:30, conservando 14 y con el nombre de la base en el archivo | El `mysqldump` de XAMPP no autentica contra MySQL 8; evitar restaurar el respaldo de otra base | README §27.9 |
@@ -765,6 +807,8 @@ Registro de los defectos encontrados en el proyecto. «Pasos para reproducir» d
 | 2026-12-08 | La personalización y el panel de la orden se generan en el servidor (Blade) y el navegador solo los inserta; el precio lo calcula siempre el servidor | Una sola implementación de las reglas (`CalculadoraRenglon`) y sin scripts en línea (CSP) | README §11.6 |
 | 2026-12-08 | Se retira la recuperación por llamada telefónica; quedan correo, SMS y pregunta secreta. El valor `llamada` se conserva en el enum solo para leer solicitudes anteriores | Decisión del responsable tras la falla de M-08 por el canal de voz deshabilitado en Twilio | README §28.5; RB-10; D-24 |
 | 2026-12-08 | La verificación en dos pasos envía el código por correo (SMTP; Mailtrap en desarrollo) o por SMS (Twilio Verify) y ya no usa una app de autenticación; se retiraron `TotpService`, su prueba y la columna `mfa_secret` | La rúbrica pide MFA como segunda verificación real, sin exigir una app; el responsable pidió no incluir lo que no piden la rúbrica ni su documentación y quedarse con SMTP y Twilio | README §23.16 y §28.4; M-05 |
+| 2026-12-08 | Cerrar los Sprints 5B y 6 sin pendientes: se implementan inventario, tareas, reportes y D-29; el despliegue en un servidor (B-64), la repetición en red local (B-24), la protección de `main` (B-31), el SMTP productivo, la revisión visual M-09, la prueba en una pantalla táctil física y la prueba con usuarios reales quedan **fuera del alcance** y así se registran, sin presentarlos como hechos | Indicación del responsable de concluir los sprints restantes dejando fuera el despliegue | §3.7, §3.8, §5.5, §7 |
+| 2026-12-08 | Versión `0.6.0` para el cierre de los Sprints 5B y 6 (el número menor sigue al último sprint funcional incluido) | Proceso de liberación (README §27.11) | `CHANGELOG.md`, `config/app.php` |
 | 2026-11-10 | JS en el bundle de Vite y fuentes del sistema | CSP `script-src 'self'` | Sin scripts en línea |
 | 2026-11-10 | Trabajar en SQLite hasta tener credenciales de MySQL | Bloqueo externo | D-05 |
 | 2026-11-11 | Rutas de administración de sprints posteriores comentadas con su sprint | Respetar la planificación y que `route:list` funcione | §2 |
@@ -799,39 +843,39 @@ Registro de los defectos encontrados en el proyecto. «Pasos para reproducir» d
 | # | Decisión | Por qué importa | Propuesta |
 | :---: | :--- | :--- | :--- |
 | 1 | ~~Credenciales de MySQL~~ | — | **Resuelto** el 2026-11-11 |
-| 2 | SMTP productivo | Mailtrap es un sandbox: no entrega a buzones reales | Configurarlo cuando se decida el proveedor (pendiente por indicación del responsable) |
-| 3 | ~~Regenerar la API Key de Twilio~~ | — | **Resuelto** el 2026-12-08: el responsable creó una API Key nueva; quedó solo en `.env` y la conexión con Twilio Verify se comprobó sin enviar mensajes. Falta M-08 |
+| 2 | ~~SMTP productivo~~ | — | **Fuera del alcance** por decisión del responsable (2026-12-08): el correo se entrega en el sandbox de Mailtrap |
+| 3 | ~~Regenerar la API Key de Twilio~~ | — | **Resuelto** el 2026-12-08: el responsable creó una API Key nueva; quedó solo en `.env` y la conexión con Twilio Verify se comprobó sin enviar mensajes. M-08 pasa con el SMS |
 | 4 | ~~Cancelación de órdenes por el empleado (D-09)~~ | — | **Resuelto**: sí puede cancelarlas |
 | 5 | ~~QR para MFA (D-11)~~ | — | **Ya no aplica** (2026-12-08): MFA por correo o SMS |
-| 6 | Acceso de `gh` | PR y protección de `main` | `gh auth login`; un segundo revisor obligatorio no puede cumplirse sin un revisor autorizado |
-| 7 | `push` de `main` y de la rama del Sprint 2 | Copia remota y PR | PR de `feature/base-datos-modelos` y de `feature/autenticacion-seguridad` |
-| 8 | Documento de la rúbrica 3 | Contrastar §4.1 con la rúbrica original | Agregar la rúbrica al repositorio o compartirla |
+| 6 | ~~Acceso de `gh`~~ | — | **Resuelto**: `gh` usa la cuenta propietaria (§11.4) |
+| 7 | ~~`push` de `main` y de la rama del Sprint 2~~ | — | **Resuelto**: `main` publicado en GitHub con la CI en cada `push` |
+| 8 | ~~Documento de la rúbrica~~ | — | **Resuelto** el 2026-12-08: el responsable entregó la rúbrica de la Unidad 4 y la conserva fuera del repositorio (§5.5) |
 | 10 | ~~¿Qué pasa con los insumos si se cancela una orden **no pagada** cuyos productos ya se prepararon?~~ | — | **Resuelto** el 2026-12-08: lo que ya estaba en preparación o listo es merma; lo no iniciado no se descuenta (§8.1, §12.2) |
-| 11 | Servidor para el despliegue (B-64) | Define costo, tiempo y si hay CD | Se presentará una propuesta sin costo (red local o túnel gratuito para la demostración) y la opción de pago más barata y rápida, para que el responsable elija |
+| 11 | ~~Servidor para el despliegue (B-64)~~ | — | **Fuera del alcance** por decisión del responsable (2026-12-08); guía lista en README §27.11 |
 | 9 | ~~Actualizar Symfony por avisos de seguridad (D-18)~~ | — | **Resuelto** el 2026-12-08: aprobado por el responsable y aplicado (D-18) |
-| 12 | Proteger `main` en GitHub | Exigir PR y CI en verde evita cambios sin revisar, pero bloquea el flujo actual de merge local | Proteger `main` exigiendo solo que la CI pase, sin revisor obligatorio, e integrar con PR propios; o dejarlo como está |
+| 12 | ~~Proteger `main` en GitHub~~ | — | **Fuera del alcance** por decisión del responsable (2026-12-08): se conserva el merge local con `--no-ff` y la CI en cada `push` |
 
 ---
 
-## 9. Análisis de riesgos (actualizado 2026-11-11)
+## 9. Análisis de riesgos (actualizado 2026-12-08)
 
 | ID | Riesgo | Prob. | Impacto | Prevención | Mitigación | Contingencia | Estado |
 | :--- | :--- | :---: | :---: | :--- | :--- | :--- | :--- |
 | R-01 | Falla de red en hora pico | Media | Alto | Probar reconexión | Indicador y reintentos en el KDS (CP-14 pasa) | Comunicar la incidencia; ticket solo con impresora | **Mitigado y probado**; recuperación en ~0.3 s tras corregir D-19 |
-| R-02 | Órdenes no llegan al KDS a tiempo | Media | Alto | Polling de 800 ms con huella | Medición con navegador real (CP-07): p95 ≈ 0.83 s | Reducir el intervalo o usar Reverb si la red local lo empeora | **Mitigado** en el entorno de prueba; repetir en red local |
+| R-02 | Órdenes no llegan al KDS a tiempo | Media | Alto | Polling de 800 ms con huella | Medición con navegador real (CP-07): p95 ≈ 0.83 s | Reducir el intervalo o usar Reverb si la red local lo empeora | **Mitigado** en el entorno de prueba (p95 882 ms el 2026-12-08); la repetición en red local quedó fuera del alcance por decisión del responsable |
 | R-03 | Recetas o unidades incompatibles | Media | Alto | Unidad base por ingrediente | Validación en recetas y ajustes | Nueva versión y ajuste | Mitigado y probado |
-| R-04 | Doble descuento | Media | Alto | Cierre transaccional e idempotente | Bloqueo, verificación e índice único | Revisar historial | Probado en SQLite; falta MySQL |
-| R-05 | Empleado accede a funciones de gerente | Baja/Media | Alto | `rol:gerente` y verificaciones en servicios | `EnsureRoleTest` | Revocar sesión y corregir | **Mitigado y probado** para el Sprint 2 |
+| R-04 | Doble descuento | Media | Alto | Cierre transaccional e idempotente | Bloqueo, verificación e índice único | Revisar historial | **Mitigado y probado** en SQLite y en MySQL (6 procesos simultáneos, CP-10) |
+| R-05 | Empleado accede a funciones de gerente | Baja/Media | Alto | `rol:gerente` y verificaciones en servicios | `EnsureRoleTest` | Revocar sesión y corregir | **Mitigado y probado** en todas las pantallas de `/admin` |
 | R-06 | PIN compartido o ambiguo | Media | Medio | PIN único con índice HMAC | Límite de intentos | Reemplazar el PIN | Mitigado y probado |
-| R-07 | Interfaz compleja | Media | Bajo/Medio | Controles grandes, etiquetas directas | Help Mode | Simplificar | Mitigado; falta prueba con usuarios |
+| R-07 | Interfaz compleja | Media | Bajo/Medio | Controles grandes, etiquetas directas | Help Mode | Simplificar | Mitigado; la prueba con usuarios reales quedó fuera del alcance por decisión del responsable |
 | R-08 | Alcance mayor que la capacidad | Alta | Alto | Backlog P1/P2 | Solo trabajo del sprint en curso; ampliaciones estimadas y divididas (Sprint 5A/5B) | Aplazar P2 | **Materializado** dos veces (trabajo adelantado; ampliación del catálogo); controlado con §2 y §12 |
 | R-09 | Consultas lentas | Baja/Media | Alto | Índices | Carga ansiosa | Optimizar | Sin medición |
 | R-10 | Asistencias o tareas no se guardan | Media | Medio | Transacciones | Pruebas de persistencia | Corregir | **Mitigado y probado** |
 | R-11 | Proveedores externos no disponibles | Alta | Alto | Canales «no disponibles» sin credenciales | Fakes en pruebas; Mailtrap para correo | Declarar BLOQUEADO | Correo mitigado con Mailtrap; SMS funcionando desde el 2026-12-08 (M-08); llamada retirada |
 | R-12 | SQLite distinto de MySQL | Alta | Medio | Migraciones sin SQL de un motor | Suite también en MySQL | Pruebas críticas en MySQL antes de la entrega | **Materializado y mitigado**: D-17 solo aparecía en MySQL; la suite se ejecuta en ambos |
-| R-13 | Pérdida del trabajo sin commitear | Media | Alto | Commits frecuentes | Todo commiteado | `push` | Mitigado; falta `push` |
+| R-13 | Pérdida del trabajo sin commitear | Media | Alto | Commits frecuentes | Todo commiteado | `push` | **Mitigado**: `main` publicado en GitHub con la CI en cada `push` |
 | R-14 | Exposición de credenciales | Media | Alto | Secretos solo en `.env` (ignorado por Git); revisión del historial antes de publicar | Regenerar claves expuestas (Twilio) | Revocar y rotar | Mitigado el 2026-12-08: API Key de Twilio regenerada y guardada solo en `.env`; el Auth Token no se guarda en el proyecto. Las credenciales nuevas se compartieron en la conversación con el asistente: conviene rotarlas si esa conversación se comparte |
-| R-16 | Se preparan productos de órdenes que no se pagan | Media | Medio | Insignia *Abierta · sin cobrar* en la comanda; cobro en la misma pantalla de captura | Política de merma decidida el 2026-12-08 (§8.1) | Registrar la merma y revisar en reportes | Abierto hasta implementar la merma en B-55 |
+| R-16 | Se preparan productos de órdenes que no se pagan | Media | Medio | Insignia *Abierta · sin cobrar* en la comanda; cobro en la misma pantalla de captura | Política de merma decidida el 2026-12-08 (§8.1) | Registrar la merma y revisar en reportes | **Mitigado**: la merma se registra al cancelar sin pagar (B-55, CP-22) y aparece en el reporte de operación (B-63) |
 | R-17 | Errores en el cálculo de precio o consumo por la cantidad de combinaciones de personalización | Media | Alto | Un solo servicio de cálculo (B-52) | Pruebas contra cálculos manuales, incluidos los ejemplos de la especificación | Corregir la receta y revertir el cobro afectado | **Mitigado**: `CalculadoraRenglon` es la única implementación y reproduce los ejemplos ($92, $125) |
 | R-18 | Pérdida de datos por operaciones de migración en la base equivocada | Media | Alto | Probar migraciones nuevas en `cafesync_pruebas`; revisar `migrate:status` antes de revertir | Respaldar la base antes de migraciones grandes con `php artisan cafesync:respaldar` | Restaurar con `cafesync:restaurar` | **Materializado** (D-23) y mitigado; desde el 2026-12-08 hay respaldo diario automático (B-61) |
 | R-15 | Dependencias con vulnerabilidades conocidas | Media | Medio | `composer audit` en cada sprint | Actualizar parches de Symfony (D-18) | Revisar avisos y aplicar mitigaciones | **Mitigado** el 2026-12-08: `composer audit` sin avisos tras actualizar Laravel y Symfony; se repite la revisión en cada sprint |
@@ -876,6 +920,8 @@ Registro de los defectos encontrados en el proyecto. «Pasos para reproducir» d
 | 2026-12-08 | Rama `docs/casos-y-defectos` (B-68): casos CP-01 a CP-34 con precondiciones y pasos; columna de pasos para reproducir en los defectos y D-25 a D-28. Rama `feature/proceso-liberacion` (B-69): mínimo de cobertura de 85 % (medido 90.4 %), `CHANGELOG.md`, README §27.11 y versión visible en «Monitoreo». Rama `docs/manual-usuario` (B-70): `MANUAL_USUARIO.md`; al verificar el manual contra el código se registró D-29 | CI `48181835051` en verde |
 | 2026-12-08 | Rama `docs/seguimiento-unidad-4` (B-71): plan de pruebas (§4.0), criterios de la rúbrica de la Unidad 4 (§5.5) y registro de la entrega | Suite: 320 en SQLite, 319 + 1 omitida en MySQL |
 | 2026-12-08 | Liberación: con la CI de `main` en verde se crearon las etiquetas `v0.1.0`, `v0.2.0`, `v0.4.0` y `v0.5.0`; el flujo «Liberación» publicó `v0.5.0` con su paquete y los otros tres Releases se publicaron con sus notas. Al revisar el paquete se encontró D-30, corregido en la rama `docs/registro-liberacion-v0.5.0` | Release `v0.5.0` en GitHub |
+| 2026-12-08 | Sprint 5B: ramas `feature/inventario-administracion` (B-38), `feature/tareas-asignacion` (B-39, B-30), `feature/reportes` (B-63 y el reporte de ventas del Sprint 6) y `fix/revertir-orden-cobrada` (B-72, D-29). El responsable indicó cerrar los sprints restantes dejando fuera el despliegue | 340 pasan en SQLite; 339 + 1 omitida en MySQL; 47 unitarias |
+| 2026-12-08 | Sprint 6: rama `docs/cierre-sprints-5b-y-6`: registro de los Sprints 5B y 6, CP-11, CP-12 y CP-15 aprobados, CP-35 a CP-38, matrices de la rúbrica, riesgos, manual, README y `CHANGELOG.md` (0.6.0) | Todos los sprints cerrados; ninguna tarjeta pendiente |
 
 ---
 
@@ -929,7 +975,12 @@ Se sigue el GitHub Flow del README §26:
 | `feature/proceso-liberacion` | feature | B-69 versionado, CHANGELOG, mínimo de cobertura y plan de reversión | Integrada en `main` (`5111500`) |
 | `docs/manual-usuario` | docs | B-70 manual de usuario | Integrada en `main` (`40bcc27`) |
 | `docs/seguimiento-unidad-4` | docs | B-71 plan de pruebas, matriz de la rúbrica de la Unidad 4 y registro de la entrega | Integrada en `main` (`0670de6`) |
-| `docs/registro-liberacion-v0.5.0` | docs | Evidencia de la liberación de `v0.5.0` y D-30 | Esta rama |
+| `docs/registro-liberacion-v0.5.0` | docs | Evidencia de la liberación de `v0.5.0` y D-30 | Integrada en `main` (`8c5c1c6`) |
+| `feature/inventario-administracion` | feature | B-38 ingredientes y movimientos de inventario | Integrada en `main` (`2eb4952`) |
+| `feature/tareas-asignacion` | feature | B-39 y B-30 plantillas, asignación y repetición diaria de tareas | Integrada en `main` (`205f5ca`) |
+| `feature/reportes` | feature | B-63 reporte de operación y B-29 reporte de ventas con CSV | Integrada en `main` (`b594c67`) |
+| `fix/revertir-orden-cobrada` | fix | B-72 / D-29 reversión de órdenes cobradas sin cerrar | Integrada en `main` (`ee0f659`) |
+| `docs/cierre-sprints-5b-y-6` | docs | Cierre de los Sprints 5B y 6: tablero, casos, matrices, manual, README y `CHANGELOG.md` (0.6.0) | Integrada en `main` |
 
 ### 11.3. Reescritura del historial (2026-11-23)
 
