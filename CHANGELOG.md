@@ -6,6 +6,10 @@ Las etiquetas `v0.1.0`, `v0.2.0` y `v0.4.0` se crearon el 2026-12-08 sobre los m
 
 ## [Sin publicar]
 
+### Corregido
+
+- D-30: el paquete de la versión no incluía `CHANGELOG.md`.
+
 ### Pendiente
 
 - Despliegue en un servidor y entrega continua (Sprint 5B).
