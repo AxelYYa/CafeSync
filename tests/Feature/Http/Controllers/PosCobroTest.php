@@ -136,6 +136,26 @@ it('delivers only paid orders, closes them without discounting twice and lets th
         ->and(app(CajaService::class)->resumen(app(CajaService::class)->abierta())['ventas_efectivo'])->toBe('0.00');
 });
 
+it('lets the manager refund a paid order that is not ready yet from its detail (D-29)', function () {
+    app(CajaService::class)->abrir($this->cajero, '0');
+    $orden = ordenConLatte();
+    $this->postJson(route('pos.orden.cobrar', $orden), ['metodo' => 'efectivo', 'monto_recibido' => '125'])->assertOk();
+    $consumos = MovimientoInventario::where('tipo', TipoMovimiento::Consumo->value)->count();
+
+    $this->get(route('ordenes.show', $orden))->assertOk()->assertSee('Orden cobrada')->assertDontSee('Revertir venta');
+
+    $gerente = Usuario::factory()->gerente()->create();
+    $this->actingAs($gerente)->get(route('ordenes.show', $orden))->assertOk()->assertSee('Revertir venta');
+    $this->actingAs($gerente)->post(route('ordenes.revertir', $orden), ['motivo' => 'El cliente se fue'])->assertSessionHas('estado');
+
+    expect($orden->fresh()->estado)->toBe(EstadoOrden::Cancelada)
+        ->and(Pago::sole()->estado)->toBe(EstadoPago::Reembolsado)
+        ->and(MovimientoInventario::where('tipo', TipoMovimiento::Reversion->value)->count())->toBe($consumos)
+        ->and(DetalleOrden::sole()->fresh()->orden->estado)->toBe(EstadoOrden::Cancelada);
+
+    $this->actingAs($gerente)->get(route('ordenes.show', $orden))->assertOk()->assertDontSee('Revertir venta');
+});
+
 it('prints a ticket only for paid orders, with the customization, payment and change', function () {
     app(CajaService::class)->abrir($this->cajero, '0');
     $orden = ordenConLatte();
