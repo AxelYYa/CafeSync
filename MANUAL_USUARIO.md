@@ -34,6 +34,8 @@ El menú solo muestra lo que el rol permite. Si alguien abre directamente la dir
 
 ## 2. Cuentas de demostración
 
+**Dirección de la demostración en línea:** https://178.156.202.185 (las mismas cuentas funcionan ahí).
+
 Los datos de demostración (`php artisan db:seed`) crean estas cuentas, todas con la contraseña `CafeSync#2026`:
 
 | Usuario | Nombre | Rol | PIN del reloj |
