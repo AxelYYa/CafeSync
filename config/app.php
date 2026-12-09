@@ -19,7 +19,7 @@ return [
     | Versión publicada (semver). Se actualiza en cada liberación junto con CHANGELOG.md y el tag de Git.
     */
 
-    'version' => '0.5.0',
+    'version' => '0.6.0',
 
     /*
     |--------------------------------------------------------------------------

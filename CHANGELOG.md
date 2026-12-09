@@ -6,13 +6,27 @@ Las etiquetas `v0.1.0`, `v0.2.0` y `v0.4.0` se crearon el 2026-12-08 sobre los m
 
 ## [Sin publicar]
 
+## [0.6.0] - 2026-12-08
+
+Sprints 5B (inventario, tareas y reportes) y 6 (validación y cierre).
+
+### Agregado
+
+- Ingredientes para el gerente: alta con unidad base y existencia inicial (registrada como entrada), edición de nombre, mínimo y estado, búsqueda y filtro de alertas.
+- Inventario: entradas, salidas y ajustes con conversión de la unidad capturada (kg → g, l → ml), motivo obligatorio en ajustes, sin saldos negativos, historial filtrable y lista «Reabastecer».
+- Plantillas de tareas y asignación a empleado, turno o estación con fecha límite y repetición diaria de hasta 14 días; el gerente ve quién y cuándo completó cada tarea y puede reabrirla.
+- Reporte de operación: movimientos de inventario por insumo y tiempos de preparación (promedio, mediana, máximo, por canal y por día).
+- Reporte de ventas: ventas cerradas por periodo con total, ticket promedio, desglose por canal y producto, y exportación a CSV.
+- Casos de prueba CP-35 a CP-38; CP-11, CP-12 y CP-15 aprobados. Medición del tiempo de respuesta de las pantallas principales (RNF-10).
+
 ### Corregido
 
+- D-29: el gerente ya puede revertir con reembolso una orden cobrada que aún no se cierra, desde su detalle.
 - D-30: el paquete de la versión no incluía `CHANGELOG.md`.
 
-### Pendiente
+### Fuera del alcance
 
-- Despliegue en un servidor y entrega continua (Sprint 5B).
+- Por decisión del responsable no se desplegó en un servidor. La guía, la estrategia de despliegue, las variables de producción y el plan de reversión están en el README, §27.11, y cada Release incluye el paquete listo para instalar.
 
 ## [0.5.0] - 2026-12-08
 
@@ -104,7 +118,8 @@ Sprint 1: preparación.
 - Enums, modelos, factories y datos de demostración (roles, usuarios con PIN, estaciones, ingredientes, productos con receta, turnos y plantillas de tareas).
 - Servicio de PIN y configuración de Sanctum.
 
-[Sin publicar]: https://github.com/AxelYYa/CafeSync/compare/v0.5.0...HEAD
+[Sin publicar]: https://github.com/AxelYYa/CafeSync/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/AxelYYa/CafeSync/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/AxelYYa/CafeSync/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/AxelYYa/CafeSync/compare/v0.2.0...v0.4.0
 [0.2.0]: https://github.com/AxelYYa/CafeSync/compare/v0.1.0...v0.2.0
